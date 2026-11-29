@@ -119,6 +119,8 @@ var portfolioPages = new Dictionary<string, string>(StringComparer.OrdinalIgnore
     ["/index.html"] = "index.html",
     ["/resume"] = "resume.html",
     ["/resume.html"] = "resume.html",
+    ["/privacy"] = "privacy.html",
+    ["/privacy.html"] = "privacy.html",
     ["/contact"] = "contact.html",
     ["/contact.html"] = "contact.html",
     ["/visuals"] = "visuals.html",
@@ -384,7 +386,8 @@ static string BuildSitemapXml(string baseUrl, string lastMod)
         (loc: $"{baseUrl}/", priority: "1.0", changefreq: "monthly"),
         (loc: $"{baseUrl}/resume", priority: "0.9", changefreq: "monthly"),
         (loc: $"{baseUrl}/visuals", priority: "0.7", changefreq: "monthly"),
-        (loc: $"{baseUrl}/platform", priority: "0.7", changefreq: "monthly")
+        (loc: $"{baseUrl}/platform", priority: "0.7", changefreq: "monthly"),
+        (loc: $"{baseUrl}/privacy", priority: "0.3", changefreq: "yearly")
     };
 
     var urlset = new XElement("urlset",

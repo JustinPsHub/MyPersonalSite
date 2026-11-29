@@ -17,8 +17,7 @@ test('static release preserves page links, fonts, downloads, and route targets w
   for(const page of ['index','visuals','platform','resume','contact','privacy']){
     const dom=new JSDOM(fs.readFileSync(path.join(output,page+'.html'),'utf8'));
     const ownerLinks=dom.window.document.querySelectorAll('a[href="/admin/telemetry"]');
-    assert.equal(ownerLinks.length,1,page);
-    assert.equal(ownerLinks[0].textContent,'Owner sign-in');
+    assert.equal(ownerLinks.length,0,'Owner access stays on its protected route: '+page);
     for(const element of dom.window.document.querySelectorAll('[href],[src]')){
       const value=element.getAttribute('href')||element.getAttribute('src');
       if(!value||/^[a-z]+:/i.test(value))continue;
@@ -31,7 +30,7 @@ test('static release preserves page links, fonts, downloads, and route targets w
     }
     dom.window.close();
   }
-  const css=fs.readFileSync(path.join(output,'portfolio/style.css'),'utf8');
+  const css=['style.css','design.css','identity.css','lab-reading.css'].map(file=>fs.readFileSync(path.join(output,'portfolio',file),'utf8')).join('\n');
   for(const [,value] of css.matchAll(/url\(['"]?([^)'"\s]+)['"]?\)/g)){
     const url=new URL(value,'https://example.com/portfolio/style.css');
     assert.ok(fs.existsSync(path.join(output,url.pathname)),value);

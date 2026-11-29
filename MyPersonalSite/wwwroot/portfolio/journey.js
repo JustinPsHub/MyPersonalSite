@@ -120,7 +120,7 @@
                 const cell = cells.find((r) => r.id === s.id && r.date === d),
                   index = row * dates.length + col,
                   level = cell.budget >= 5 ? 2 : cell.budget > 1 ? 1 : 0;
-                return `<button class="matrix-cell" data-cell="${index}" data-level="${level}" data-selected="${state.service === s.name && state.date === d}" tabindex="${index === Math.min(matrixIndex, cells.length - 1) ? 0 : -1}" aria-pressed="${state.service === s.name && state.date === d}" aria-label="${s.name}, ${dateLabel(d)}, ${cell.success.toFixed(3)}% success, ${cell.errors} failed requests"><span aria-hidden="true">${level === 2 ? "!" : level === 1 ? "·" : ""}</span></button>`;
+                return `<button class="matrix-cell" data-cell="${index}" data-level="${level}" data-selected="${state.service === s.name && state.date === d}" tabindex="${index === Math.min(matrixIndex, cells.length - 1) ? 0 : -1}" aria-pressed="${state.service === s.name && state.date === d}" aria-label="${s.name}, ${dateLabel(d)}, ${cell.success.toFixed(3)}% success, ${cell.errors} failed requests"><span class="matrix-mobile-date" aria-hidden="true">${Number(d.slice(8))}</span><span aria-hidden="true">${level === 2 ? "!" : level === 1 ? "·" : ""}</span></button>`;
               })
               .join("")}</div>`,
         )

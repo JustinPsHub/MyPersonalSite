@@ -4,21 +4,21 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>Atlas · Operational intelligence — Justin Palmer</title>
+    <title>Service reliability study — Justin Palmer</title>
     <meta
       name="description"
-      content="Explore Atlas by Justin Palmer: connected service analytics, interactive dependency tracing, and a transparent latency model. Entirely synthetic demonstration data."
+      content="Explore the relationship between service latency, reliability, and dependencies using a fixed set of synthetic records."
     />
     <meta property="og:type" content="website" />
     <meta
       property="og:title"
-      content="Atlas · Operational intelligence — Justin Palmer"
+      content="Service reliability study — Justin Palmer"
     />
     <meta
       property="og:description"
-      content="From a performance signal to its system dependencies. An interactive engineering demonstration with synthetic data."
+      content="Trace a simulated slowdown and inspect the records behind the result."
     />
-    <link rel="icon" href="/portfolio/favicon.svg?v=2" type="image/svg+xml" />
+    <link rel="icon" href="/portfolio/favicon.svg?v=3" type="image/svg+xml" />
     <link rel="canonical" href="https://www.justinraypalmer.com/visuals" />
     <script src="/portfolio/preferences.js?v=17"></script>
     <link
@@ -32,37 +32,28 @@
     <link rel="stylesheet" href="/portfolio/atlas.css?v=18" />
     <script src="/portfolio/engine.js?v=22" defer></script>
     <script src="/portfolio/app.js?v=17" defer></script>
-    <script src="/portfolio/modern.js?v=23" defer></script>
+    <script src="/portfolio/modern.js?v=20261128" defer></script>
     <script src="/portfolio/atlas-engine.js?v=17" defer></script>
     <link rel="stylesheet" href="/portfolio/journey.css?v=20" />
     <script src="/portfolio/journey-engine.js?v=20" defer></script>
     <script src="/portfolio/atlas.js?v=23" defer></script>
-    <script src="/portfolio/journey.js?v=23" defer></script>
-  <link rel="stylesheet" href="/portfolio/product.css?v=22"><link rel="stylesheet" href="/portfolio/telemetry.css?v=1"><script defer src="/portfolio/telemetry.js?v=2"></script><link rel="stylesheet" href="/portfolio/design.css?v=20261123"></head>
-  <body class="atlas-page">
+    <script src="/portfolio/journey.js?v=20261128" defer></script>
+  <link rel="stylesheet" href="/portfolio/product.css?v=22"><link rel="stylesheet" href="/portfolio/telemetry.css?v=1"><script defer src="/portfolio/telemetry.js?v=20261128"></script><link rel="stylesheet" href="/portfolio/design.css?v=20261123"><link rel="stylesheet" href="/portfolio/identity.css?v=20261128"><link rel="stylesheet" href="/portfolio/lab-reading.css?v=20261128"></head>
+  <body class="atlas-page lab">
     <a class="skip" href="#main">Skip to content</a>
-    <div class="masthead"><header class="header wrap">
-      <a class="brand" href="index.html" aria-label="Justin Palmer home"
-        >Justin Palmer</a
-      ><button
-        class="nav-toggle js-only"
-        id="nav-toggle"
-        type="button"
-        aria-label="Open navigation"
-        aria-expanded="false"
-        aria-controls="main-navigation"
-      >
-        <span id="nav-toggle-label">Menu</span><span aria-hidden="true">≡</span>
-      </button>
-      <nav id="main-navigation" aria-label="Main navigation"><a href="index.html">Overview</a><a href="resume.html">Resume</a><a href="visuals.html" aria-current="page">Atlas Lab</a><a href="platform.html">Event Lab</a><a href="contact.html">Contact</a></nav>
-      <button
-        class="icon-btn js-only"
-        id="theme"
-        aria-label="Switch color theme"
-      >
-        ◐
-      </button>
-    </header></div>
+  <div class="masthead public-head">
+    <header class="header wrap">
+      <a class="brand" href="/" aria-label="Justin Palmer home"><span class="brand-mark" aria-hidden="true"></span>Justin Palmer</a>
+      <button class="nav-toggle js-only" id="nav-toggle" type="button" aria-expanded="false" aria-controls="main-navigation" aria-label="Open navigation"><span id="nav-toggle-label">Menu</span><span class="menu-lines" aria-hidden="true"></span></button>
+      <nav id="main-navigation" aria-label="Main navigation">
+          <a href="/#capabilities">Capabilities</a>
+          <a href="/#approach">Approach</a>
+          <a href="/resume">Resume</a>
+          <a href="/contact">Contact</a>
+      </nav>
+      <button class="icon-btn js-only" type="button" id="theme" aria-label="Switch color theme" title="Switch color theme">◐</button>
+    </header>
+  </div>
     <div class="atlas-shell">
       <aside class="atlas-rail" aria-label="Workspace navigation">
         <a class="atlas-wordmark" href="visuals.html"
@@ -88,7 +79,7 @@
               <circle cx="3" cy="10" r="2" />
               <circle cx="17" cy="10" r="2" />
               <circle cx="10" cy="17" r="2" /></svg
-            >Dependency lens</a
+            >Service dependencies</a
           ><a href="#explorer"
             ><svg viewBox="0 0 20 20" aria-hidden="true">
               <circle cx="8" cy="8" r="5" />
@@ -113,12 +104,12 @@
         <div class="rail-bottom">
           <span class="snapshot-dot"></span>Frozen snapshot<span
             >14 OCT 2026 · UTC</span
-          ><a href="platform.html">Event validation lab ↗</a
+          ><a href="platform.html">Event processing study</a
           ><a
             href="https://github.com/JustinPsHub/MyPersonalSite"
             target="_blank"
             rel="noopener"
-            >View the source ↗</a
+            >View source code</a
           >
         </div>
       </aside>
@@ -126,13 +117,13 @@
         <section id="overview" aria-labelledby="workspace-title">
           <div class="workspace-heading">
             <div>
-              <h1 id="workspace-title">Atlas</h1>
-              <p class="workspace-subtitle">Trace a slowdown across five services. Find where it starts and see which callers feel the delay.</p>
+              <h1 id="workspace-title">Service reliability</h1>
+              <p class="workspace-subtitle">Use synthetic service records to find a slowdown, trace its dependencies, and test how much delay reaches a caller.</p>
             </div>
           </div>
 
-          <details class="study-context"><summary>About this study</summary><div><p>A deterministic browser engine connects service telemetry, SLO error budgets, and directed dependency analysis—so you can investigate reliability signals and test latency exposure without a backend.</p><p class="architecture-meta">Synthetic snapshot · 5 services · 900 daily records · 180 days · 99.9% SLO target</p></div></details>
-          <noscript><p class="atlas-message">Enable JavaScript to explore the workspace. Atlas demonstrates five connected services and a fixed synthetic snapshot; the architecture summary and model definitions remain available below.</p></noscript>
+          <details class="study-context"><summary>About the data</summary><div><p>The same inputs always produce the same results. The charts show observed values from the sample records. The latency slider estimates what would happen if a dependency slowed down.</p><p class="architecture-meta">Synthetic snapshot · 5 services · 900 daily records · 180 days · 99.9% SLO target</p></div></details>
+          <noscript><p class="atlas-message">Enable JavaScript to explore the workspace. The descriptions below explain the sample records and the model.</p></noscript>
           <div id="atlas-error" class="atlas-message" role="alert" hidden></div>
           <div class="scenario-bar js-only" role="group" aria-label="Guided Atlas scenarios"><span class="scenario-label">Start with a scenario</span><button class="scenario-pill" data-atlas-scenario="slowdown" aria-pressed="false">Storage slowdown<small>Trace the October 8 spike</small></button><button class="scenario-pill" data-atlas-scenario="latency" aria-pressed="false">Add 150 ms<small>Model a slower storage service</small></button><button class="scenario-pill" data-atlas-scenario="slo" aria-pressed="false">Inspect SLO burn<small>99.9% success target</small></button><button id="scenario-reset" class="scenario-pill scenario-reset">Reset workspace</button></div>
           <p id="atlas-scenario-status" class="scenario-announcement" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -277,7 +268,7 @@
                   value="29"
                   aria-label="Inspect day"
                 /><button id="focus-day" class="atlas-button quiet">
-                  Focus this day ↗
+                  Focus this day
                 </button>
               </div>
               <p id="chart-summary" class="chart-note">
@@ -289,7 +280,7 @@
               <div class="panel-heading">
                 <div>
                   <p class="atlas-kicker">RELIABILITY DRIVERS</p>
-                  <h2>Follow the failures.</h2>
+                  <h2>Failed requests by service</h2>
                 </div>
 
               </div>
@@ -312,26 +303,21 @@
             <div class="panel-heading">
               <div>
 
-                <h2 id="matrix-title">Reliability, day by day.</h2>
+                <h2 id="matrix-title">Daily reliability</h2>
               </div>
               <span class="mini-label" id="matrix-scope">LAST 14 DAYS</span>
             </div>
             <p class="panel-intro">
-              Find the amber cluster. Select a cell to connect a service and day
-              across the workspace.
+              Choose a service and date to inspect its success rate and failed requests.
             </p>
             <div
               class="matrix-scroll"
-              tabindex="0"
               role="region"
-              aria-label="Reliability heatmap, scroll horizontally on narrow screens"
+              aria-label="Daily reliability by service"
             >
               <div id="reliability-matrix"></div>
             </div>
             <div class="matrix-footer">
-              <p class="matrix-scroll-hint">
-                Scroll horizontally to explore all days.
-              </p>
               <p id="matrix-readout" role="status">
                 Arrow keys move between cells. Enter selects a service and day.
               </p>
@@ -346,10 +332,10 @@
             <div class="incident-symbol" aria-hidden="true">↗</div>
             <div>
               <span class="atlas-kicker"
-                >A SIGNAL WORTH FOLLOWING · 08 OCT</span
+                >Storage incident · 8 Oct</span
               >
               <p>
-                <strong>One storage slowdown. Three exposed services.</strong
+                <strong>Storage latency rose on October 8.</strong
                 ><span>
                   Trace the dependency path behind the latency spike.</span
                 >
@@ -368,12 +354,11 @@
           <div class="section-heading">
             <div>
               <p class="atlas-kicker">
-                SIGNATURE EXPERIENCE / DATA ENGINEERING
+                Data engineering
               </p>
-              <h2 id="journey-title">From an event to a decision.</h2>
+              <h2 id="journey-title">How events become reporting data</h2>
               <p>
-                Change the input. Follow the contracts. See what reaches the
-                dashboard.
+                Change an input to see which records reach the report and which need review.
               </p>
             </div>
             <span class="synthetic-label"
@@ -464,7 +449,7 @@
             </div>
             <div class="journey-ledger-heading">
               <div>
-                <h3>Every delivery accounted for.</h3>
+                <h3>Delivery records</h3>
                 <p>
                   Select a delivery to filter the measures and inspect its path.
                 </p>
@@ -482,16 +467,16 @@
             <details class="model-assumptions journey-definitions">
               <summary>Processing rules &amp; demonstration limits</summary>
               <p>
-                Synthetic order deliveries are attributed to the same five service labels and dates used by the workspace filters. They illustrate processing; their amounts are not derived from service request counts or the latency model. Each service and date has twelve deliveries. Service, reporting window and date filter this dataset; selecting a delivery filters its measures. Stage previews distinguish unvalidated, validated and deduplicated values. USD only. Amounts
+                Synthetic order deliveries are attributed to the same five service labels and dates used by the workspace filters. Order amounts come from a separate synthetic fixture. Each service and date has twelve deliveries. Service, reporting window and date filter this dataset. Selecting a delivery filters its measures. Stage previews distinguish unvalidated, validated and deduplicated values. The example uses USD. Amounts
                 must be nonnegative safe integers in cents. The first valid
-                event for an ID wins; repeated IDs are skipped, and invalid
+                event for an ID wins. Repeated IDs are skipped, and invalid
                 events are quarantined. Totals use integer cents, then display
                 dollars. No backend, queue, authentication, payment or network
                 request is involved. Replay animates the same deterministic
-                result; no data is persisted.
+                result. Data stays in memory.
               </p>
               <a href="platform.html"
-                >Open the individual event contract lab ↗</a
+                >Explore event processing</a
               >
             </details>
           </div>
@@ -504,11 +489,11 @@
           <div class="section-heading">
             <div>
               <p class="atlas-kicker">DEPENDENCIES</p>
-              <h2 id="dependencies-title">Dependency lens</h2>
-              <p>Move from an isolated metric to its place in the system.</p>
+              <h2 id="dependencies-title">Service dependencies</h2>
+              <p>Select a service to see its callers and dependencies.</p>
             </div>
             <button id="show-portfolio" class="atlas-button quiet">
-              Show all services ↗
+              Show all services
             </button>
           </div>
           <div class="dependency-workbench atlas-panel">
@@ -587,9 +572,9 @@
                 </p>
               </div>
               <details class="model-assumptions">
-                <summary>Model Assumptions &amp; Graph Math</summary>
+                <summary>How the model calculates delay</summary>
                 <p>
-                  A sensitivity model for exploring dependency exposure, rather than a production forecast. Directed edges run from caller to dependency: Gateway → Data 65%; Gateway → Identity 35%; Data → Storage 80%; Identity → Storage 50%. Exposure multiplies along each synchronous path and adds across paths (capped at 100%). Gateway’s Storage exposure is (0.65 × 0.80) + (0.35 × 0.50) = 0.695. Portfolio latency impact is weighted by request volume in the selected scope. Asynchronous telemetry contributes no latency exposure. Throughput and failure rates stay fixed; queueing, retry amplification, and saturation are outside this model. Error-budget consumption compares observed failures with the failures permitted by the 99.9% success target. Counts represent service calls, so one user action may contribute to several services. All records and relationships are synthetic.
+                  The model follows calls from one service to another. Gateway sends 65% to Data and 35% to Identity. Data sends 80% to Storage and Identity sends 50%. Exposure multiplies along each synchronous path and adds across paths (capped at 100%). Gateway’s Storage exposure is (0.65 × 0.80) + (0.35 × 0.50) = 0.695. Portfolio latency impact is weighted by request volume in the selected scope. Asynchronous telemetry contributes no latency exposure. Throughput and failure rates stay fixed; queueing, retry amplification, and saturation are outside this model. Error-budget consumption compares observed failures with the failures permitted by the 99.9% success target. Counts represent service calls, so one user action may contribute to several services. All records and relationships are synthetic.
               </p>
               </details>
             </div>
@@ -605,8 +590,7 @@
               <p class="atlas-kicker">SERVICE METRICS</p>
               <h2 id="explorer-title">Service explorer</h2>
               <p>
-                Compare the portfolio. Open a service to inspect its
-                dependencies and daily performance.
+                Open a service to inspect its dependencies and daily performance.
               </p>
             </div>
           </div>
@@ -666,12 +650,16 @@
             </p>
           </article>
         </section>
-        <footer class="site-footer">
-  <div class="footer-signature"><a href="index.html">Justin Palmer</a><small>© 2026 · Views are my own.</small></div>
-  <nav aria-label="Footer"><a href="contact.html">Contact</a><a href="https://github.com/JustinPsHub" rel="noopener" target="_blank">GitHub</a><a href="/privacy" data-privacy-link>Privacy &amp; analytics</a><a href="/admin/telemetry">Owner sign-in</a></nav>
-</footer>
-      </main>
+        </main>
     </div>
+    <footer class="site-footer public-foot wrap">
+    <div class="footer-signature"><a href="/">Justin Palmer</a><small>Views are my own.</small></div>
+    <nav aria-label="Footer">
+      <a href="/contact">Contact</a>
+      <a href="https://github.com/JustinPsHub" rel="me">GitHub</a>
+      <a href="/privacy" data-privacy-link>Privacy &amp; analytics</a>
+    </nav>
+  </footer>
     <dialog
       id="service-dialog"
       class="service-dialog"
@@ -691,7 +679,7 @@
       <div class="dialog-footer">
         <span>Synthetic snapshot · 14 Oct 2026</span
         ><button id="focus-service" class="atlas-button primary">
-          Focus workspace <span aria-hidden="true">→</span>
+          Focus workspace
         </button>
       </div>
     </dialog>
@@ -701,7 +689,7 @@
       aria-labelledby="command-title"
     >
       <div class="dialog-heading">
-        <h2 id="command-title">Jump to anything.</h2>
+        <h2 id="command-title">Find a view or service</h2>
         <button
           id="close-command"
           class="atlas-button"

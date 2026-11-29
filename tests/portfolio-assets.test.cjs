@@ -6,7 +6,7 @@ const {gzipSync}=require('node:zlib');
 const {JSDOM}=require('jsdom');
 const root=path.resolve(__dirname,'../MyPersonalSite/wwwroot/portfolio');
 test('runtime remains self-hosted and inside the compressed asset budget',()=>{const scripts=['preferences.js','engine.js','app.js','modern.js','contact.js'];const scriptBytes=scripts.reduce((sum,file)=>sum+gzipSync(fs.readFileSync(path.join(root,file))).length,0);assert.ok(scriptBytes<8*1024,`${scriptBytes} compressed script bytes`);const styleBytes=gzipSync(fs.readFileSync(path.join(root,'style.css'))).length;assert.ok(styleBytes<7*1024,`${styleBytes} compressed stylesheet bytes`);for(const page of ['index','visuals','platform','resume']){const dom=new JSDOM(fs.readFileSync(path.join(root,page+'.html'),'utf8'));for(const el of dom.window.document.querySelectorAll('script[src],link[rel="stylesheet"]')){const url=new URL(el.getAttribute('src')||el.getAttribute('href'),'https://www.justinraypalmer.com');assert.equal(url.origin,'https://www.justinraypalmer.com');assert.ok(fs.existsSync(path.join(root,path.basename(url.pathname))))}dom.window.close()}});
-test('the main content and navigation do not depend on JavaScript',()=>{for(const page of ['index','visuals','platform','resume']){const dom=new JSDOM(fs.readFileSync(path.join(root,page+'.html'),'utf8'));const doc=dom.window.document;assert.equal(doc.querySelectorAll('nav[aria-label="Main navigation"] a').length,5);assert.ok(doc.querySelector('h1').textContent.trim());assert.ok(doc.querySelector('main p').textContent.trim());if(page==='index')assert.equal(doc.querySelectorAll('#labs .work-study').length,2);dom.window.close()}});
+test('the main content and navigation do not depend on JavaScript',()=>{for(const page of ['index','visuals','platform','resume']){const dom=new JSDOM(fs.readFileSync(path.join(root,page+'.html'),'utf8'));const doc=dom.window.document;assert.equal(doc.querySelectorAll('nav[aria-label="Main navigation"] a').length,4);assert.ok(doc.querySelector('h1').textContent.trim());assert.ok(doc.querySelector('main p').textContent.trim());if(page==='index')assert.equal(doc.querySelectorAll('#capabilities dt').length,4);dom.window.close()}});
 
 test('Atlas workspace assets remain isolated to the dedicated study',()=>{
  const scripts=['atlas.js','atlas-engine.js'];const bytes=scripts.reduce((sum,file)=>sum+gzipSync(fs.readFileSync(path.join(root,file))).length,0);assert.ok(bytes<12*1024,`${bytes} compressed Atlas script bytes`);const styles=gzipSync(fs.readFileSync(path.join(root,'atlas.css'))).length;assert.ok(styles<9*1024,`${styles} compressed Atlas stylesheet bytes`);
@@ -45,4 +45,16 @@ test('shared light and dark text tokens remain readable on every new surface',()
  const css=fs.readFileSync(path.join(root,'style.css'),'utf8');const rules=[css.match(/:root\{([^}]+)/)[1],css.match(/:root\[data-theme=dark\]\{([^}]+)/)[1]];
  const lum=h=>h.match(/../g).map(c=>parseInt(c,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
  for(const rule of rules){const c=Object.fromEntries([...rule.matchAll(/--([\w-]+):#([a-f0-9]{3,6})/g)].map(m=>[m[1],m[2].length===3?m[2].split('').map(x=>x+x).join(''):m[2]]));for(const fg of ['ink','muted','accent'])for(const bg of ['bg','surface','soft']){const a=lum(c[fg]),b=lum(c[bg]);assert.ok((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5,fg+' on '+bg);}}
+});
+
+test('the editorial homepage has a bounded responsive illustration and no workspace styles', () => {
+ const doc = new JSDOM(fs.readFileSync(path.join(root, 'index.html'), 'utf8')).window.document;
+ const css = [...doc.querySelectorAll('link[rel="stylesheet"]')].map(el => path.basename(el.href.split('?')[0]));
+ assert.deepEqual(css, ['identity.css']);
+ assert.ok(gzipSync(fs.readFileSync(path.join(root, css[0]))).length < 8 * 1024);
+ const image = doc.querySelector('.opening-art img');
+ for (const item of image.getAttribute('srcset').split(',')) {
+  const [file, width] = item.trim().split(/\s+/);
+  assert.ok(fs.statSync(path.join(root, path.basename(file))).size < (width === '540w' ? 45 : 110) * 1024, file);
+ }
 });

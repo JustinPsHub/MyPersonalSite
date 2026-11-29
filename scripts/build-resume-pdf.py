@@ -26,7 +26,7 @@ with ZipFile(SOURCE) as archive:
     xml = ET.fromstring(archive.read('word/document.xml'))
 paragraphs = [''.join(t.text or '' for t in p.findall('.//w:t', NS)).strip()
               for p in xml.findall('.//w:p', NS)]
-paragraphs = [re.sub('[\u2010-\u2015]', '-', p) for p in paragraphs if p]
+paragraphs = [re.sub('[\u2010-\u2015]', '-', p.lstrip('• ')) for p in paragraphs if p]
 if re.search(r'[A-Za-z0-9_.+%-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}', ' '.join(paragraphs)):
     raise ValueError('A public resume must not contain an email address')
 
@@ -36,19 +36,19 @@ pdfmetrics.registerFont(TTFont('PortfolioSans-Bold', str(FONT_DIR / 'VeraBd.ttf'
 pdfmetrics.registerFontFamily('PortfolioSans', normal='PortfolioSans', bold='PortfolioSans-Bold')
 
 INK = colors.HexColor('#202b27')
-GREEN = colors.HexColor('#32644d')
+ACCENT = colors.HexColor('#783c2d')
 MUTED = colors.HexColor('#526057')
 LINE = colors.HexColor('#dce2dc')
 styles = {
     'section': ParagraphStyle('section', fontName='PortfolioSans-Bold', fontSize=9,
-        leading=13, textColor=GREEN, spaceBefore=12, spaceAfter=6, keepWithNext=True),
-    'body': ParagraphStyle('body', fontName='PortfolioSans', fontSize=8.6,
-        leading=12.3, textColor=INK, spaceAfter=5, alignment=TA_LEFT),
-    'bullet': ParagraphStyle('bullet', fontName='PortfolioSans', fontSize=8.5,
-        leading=12.1, textColor=INK, leftIndent=11, firstLineIndent=-9, spaceAfter=4),
+        leading=13, textColor=ACCENT, spaceBefore=12, spaceAfter=6, keepWithNext=True),
+    'body': ParagraphStyle('body', fontName='PortfolioSans', fontSize=10.7,
+        leading=15.6, textColor=INK, spaceAfter=5, alignment=TA_LEFT),
+    'bullet': ParagraphStyle('bullet', fontName='PortfolioSans', fontSize=10.7,
+        leading=15.6, textColor=INK, leftIndent=11, firstLineIndent=-9, spaceAfter=4),
     'role': ParagraphStyle('role', fontName='PortfolioSans-Bold', fontSize=11,
         leading=15, textColor=INK, spaceBefore=10, spaceAfter=3, keepWithNext=True),
-    'date': ParagraphStyle('date', fontName='PortfolioSans', fontSize=8.8,
+    'date': ParagraphStyle('date', fontName='PortfolioSans', fontSize=9.5,
         leading=13, textColor=MUTED, spaceAfter=9, keepWithNext=True),
 }
 
@@ -62,7 +62,7 @@ def page(canvas, doc):
     canvas.drawString(44, 750, 'Justin Palmer')
     canvas.setFont('PortfolioSans', 9)
     canvas.setFillColor(MUTED)
-    canvas.drawString(44, 732, 'Software Engineering / Data / Applied AI')
+    canvas.drawString(44, 732, 'Software Engineering and Data Architecture')
     canvas.drawRightString(568, 750, 'justinraypalmer.com/contact')
     canvas.linkURL('https://justinraypalmer.com/contact', (420, 745, 568, 760))
     canvas.line(44, 43, 568, 43)
@@ -77,7 +77,9 @@ roles = [
     ('Internal Revenue Service', 'Senior Data Engineer / Analyst', 'Jun 2019 - Nov 2022'),
     ('Internal Revenue Service', 'Operations Research Analyst', 'Nov 2017 - Jun 2019'),
 ]
-for text in paragraphs[1:]:
+for text in paragraphs[paragraphs.index('PROFESSIONAL PROFILE'):]:
+    if text == 'PROFESSIONAL EXPERIENCE / CONTINUED':
+        continue
     if text in ['PROFESSIONAL PROFILE', 'TECHNICAL SKILLS', 'PROFESSIONAL EXPERIENCE', 'EDUCATION', 'CERTIFICATIONS']:
         section = text
         story.append(Paragraph(escape(text), styles['section']))
@@ -93,7 +95,7 @@ for text in paragraphs[1:]:
         continue
     if section == 'EDUCATION' and 'Bachelor of Science' in text:
         first, second = text.split('Bachelor of Science', 1)
-        for item in [first, 'Bachelor of Science' + second]:
+        for item in filter(str.strip, [first, 'Bachelor of Science' + second]):
             story.append(Paragraph(escape(item.strip()), styles['body']))
     elif section == 'PROFESSIONAL EXPERIENCE':
         story.append(Paragraph('- ' + escape(text), styles['bullet']))

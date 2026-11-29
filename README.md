@@ -4,22 +4,13 @@
 
 Software engineer & data architect
 
-**[Portfolio ↗](https://www.justinraypalmer.com/)** · [Background](https://www.justinraypalmer.com/resume) · [Engineering examples](https://www.justinraypalmer.com/visuals) · [Contact](https://www.justinraypalmer.com/contact)
+**[Website](https://www.justinraypalmer.com/)** · [Resume](https://www.justinraypalmer.com/resume) · [Contact](https://www.justinraypalmer.com/contact)
 
 </div>
 
-A concise professional introduction focused on transferable software engineering, data architecture, and technical leadership. Detailed accomplishments stay in the downloadable résumé. The original ASP.NET Core/Blazor solution remains in this repository; the public site is a small static frontend.
+The public site introduces Justin’s engineering and architecture practice, with career context, downloadable resumes and a protected contact route. The two browser-based engineering examples remain accessible from the technical expertise section and through their original URLs.
 
-## Explore
-
-| Page | Purpose |
-| --- | --- |
-| **Overview** | Concise positioning, three concise capability statements, and direct résumé/contact actions. Detailed accomplishments stay in the downloadable résumé. |
-| **Background** | Compact career context, education, certifications, Word résumé with a contact-page link, and browser printing. |
-| **Engineering examples** | Atlas: linked operational analytics, prior-period comparisons, daily drilldown, dependency tracing, and an explicit latency sensitivity model. |
-| **Engineering notes** | A secondary event-validation example, linked from the dashboard. Existing `/platform` links remain valid. |
-
-The interface uses self-hosted DM Sans and Manrope, restrained colors, responsive type, keyboard-accessible controls, and a persistent light/dark preference. Systems Studio connects application, service, data, and delivery layers through a keyboard-accessible architecture study. Two visual previews lead directly into the working lab; the lab is a primary navigation destination. Short state transitions respect reduced-motion preferences; content remains available without scripts. The pointer light updates only in response to pointer events, with at most one queued animation frame, and is disabled for reduced motion. There is no persistent animation loop or frontend framework.
+The editorial pages use static HTML, self-hosted DM Sans and Instrument Serif, and responsive WebP artwork. The analytic and event-processing engines load only on their respective pages. The protected owner dashboard and opt-in telemetry retain their existing endpoints.
 
 ## Implementation
 
@@ -62,7 +53,7 @@ The host applies migrations and seeds a local SQLite database on startup. Its da
 
 Deploy `artifacts/static-site`, including `staticwebapp.config.json`, and `api/` together through the authenticated Azure Static Web Apps deployment workflow. Keep credentials in hosting or CI secret storage. The site uses the **Free** plan; domain registration and unrelated resources have separate costs.
 
-Verify the four routes, navigation, theme switching, dashboard, event example, and résumé download after publication. Automated JSDOM tests verify behavior without a browser layout engine; separate browser review is needed for responsive rendering, native focus, and printing. The tests do not establish Core Web Vitals or a Lighthouse score.
+Verify the six public routes, navigation, theme switching, dashboard, event example, and résumé download after publication. Automated JSDOM tests verify behavior without a browser layout engine; separate browser review is needed for responsive rendering, native focus, and printing. The tests do not establish Core Web Vitals or a Lighthouse score.
 
 ## Data and attribution
 
