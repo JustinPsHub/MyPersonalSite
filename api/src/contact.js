@@ -21,9 +21,20 @@ function createContactHandler(options={}){
   'X-Robots-Tag':'noindex, noarchive, nosnippet','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY',
   'Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
  };
- function html(content){return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, noarchive, nosnippet"><title>Contact — Justin Palmer</title><script src="/portfolio/preferences.js?v=16"></script><link rel="stylesheet" href="/portfolio/style.css?v=16"></head><body><header class="header wrap"><a class="brand" href="/"><span class="mark" aria-hidden="true">jp.</span>Justin Palmer</a><nav aria-label="Main navigation"><a href="/">Overview</a><a href="/resume">Background</a><a href="/contact" aria-current="page">Contact</a></nav></header><main id="main" class="wrap contact-page"><p class="eyebrow">GET IN TOUCH</p><h1>Let’s talk.</h1>'+content+'<div class="contact-alternatives"><a class="text-link" href="/resume">View résumé ↗</a><a class="text-link" href="https://github.com/JustinPsHub" rel="noopener">GitHub ↗</a></div></main></body></html>'}
- function form(token,message=''){return html('<p class="contact-intro">For engineering roles, collaborations, or a useful conversation.</p><p class="contact-status fine-print" role="status">'+escape(message)+'</p><form method="post" action="/api/contact"><input type="hidden" name="token" value="'+escape(token)+'"><div class="contact-trap" aria-hidden="true"><label>Company website<input name="company" tabindex="-1" autocomplete="off"></label></div><button type="submit" class="button primary">Email Justin ↗</button><p class="fine-print">Continue to my email address.</p></form>')}
- function reply(status,data,wantsHTML,extra={}){return {status,headers:{...headers,...extra,'Content-Type':wantsHTML?'text/html; charset=utf-8':'application/json; charset=utf-8'},...(wantsHTML?{body:typeof data==='string'?data:html('<p class="contact-intro">'+escape(data.message)+'</p><p><a class="text-link" href="/contact">Back to contact ↗</a></p>')}:{jsonBody:data})}}
+ function html(content) {
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, noarchive, nosnippet"><title>Email Justin — Justin Palmer</title>
+<script src="/portfolio/preferences.js?v=16"></script><link rel="stylesheet" href="/portfolio/identity.css?v=20261128"></head>
+<body class="edition native-contact-edition"><a class="skip" href="#main">Skip to content</a>
+<div class="masthead public-head"><header class="header wrap"><a class="brand" href="/">Justin Palmer</a>
+<nav aria-label="Main navigation"><a href="/resume">Resume</a><a href="/contact">Contact</a></nav></header></div>
+<main id="main" class="wrap native-contact"><p class="section-label">Contact</p><h1>Email Justin</h1>${content}
+<div class="contact-alternatives"><a class="text-link" href="/resume">View my resume</a>
+<a class="text-link" href="https://github.com/JustinPsHub" rel="me">GitHub profile</a></div></main></body></html>`;
+ }
+ function form(token,message=''){return html('<p class="contact-intro">Continue to open a new message in your email app.</p><p class="contact-status fine-print" role="status">'+escape(message)+'</p><form method="post" action="/api/contact"><input type="hidden" name="token" value="'+escape(token)+'"><div class="contact-trap" aria-hidden="true"><label>Company website<input name="company" tabindex="-1" autocomplete="off"></label></div><button type="submit" class="button primary">Continue to email</button></form>')}
+ function reply(status,data,wantsHTML,extra={}){return {status,headers:{...headers,...extra,'Content-Type':wantsHTML?'text/html; charset=utf-8':'application/json; charset=utf-8'},...(wantsHTML?{body:typeof data==='string'?data:html('<p class="contact-intro">'+escape(data.message)+'</p><p><a class="text-link" href="/contact">Back to contact</a></p>')}:{jsonBody:data})}}
  async function bodyText(req){const length=Number(req.headers.get('content-length')||0);if(length>MAX_BODY)throw new Error('large');if(req.body?.getReader){const reader=req.body.getReader(),chunks=[];let size=0;while(true){const item=await reader.read();if(item.done)break;size+=item.value.byteLength;if(size>MAX_BODY){await reader.cancel();throw new Error('large')}chunks.push(Buffer.from(item.value))}return new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks))}const s=await req.text();if(Buffer.byteLength(s)>MAX_BODY)throw new Error('large');return s}
  async function respond(req, observe){
   const wantsHTML=(req.headers.get('accept')||'').includes('text/html');
@@ -59,7 +70,7 @@ function createContactHandler(options={}){
   if(used.has(value.nonce)||used.size>=5000)return error(403,'Please refresh the contact page and try again.');
   used.set(value.nonce,now()+TTL);
   const mailto='mailto:'+encodeURIComponent(email);
-  return reply(200,wantsHTML?html('<p class="contact-intro">Send me a note using your preferred email app.</p><p class="contact-address">'+escape(email)+'</p><a class="button primary" href="'+escape(mailto)+'">Open email app ↗</a>'):{email,mailto},wantsHTML);
+  return reply(200,wantsHTML?html('<p class="contact-intro">Send me a note using your preferred email app.</p><p class="contact-address">'+escape(email)+'</p><a class="button primary" href="'+escape(mailto)+'">Open email app</a>'):{email,mailto},wantsHTML);
  }
  return async function contact(req) {
   if (!options.diagnostic) return respond(req, () => {});

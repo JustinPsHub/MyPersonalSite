@@ -19,15 +19,42 @@ function setup(page='index',options={}){
  for(const file of [...w.document.querySelectorAll('script[src]')].map(el=>new URL(el.src).pathname.split('/').pop()))vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),dom.getInternalVMContext(),{filename:file});
  return {w,doc:w.document,raf,observers,errors,drawCalls:()=>drawCalls,frame(now){const current=[...raf.values()];raf.clear();for(const fn of current)fn(now)},close(){dom.window.close()}};
 }
-test('every page initializes with semantic navigation and unique IDs',()=>{for(const page of ['index','visuals','platform','resume']){const ui=setup(page);assert.deepEqual(ui.errors,[]);const ids=[...ui.doc.querySelectorAll('[id]')].map(el=>el.id);assert.equal(new Set(ids).size,ids.length);assert.equal(ui.doc.querySelectorAll('h1').length,1);assert.equal(ui.doc.querySelectorAll('nav[aria-label="Main navigation"] a').length,5);assert.equal(ui.doc.querySelector('canvas,.search-trigger'),null);ui.close()}});
+test('every page initializes with semantic navigation and unique IDs',()=>{for(const page of ['index','visuals','platform','resume']){const ui=setup(page);assert.deepEqual(ui.errors,[]);const ids=[...ui.doc.querySelectorAll('[id]')].map(el=>el.id);assert.equal(new Set(ids).size,ids.length);assert.equal(ui.doc.querySelectorAll('h1').length,1);assert.equal(ui.doc.querySelectorAll('nav[aria-label="Main navigation"] a').length,4);assert.equal(ui.doc.querySelector('canvas,.search-trigger'),null);ui.close()}});
 test('dashboard links restore filters, metric and service totals consistently',()=>{const ui=setup('visuals',{query:'?service=Identity&days=7&metric=latency&sort=name'}),{doc,w}=ui;assert.equal(doc.querySelector('#service').value,'Identity');assert.equal(doc.querySelector('#chart-metric').value,'latency');assert.equal(doc.querySelector('#requests').title,'470,013 service requests');assert.equal(doc.querySelectorAll('#service-table tr').length,5);assert.equal(doc.querySelectorAll('#service-table tr[data-selected=true]').length,1);assert.equal(doc.querySelector('#metric-title').textContent,'Response time');assert.match(doc.querySelector('#volume-chart title').textContent,/Average latency/);const select=doc.querySelector('#chart-metric');select.value='errors';select.dispatchEvent(new w.Event('change'));assert.match(w.location.search,/metric=errors/);assert.equal(doc.querySelector('#metric-title').textContent,'Failed requests');doc.querySelector('#reset-filters').click();assert.equal(doc.querySelectorAll('#service-table tr').length,5);assert.equal(doc.querySelector('#chart-metric').value,'requests');assert.equal(doc.querySelector('[data-days="30"]').getAttribute('aria-pressed'),'true');ui.close()});
 test('navigation disclosure closes with Escape and restores its control focus',()=>{const ui=setup(),{doc,w}=ui,button=doc.querySelector('#nav-toggle');assert.equal(button.getAttribute('aria-controls'),'main-navigation');assert.equal(button.getAttribute('aria-expanded'),'false');button.click();assert.equal(button.getAttribute('aria-expanded'),'true');assert.equal(doc.querySelector('.header').dataset.menuOpen,'true');doc.querySelector('#main-navigation a').focus();doc.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));assert.equal(button.getAttribute('aria-expanded'),'false');assert.equal(doc.activeElement,button);button.click();doc.querySelector('.hero-description').dispatchEvent(new w.Event('pointerdown',{bubbles:true}));assert.equal(button.getAttribute('aria-expanded'),'false');assert.deepEqual(ui.errors,[]);ui.close()});
 test('narrow charts use the available width and service cards retain labeled metrics',()=>{const ui=setup('visuals',{chartWidth:227,query:'?service=Identity&days=7'}),{doc}=ui;const svg=doc.querySelector('#volume-chart svg');assert.equal(svg.getAttribute('viewBox'),'0 0 240 240');assert.equal(doc.querySelector('#requests').title,'470,013 service requests');assert.deepEqual([...doc.querySelectorAll('#service-table td')].map(td=>td.dataset.label),Array(5).fill(['Requests','Success','Avg. latency','Releases',undefined]).flat());assert.ok([...svg.querySelectorAll('text')].every(el=>el.classList.contains('chart-text')));assert.deepEqual(ui.errors,[]);ui.close()});
 test('valid events complete the pipeline and produce a normalized payload',()=>{const ui=setup('platform',{paused:true});ui.doc.querySelector('#run-pipeline').click();assert.match(ui.doc.querySelector('#pipeline-status').textContent,/All four stages completed/);const result=JSON.parse(ui.doc.querySelector('#event-code').textContent);assert.equal(result.total,129);assert.equal(result.destination,'analytics.orders');assert.equal(ui.doc.querySelectorAll('[data-status="complete"]').length,4);assert.equal(ui.doc.querySelector('#run-pipeline').disabled,false);ui.close()});
 test('invalid events are isolated with their reasons and never produce downstream output',()=>{const ui=setup('platform',{paused:true}),{doc}=ui;doc.querySelector('[data-event-preset=invalid]').click();assert.match(doc.querySelector('#pipeline-status').textContent,/Isolated/);assert.equal(doc.querySelectorAll('[data-status="skipped"]').length,1);assert.match(doc.querySelector('#event-code').textContent,/nonnegative safe integer/);assert.equal(JSON.parse(doc.querySelector('#event-code').textContent).status,'dead-letter');assert.equal(doc.querySelector('#event-delivered').textContent,'0');assert.equal(doc.querySelector('#event-rejected').textContent,'1');assert.equal(doc.querySelectorAll('[data-dead-letter]').length,1);doc.querySelector('[data-stage="2"]').click();assert.equal(JSON.parse(doc.querySelector('#event-code').textContent).status,'skipped');assert.equal(doc.querySelector('#run-pipeline').disabled,false);ui.close()});
 
-test('profile and contact remain available without scripts',()=>{const dom=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8'));const doc=dom.window.document;assert.equal(doc.querySelectorAll('#labs .work-study').length,2);assert.equal(doc.querySelector('.case-study'),null);assert.ok(doc.querySelector('a[href="contact.html"]'));assert.ok(doc.querySelector('.actions a[href="resume.html"]'));assert.ok(doc.querySelector('nav a[href="visuals.html"]'));assert.ok(doc.querySelector('footer a[href="/privacy"]'));dom.window.close()});
-test('professional introduction omits employer-specific project narratives while retaining career context',()=>{for(const page of ['index','resume','visuals','platform']){const dom=new JSDOM(fs.readFileSync(path.join(root,page+'.html'),'utf8')),doc=dom.window.document,text=doc.querySelector('main').textContent;assert.doesNotMatch(text,/25 fact tables|90 dimensions|VM quarantine|PL\/SQL/i);if(page!=='resume')assert.doesNotMatch(text,/Treasury|Internal Revenue Service|federal government/i);else{assert.match(text,/U.S. Department of the Treasury/);assert.match(text,/Internal Revenue Service/);assert.equal(doc.querySelectorAll('.experience').length,3);assert.equal(doc.querySelectorAll('.experience li').length,8)}dom.window.close()}});
+test('profile, approach, contact, and resume are available without scripts', () => {
+ const dom = new JSDOM(fs.readFileSync(path.join(root, 'index.html'), 'utf8'));
+ const doc = dom.window.document;
+ assert.equal(doc.querySelectorAll('#capabilities dt').length, 4);
+ assert.ok(doc.querySelector('#approach h2'));
+ assert.ok(doc.querySelector('.actions a[href="/resume"]'));
+ assert.ok(doc.querySelector('main a[href="/contact"]'));
+ assert.ok(doc.querySelector('footer a[href="/privacy"]'));
+ assert.equal(doc.querySelector('main a[href="/visuals"],main a[href="/platform"]'), null);
+ dom.window.close();
+});
+
+test('the public profile generalizes assignments and keeps verifiable career context', () => {
+ for (const page of ['index', 'resume', 'visuals', 'platform']) {
+  const dom = new JSDOM(fs.readFileSync(path.join(root, page + '.html'), 'utf8'));
+  const doc = dom.window.document, copy = doc.querySelector('main').textContent;
+  assert.doesNotMatch(copy, /25 fact tables|90 dimensions|VM quarantine|PL\/SQL|\$3 million|millions of audit records|workforce planning application/i);
+  if (page === 'resume') {
+   assert.match(copy, /U.S. Department of the Treasury/);
+   assert.match(copy, /Internal Revenue Service/);
+   assert.equal(doc.querySelectorAll('.experience').length, 3);
+   assert.ok(doc.querySelector('#examples a[href="/visuals"]'));
+   assert.ok(doc.querySelector('#examples a[href="/platform"]'));
+  } else {
+   assert.doesNotMatch(copy, /Treasury|Internal Revenue Service/);
+  }
+  dom.window.close();
+ }
+});
 test('theme changes persist and dashboard colors update without losing filters',()=>{const ui=setup('visuals',{query:'?service=Identity&days=7'}),{doc,w}=ui;doc.querySelector('#theme').click();assert.equal(doc.documentElement.dataset.theme,'dark');assert.equal(w.localStorage.getItem('jp-theme'),'dark');assert.equal(doc.querySelector('#service').value,'Identity');assert.equal(doc.querySelector('#requests').title,'470,013 service requests');doc.querySelector('#theme').click();assert.equal(w.localStorage.getItem('jp-theme'),'light');ui.close()});
 test('resume printing uses the browser and retains printable contact identity',()=>{const ui=setup('resume');let called=false;ui.w.print=()=>{called=true};ui.doc.querySelector('#print-resume').click();assert.equal(called,true);assert.match(ui.doc.querySelector('.print-contact').textContent,/Justin Palmer.*justinraypalmer\.com\/contact/);assert.ok(ui.doc.querySelector('a[href="/resume/jrp_resume_20260128.docx"]'));ui.close()});
 
@@ -168,16 +195,26 @@ test('public Resume labels use plain lettering',()=>{
 });
 
 
-test('shared navigation exposes both labs and exactly one active page without leaking biography',()=>{
- for(const page of ['index','visuals','platform','resume','contact']){const dom=new JSDOM(fs.readFileSync(path.join(root,page+'.html'),'utf8')),doc=dom.window.document,nav=doc.querySelector('#main-navigation');
- assert.equal(nav.querySelectorAll('a').length,5);assert.equal(nav.querySelectorAll('[aria-current=page]').length,1);assert.equal(nav.querySelector('[aria-current=page]').getAttribute('href'),page+'.html');
- if(page!=='resume')assert.doesNotMatch(doc.body.textContent,/Hillsboro|Remote & hybrid|Treasury|Internal Revenue Service|16\+ years|Master of Business|Accounting|AZ-900|DP-900|AI-900/);dom.window.close();}
+test('the shared masthead exposes the professional profile and identifies the current destination', () => {
+ for (const page of ['index','visuals','platform','resume','contact','privacy']) {
+  const dom = new JSDOM(fs.readFileSync(path.join(root, page + '.html'), 'utf8'));
+  const doc = dom.window.document, nav = doc.querySelector('#main-navigation');
+  assert.deepEqual([...nav.querySelectorAll('a')].map(a => a.textContent), ['Capabilities','Approach','Resume','Contact']);
+  const active = [...doc.querySelectorAll('.public-head a[aria-current=page],.public-foot a[aria-current=page]')];
+  const expected = {index:'/', resume:'/resume', contact:'/contact', privacy:'/privacy'}[page];
+  assert.deepEqual(active.map(a => a.getAttribute('href')), expected ? [expected] : []);
+  dom.window.close();
+ }
 });
 
-test('background leads with experience and places credentials last',()=>{
- const ui=setup('resume'),{doc}=ui;assert.deepEqual([...doc.querySelectorAll('.background-section h2')].map(x=>x.textContent),['Experience','Technical expertise','Education','Microsoft Azure Credentials']);assert.equal(doc.querySelectorAll('.experience li').length,8);assert.match(doc.querySelector('.actions a').getAttribute('href'),/\.pdf$/);assert.equal(doc.querySelectorAll('.credential-list li').length,3);assert.deepEqual(ui.errors,[]);ui.close();
+test('resume includes experience, technical depth, education, credentials, and both file formats', () => {
+ const ui = setup('resume'), {doc} = ui;
+ assert.deepEqual([...doc.querySelectorAll('.background-section h2')].map(x => x.textContent), ['Experience','Technical expertise','Education','Credentials']);
+ assert.equal(doc.querySelectorAll('.experience .employer').length, 3);
+ assert.deepEqual([...doc.querySelectorAll('.actions [download]')].map(a => a.href.split('.').at(-1)), ['pdf','docx']);
+ assert.equal(doc.querySelectorAll('.credential-list li').length, 3);
+ assert.deepEqual(ui.errors, []); ui.close();
 });
-
 test('guided Atlas scenarios replace stale state and produce reproducible views and announcements',()=>{
  const ui=setup('visuals',{query:'?service=Identity&days=90&date=2026-10-08&delta=275&q=missing&journey=drift&event=396&order=selected'}),{w,doc}=ui;
  doc.querySelector('[data-atlas-scenario=slowdown]').click();let state=w.AtlasEngine.parse(w.location.search);assert.equal(state.days,7);assert.equal(state.service,'Storage');assert.equal(state.date,'2026-10-08');assert.equal(state.delta,0);assert.equal(doc.querySelector('#affected-count').textContent,'3');assert.equal(doc.querySelector('#latency').textContent,'276 ms');assert.equal(doc.querySelector('#service-search').value,'');assert.doesNotMatch(w.location.search,/order=selected|journey=drift/);assert.match(doc.querySelector('#atlas-scenario-status').textContent,/three callers/);
@@ -204,7 +241,8 @@ test('minimal homepage stays usable with reduced motion without loading the lab 
  const ui=setup('index',{reduced:true}),{doc}=ui;
  assert.equal(ui.raf.size,0);
  assert.equal(doc.querySelector('script[src*="atlas-engine"],script[src*="lab-previews"],script[src*="studio.js"]'),null);
- assert.deepEqual([...doc.querySelectorAll('.work-study')].map(a=>a.getAttribute('href')),['visuals.html','platform.html']);
- assert.match(doc.querySelector('h1').textContent,/Software, data.*applied AI/);
+ assert.equal(doc.querySelectorAll('#capabilities dt').length,4);
+ assert.ok(doc.querySelector('.opening-art img[width][height][srcset]'));
+ assert.match(doc.querySelector('.role-line').textContent,/Software engineer.*data architect/);
  assert.deepEqual(ui.errors,[]);ui.close();
 });
