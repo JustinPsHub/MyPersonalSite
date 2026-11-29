@@ -33,8 +33,10 @@ body.lab {
   .lab .public-head .header nav a, .lab .public-head .nav-toggle,
   .lab .public-foot nav a, .lab #telemetry-choice :is(button,a,p) { font-size: .9rem; }
   .lab .public-foot small, .lab .matrix-mobile-date { font-size: .8rem; }
-  .lab #chart-unit, .lab .matrix-cell > span { font-size: .8rem; }
-  .lab #chart-summary { font-size: .9rem; line-height: 1.5; }
+  .lab #chart-unit, .lab .matrix-cell > span, .lab #inspect-date,
+  .lab .journey-node-top > span, .lab #product-status, .lab #journey-page,
+  .lab main th, .lab .service-monogram { font-size: .8rem; }
+  .lab #chart-summary, .lab .journey-product .chart-note { font-size: .9rem; line-height: 1.5; }
   .lab .scenario-bar .scenario-pill { font-size: .95rem; min-height: 44px; }
   .lab .scenario-pill small { font-size: .85rem; }
   .lab .study-context summary, .lab .event-paging button { font-size: .95rem; }
