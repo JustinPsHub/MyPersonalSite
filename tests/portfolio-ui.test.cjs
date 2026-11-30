@@ -26,7 +26,7 @@ test('narrow charts use the available width and service cards retain labeled met
 test('valid events complete the pipeline and produce a normalized payload',()=>{const ui=setup('platform',{paused:true});ui.doc.querySelector('#run-pipeline').click();assert.match(ui.doc.querySelector('#pipeline-status').textContent,/All four stages completed/);const result=JSON.parse(ui.doc.querySelector('#event-code').textContent);assert.equal(result.total,129);assert.equal(result.destination,'analytics.orders');assert.equal(ui.doc.querySelectorAll('[data-status="complete"]').length,4);assert.equal(ui.doc.querySelector('#run-pipeline').disabled,false);ui.close()});
 test('invalid events are isolated with their reasons and never produce downstream output',()=>{const ui=setup('platform',{paused:true}),{doc}=ui;doc.querySelector('[data-event-preset=invalid]').click();assert.match(doc.querySelector('#pipeline-status').textContent,/Isolated/);assert.equal(doc.querySelectorAll('[data-status="skipped"]').length,1);assert.match(doc.querySelector('#event-code').textContent,/nonnegative safe integer/);assert.equal(JSON.parse(doc.querySelector('#event-code').textContent).status,'dead-letter');assert.equal(doc.querySelector('#event-delivered').textContent,'0');assert.equal(doc.querySelector('#event-rejected').textContent,'1');assert.equal(doc.querySelectorAll('[data-dead-letter]').length,1);doc.querySelector('[data-stage="2"]').click();assert.equal(JSON.parse(doc.querySelector('#event-code').textContent).status,'skipped');assert.equal(doc.querySelector('#run-pipeline').disabled,false);ui.close()});
 
-test('profile, approach, contact, and resume are available without scripts', () => {
+test('the profile, contact, resume, and focused reliability example are linked without scripts', () => {
  const dom = new JSDOM(fs.readFileSync(path.join(root, 'index.html'), 'utf8'));
  const doc = dom.window.document;
  assert.equal(doc.querySelectorAll('#capabilities dt').length, 4);
@@ -34,7 +34,15 @@ test('profile, approach, contact, and resume are available without scripts', () 
  assert.ok(doc.querySelector('.actions a[href="/resume"]'));
  assert.ok(doc.querySelector('main a[href="/contact"]'));
  assert.ok(doc.querySelector('footer a[href="/privacy"]'));
- assert.equal(doc.querySelector('main a[href="/visuals"],main a[href="/platform"]'), null);
+ const examples = doc.querySelectorAll('main a[href^="/visuals"], main a[href^="/platform"]');
+ assert.equal(examples.length, 1);
+ const example = new URL(examples[0].getAttribute('href'), 'https://example.test');
+ assert.equal(example.pathname, '/visuals');
+ assert.equal(example.hash, '#dependencies');
+ const simulation = setup('visuals', {query: example.search});
+ assert.equal(simulation.doc.querySelector('[data-atlas-scenario="latency"]').getAttribute('aria-pressed'), 'true');
+ assert.equal(simulation.doc.querySelector('#latency-delta').value, '150');
+ simulation.close();
  dom.window.close();
 });
 
