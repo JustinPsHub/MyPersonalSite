@@ -8,7 +8,7 @@ Software engineer & data architect
 
 </div>
 
-The public site introduces Justin’s engineering and architecture practice, with career context, downloadable resumes and a protected contact route. The two browser-based engineering examples remain accessible from the technical expertise section and through their original URLs.
+The homepage introduces Justin’s engineering work and links to an interactive service reliability simulation. The resume includes career history, downloads, and both browser-based engineering examples.
 
 The editorial pages use static HTML, self-hosted DM Sans and Instrument Serif, and responsive WebP artwork. The analytic and event-processing engines load only on their respective pages. The protected owner dashboard and opt-in telemetry retain their existing endpoints.
 
