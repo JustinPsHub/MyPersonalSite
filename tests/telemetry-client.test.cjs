@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const {JSDOM}=require('jsdom');
-const code=fs.readFileSync(path.join(__dirname,'../MyPersonalSite/wwwroot/portfolio/telemetry.js'),'utf8');
+const code=fs.readFileSync(path.join(__dirname,'../site/portfolio/telemetry.js'),'utf8');
 function setup({consent=false,gpc=false,host='justinraypalmer.com',fetchFails=false}={}){
  const dom=new JSDOM('<!doctype html><body><main id="playground"><button id="run-pipeline">Run</button><input id="sensitive" value="never-collect-this"></main><a id="resume" href="/resume/cv.pdf">Résumé</a><footer></footer></body>',{url:'https://'+host+'/platform?secret=never-collect-this&utm_campaign=hiring&utm_source=linkedin',referrer:'https://linkedin.com/in/private?token=never-collect-this',runScripts:'outside-only'}),w=dom.window,requests=[],timers=[];
  w.fetch=async(input,options)=>{requests.push({input,options});if(fetchFails)throw new Error('private server error');return {ok:true,status:200}};w.AbortSignal=global.AbortSignal;w.performance.getEntriesByType=()=>[];w.document.querySelector('#resume').addEventListener('click',e=>e.preventDefault());w.setInterval=fn=>{timers.push(fn);return timers.length};w.clearInterval=()=>{};w.PerformanceObserver=class{observe(){}disconnect(){}};

@@ -1,6 +1,6 @@
 # Portfolio frontend
 
-The Azure portfolio uses five static HTML pages, one shared stylesheet, and small native JavaScript modules. The retained ASP.NET Core/Blazor application is separate from the public release.
+The Azure portfolio uses five static HTML pages, one shared stylesheet, and small native JavaScript modules. The former ASP.NET Core/Blazor application is preserved on the legacy archive branch.
 
 ## Experience
 

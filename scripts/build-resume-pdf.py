@@ -19,7 +19,7 @@ from reportlab.lib.pagesizes import letter
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / 'MyPersonalSite/wwwroot/resume/jrp_resume_20260128.docx'
+SOURCE = ROOT / 'site/resume/jrp_resume_20260128.docx'
 OUTPUT = SOURCE.with_name('justin-palmer-resume.pdf')
 NS = {'w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
 with ZipFile(SOURCE) as archive:

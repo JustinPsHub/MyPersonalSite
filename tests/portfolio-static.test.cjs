@@ -41,7 +41,7 @@ test('static release preserves page links, fonts, downloads, and route targets w
 });
 
 test('portfolio hero leads with engineering and AI without changing the exhibits',()=>{
-  const dom=new JSDOM(fs.readFileSync(path.join(root,'MyPersonalSite/wwwroot/portfolio/index.html'),'utf8'));
+  const dom=new JSDOM(fs.readFileSync(path.join(root,'site/portfolio/index.html'),'utf8'));
   const doc=dom.window.document;
   assert.equal(doc.querySelector('h1').textContent.trim(),'Software engineering. Applied AI.');
   assert.match(doc.title,/Software Engineering & Applied AI/);
@@ -54,7 +54,7 @@ test('portfolio hero leads with engineering and AI without changing the exhibits
 });
 
 test('each homepage exhibit is one labeled native link around its visual',()=>{
-  const dom=new JSDOM(fs.readFileSync(path.join(root,'MyPersonalSite/wwwroot/portfolio/index.html'),'utf8'));
+  const dom=new JSDOM(fs.readFileSync(path.join(root,'site/portfolio/index.html'),'utf8'));
   const doc=dom.window.document;
   for(const [section,fragment,label] of [['#approach','#dependencies','Open the slowdown simulation'],['#work','#playground','Open the event lab']]){
     const matches=doc.querySelectorAll(section+' a');
@@ -69,7 +69,7 @@ test('each homepage exhibit is one labeled native link around its visual',()=>{
 });
 
 test('the spatial scene is decorative, has a static image, and adds no interactions',()=>{
-  const dom=new JSDOM(fs.readFileSync(path.join(root,'MyPersonalSite/wwwroot/portfolio/index.html'),'utf8'));
+  const dom=new JSDOM(fs.readFileSync(path.join(root,'site/portfolio/index.html'),'utf8'));
   const gallery=dom.window.document.querySelector('.opening-gallery');
   assert.equal(gallery.getAttribute('aria-hidden'),'true');
   assert.ok(gallery.querySelector('.opening-depth mask'));
@@ -80,7 +80,7 @@ test('the spatial scene is decorative, has a static image, and adds no interacti
 });
 
 test('the scroll journey connects the exhibits without changing navigation',()=>{
-  const dom=new JSDOM(fs.readFileSync(path.join(root,'MyPersonalSite/wwwroot/portfolio/index.html'),'utf8'));
+  const dom=new JSDOM(fs.readFileSync(path.join(root,'site/portfolio/index.html'),'utf8'));
   const doc=dom.window.document;
   const transfer=doc.querySelector('#capabilities .studio-transfer');
   assert.equal(transfer.getAttribute('aria-hidden'),'true');
