@@ -1,6 +1,8 @@
 (() => {
   const figure = document.querySelector('[data-copper-signal]');
-  const origin = document.querySelector('[data-copper-origin] img');
+  const origin = document.querySelector('[data-copper-origin]');
+  const sculpture = origin?.querySelector('img');
+  const assembly = origin?.querySelector('[data-copper-assembly]');
   if (!figure) return;
   const plate = figure.querySelector('.signal-plate');
   const group = figure.querySelector('[data-ribs]');
@@ -15,6 +17,72 @@
   const smooth = p => p * p * (3 - 2 * p);
   let request = 0;
   let last = -1;
+  let lastAssembly = -1;
+  const pieces = [];
+  const project = (x, y, z) => [x + 18 + z * .75, y - z * .40 + x * .16];
+  const xy = point => point.map(v => v.toFixed(1)).join(' ');
+  const svg = 'http://www.w3.org/2000/svg';
+
+  // A bevel and face are built from the same projected arch. Back ribs paint
+  // first so their edges show through the front opening as the stack closes.
+  function arch(z, grow) {
+    const points = [[66,339],[68,268],[113,189],[213,175],[294,161],[341,225],[341,295],
+      [310,299],[307,242],[268,201],[216,208],[153,213],[104,265],[100,333]];
+    return 'M'+xy(project(...points[0],z))+
+      [1,4].map(i=>'C'+points.slice(i,i+3).map(([x,y])=>xy(project(x,y-grow,z))).join(' ')).join('')+
+      'L'+xy(project(...points[7],z))+
+      [8,11].map(i=>'C'+points.slice(i,i+3).map(([x,y])=>xy(project(x,y-grow,z))).join(' ')).join('')+'Z';
+  }
+  function initializeAssembly() {
+    if (!assembly || pieces.length) return;
+    const holder = assembly.querySelector('[data-assembly-pieces]');
+    for (let i=13;i>=0;i--) {
+      const part=document.createElementNS(svg,'g');
+      part.setAttribute('class','copper-piece');
+      const depth=i*15.5;
+      for (const [kind,z] of [['copper-edge',depth+6.5],['copper-face',depth]]) {
+        const face=document.createElementNS(svg,'path');
+        face.setAttribute('class',kind);
+        face.setAttribute('d',arch(z,i*1.7));
+        part.append(face);
+      }
+      const seam=document.createElementNS(svg,'path');
+      seam.setAttribute('class','copper-seam');
+      seam.setAttribute('d','M'+xy(project(74,275-i*1.7,depth))+'Q'+xy(project(118,204-i*1.7,depth))+' '+xy(project(176,187-i*1.7,depth)));
+      part.append(seam);
+      pieces.push({part,i});
+      holder.append(part);
+    }
+  }
+  function renderAssembly(h) {
+    if (!assembly || !sculpture) return;
+    const top = origin.getBoundingClientRect().top + window.scrollY;
+    const start = phone.matches ? Math.max(14, top - h * .54) : 14;
+    const travel = phone.matches ? lower(h * .25,138,206) : lower(h * .27,175,245);
+    const p = lower((window.scrollY - start) / travel,0,1);
+    if (p === lastAssembly) return;
+    lastAssembly=p;
+    if (p === 0 || p === 1) {
+      assembly.style.removeProperty('opacity');
+      sculpture.style.removeProperty('opacity');
+      origin.dataset.assemblyStage=p===0?'rest':'assembled';
+      return;
+    }
+    initializeAssembly();
+    const blend = smooth(lower(p/.13,0,1)) * (1-smooth(lower((p-.80)/.20,0,1)));
+    assembly.style.opacity=String(blend);
+    sculpture.style.opacity=String(1-blend);
+    pieces.forEach(({part,i})=>{
+      const t=smooth(lower((p-.10-i*.013)/.52,0,1));
+      const spread=1-t;
+      const depth=(i-6.5)/6.5;
+      const dx=depth*77*spread;
+      const dy=(-depth*21+Math.sin(i*1.27)*15)*spread;
+      const tilt=depth*5*spread;
+      part.setAttribute('transform',`translate(${dx.toFixed(2)} ${dy.toFixed(2)}) rotate(${tilt.toFixed(2)} 284 234)`);
+    });
+    origin.dataset.assemblyStage=p>=.80?'assembled':'assembling';
+  }
 
   // Every rib has four cubic segments, just like each final route.
   function rib(index) {
@@ -38,7 +106,10 @@
     paths.forEach((path, i) => path.setAttribute('d', originals[i]));
     nodes.removeAttribute('opacity');
     pulse.style.removeProperty('opacity');
-    if (origin) origin.style.removeProperty('transform');
+    lastAssembly = -1;
+    if (origin) origin.dataset.assemblyStage='still';
+    sculpture?.style.removeProperty('opacity');
+    assembly?.style.removeProperty('opacity');
     figure.dataset.signalStage = 'still';
   }
   function render() {
@@ -49,6 +120,7 @@
     }
     const frame = plate.getBoundingClientRect();
     const h = window.innerHeight;
+    renderAssembly(h);
     // A short, ordinary scroll into view. No pinning, takeover or autoplay.
     const travel = phone.matches ? lower(h * .22, 126, 174) : lower(h * .29, 185, 263);
     const position = lower((h * (phone.matches ? .86 : .80) - frame.top) / travel, 0, 1);
@@ -65,10 +137,6 @@
       const point = paths[1].getPointAtLength(paths[1].getTotalLength() * race);
       pulse.setAttribute('cx', String(point.x));
       pulse.setAttribute('cy', String(point.y));
-    }
-    if (origin) {
-      const past = position;
-      origin.style.transform = 'translateY(' + Math.round(past * 8) + 'px) scale(' + (1 + past * .015).toFixed(3) + ')';
     }
     figure.dataset.signalStage = position === 1 ? 'network' : position === 0 ? 'ribs' : 'unfolding';
   }

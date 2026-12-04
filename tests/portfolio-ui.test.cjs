@@ -303,3 +303,26 @@ test('the reduced-motion version keeps the complete diagram without scheduling a
  assert.equal(figure.querySelector('[data-ribs] path').getAttribute('d'),pathBefore);
  ui.close();
 });
+
+test('the hero builds individual copper parts and seats them through normal, reversible scrolling',()=>{
+ for(const phone of [false,true]){
+  const ui=setup('index',{phone}),{w,doc}=ui;
+  const art=doc.querySelector('[data-copper-origin]'),assembly=art.querySelector('svg'),image=art.querySelector('img');
+  w.innerHeight=800;
+  art.getBoundingClientRect=()=>({top:(phone?410:160)-w.scrollY});
+  function scroll(y){Object.defineProperty(w,'scrollY',{configurable:true,value:y});w.dispatchEvent(new w.Event('scroll'));ui.frame(y)}
+  scroll(0);assert.equal(art.dataset.assemblyStage,'rest');assert.equal(assembly.querySelectorAll('.copper-piece').length,0);
+  scroll(70);assert.equal(art.dataset.assemblyStage,'assembling');assert.equal(assembly.querySelectorAll('.copper-piece').length,14);
+  assert.equal(Number(assembly.style.opacity),1);
+  const part=assembly.querySelector('.copper-piece'),apart=part.getAttribute('transform');
+  assert.notEqual(apart,'translate(0.00 0.00) rotate(0.00 284 234)');
+  scroll(205);assert.match(part.getAttribute('transform'),/^translate\(0\.00 0\.00\) rotate\(0\.00/);
+  scroll(300);assert.equal(art.dataset.assemblyStage,'assembled');assert.equal(image.style.opacity,'');
+  scroll(70);assert.equal(part.getAttribute('transform'),apart);
+  ui.close();
+ }
+ const still=setup('index',{reduced:true});
+ assert.equal(still.doc.querySelector('[data-copper-origin]').dataset.assemblyStage,'still');
+ assert.equal(still.doc.querySelectorAll('.copper-piece').length,0);
+ still.close();
+});
