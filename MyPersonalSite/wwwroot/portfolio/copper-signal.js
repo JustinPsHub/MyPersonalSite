@@ -42,7 +42,7 @@
       const part=document.createElementNS(svg,'g');
       part.setAttribute('class','copper-piece');
       const depth=i*15.5;
-      for (const [kind,z] of [['copper-edge',depth+6.5],['copper-face',depth]]) {
+      for (const [kind,z] of [['copper-edge',depth+6.5],['copper-face',depth],['copper-brush',depth]]) {
         const face=document.createElementNS(svg,'path');
         face.setAttribute('class',kind);
         face.setAttribute('d',arch(z,i*1.7));

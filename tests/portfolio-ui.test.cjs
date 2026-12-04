@@ -37,6 +37,7 @@ test('the profile, contact, resume, and focused reliability example are linked w
  const examples = doc.querySelectorAll('main a[href^="/visuals"], main a[href^="/platform"]');
  assert.equal(examples.length, 2);
  assert.equal(examples[1].getAttribute('href'),'/platform#playground');
+ assert.match(doc.querySelector('.studio-event-plate figcaption').textContent,/Valid order\s+Delivered\s+Invalid amount\s+Set aside/);
  assert.equal(doc.querySelector('.opening-copy a,.opening-copy button'),null);
  const example = new URL(examples[0].getAttribute('href'), 'https://example.test');
  assert.equal(example.pathname, '/visuals');
@@ -316,6 +317,7 @@ test('the hero builds individual copper parts and seats them through normal, rev
   function scroll(y,frames=1){Object.defineProperty(w,'scrollY',{configurable:true,value:y});w.dispatchEvent(new w.Event('scroll'));while(frames--)ui.frame(now+=16)}
   scroll(0);assert.equal(art.dataset.assemblyStage,'rest');assert.equal(assembly.querySelectorAll('.copper-piece').length,14);
   assert.equal(art.dataset.assemblyMode,'drawn');
+  assert.equal(assembly.querySelectorAll('.copper-piece .copper-brush').length,14);
   const part=assembly.querySelector('.copper-piece'),apart=part.getAttribute('transform');
   scroll(100,25);assert.equal(art.dataset.assemblyStage,'assembling');const half=part.getAttribute('transform');
   assert.notEqual(half,apart);
