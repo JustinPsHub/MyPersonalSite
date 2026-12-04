@@ -29,13 +29,15 @@ test('invalid events are isolated with their reasons and never produce downstrea
 test('the profile, contact, resume, and focused reliability example are linked without scripts', () => {
  const dom = new JSDOM(fs.readFileSync(path.join(root, 'index.html'), 'utf8'));
  const doc = dom.window.document;
- assert.equal(doc.querySelectorAll('#capabilities dt').length, 4);
+ assert.equal(doc.querySelectorAll('#capabilities section').length, 2);
  assert.ok(doc.querySelector('#approach h2'));
- assert.ok(doc.querySelector('.actions a[href="/resume"]'));
- assert.ok(doc.querySelector('main a[href="/contact"]'));
+ assert.ok(doc.querySelector('nav[aria-label="Main navigation"] a[href="/resume"]'));
+ assert.ok(doc.querySelector('nav[aria-label="Main navigation"] a[href="/contact"]'));
  assert.ok(doc.querySelector('footer a[href="/privacy"]'));
  const examples = doc.querySelectorAll('main a[href^="/visuals"], main a[href^="/platform"]');
- assert.equal(examples.length, 1);
+ assert.equal(examples.length, 2);
+ assert.equal(examples[1].getAttribute('href'),'/platform#playground');
+ assert.equal(doc.querySelector('.opening-copy a,.opening-copy button'),null);
  const example = new URL(examples[0].getAttribute('href'), 'https://example.test');
  assert.equal(example.pathname, '/visuals');
  assert.equal(example.hash, '#dependencies');
@@ -207,7 +209,7 @@ test('the shared masthead exposes the professional profile and identifies the cu
  for (const page of ['index','visuals','platform','resume','contact','privacy']) {
   const dom = new JSDOM(fs.readFileSync(path.join(root, page + '.html'), 'utf8'));
   const doc = dom.window.document, nav = doc.querySelector('#main-navigation');
-  assert.deepEqual([...nav.querySelectorAll('a')].map(a => a.textContent), ['Capabilities','Resume','Contact']);
+  assert.deepEqual([...nav.querySelectorAll('a')].map(a => a.textContent), ['Experiments','Resume','Contact']);
   assert.deepEqual([...nav.querySelectorAll('a')].map(a => a.getAttribute('href')), [page==='index'?'#capabilities':'/#capabilities','/resume','/contact']);
   assert.ok(doc.querySelector('a.skip[href="#main"]') && doc.querySelector('#main'));
   if (page==='resume'||page==='privacy') {
@@ -218,11 +220,11 @@ test('the shared masthead exposes the professional profile and identifies the cu
   if (page==='index') {
    assert.ok(doc.getElementById('approach'),'Previously shared approach bookmarks still work');
    const demo = doc.querySelector('#approach');
-   assert.equal(demo.querySelector('.section-label').textContent, 'A study in cause and effect');
+   assert.equal(demo.querySelector('.section-label').textContent, '01 / SIGNAL STUDY');
    assert.match(demo.querySelector('.approach-copy p').textContent, /simulated 150 ms storage slowdown/);
    const actions = [...demo.querySelectorAll('a, button')];
    assert.equal(actions.length,1,'The interactive demo has one in-context action');
-   assert.equal(actions[0].textContent,'Open the slowdown simulation');
+   assert.match(actions[0].textContent,/^Open the slowdown simulation/);
    const destination=new URL(actions[0].getAttribute('href'),'https://www.justinraypalmer.com/');
    assert.equal(destination.pathname,'/visuals');
    assert.equal(destination.searchParams.get('focus'),'storage');
@@ -262,7 +264,7 @@ test('burst scenarios reconcile 100 events, support inspection and paging, and r
  doc.querySelector('#run-pipeline').click();assert.equal(doc.querySelector('#event-received').textContent,'100');assert.equal(doc.querySelector('#event-page').textContent,'1–10 of 100');doc.querySelector('[data-event-preset=valid]').click();assert.equal(doc.querySelector('#event-received').textContent,'1');assert.equal(doc.querySelector('#event-rejected').textContent,'0');doc.querySelector('#event-reset').click();assert.equal(doc.querySelector('#event-received').textContent,'0');assert.equal(doc.querySelectorAll('[data-dead-letter]').length,0);assert.equal(doc.querySelectorAll('[data-receipt]').length,0);assert.equal(doc.querySelectorAll('[data-event-preset][aria-pressed=true]').length,0);assert.deepEqual(ui.errors,[]);assert.equal(ui.raf.size,0);ui.close();
 });
 test('background and event workspace have no WCAG semantic accessibility violations',async()=>{
- for(const page of ['resume','platform']){const ui=setup(page),{doc,w}=ui;if(page==='platform')doc.querySelector('[data-event-preset=burst]').click();w.eval(require('axe-core').source);const result=await w.axe.run(doc,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']},rules:{'color-contrast':{enabled:false}}});assert.equal(result.violations.length,0,JSON.stringify(result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))));ui.close();}
+ for(const page of ['index','resume','platform']){const ui=setup(page),{doc,w}=ui;if(page==='platform')doc.querySelector('[data-event-preset=burst]').click();w.eval(require('axe-core').source);const result=await w.axe.run(doc,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']},rules:{'color-contrast':{enabled:false}}});assert.equal(result.violations.length,0,JSON.stringify(result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))));ui.close();}
 });
 
 // The landing page intentionally presents links, not a second simulation surface.
@@ -270,9 +272,9 @@ test('minimal homepage stays usable with reduced motion without loading the lab 
  const ui=setup('index',{reduced:true}),{doc}=ui;
  assert.equal(ui.raf.size,0);
  assert.equal(doc.querySelector('script[src*="atlas-engine"],script[src*="lab-previews"],script[src*="studio.js"]'),null);
- assert.equal(doc.querySelectorAll('#capabilities dt').length,4);
+ assert.equal(doc.querySelectorAll('#capabilities section').length,2);
  assert.ok(doc.querySelector('.opening-art img[width][height][srcset]'));
- assert.match(doc.querySelector('.role-line').textContent,/Software engineer.*data architect/);
+ assert.match(doc.querySelector('.role-line').textContent,/Justin Palmer · Personal studio/);
  assert.deepEqual(ui.errors,[]);ui.close();
 });
 
@@ -289,7 +291,7 @@ test('the copper reveal unfolds on normal scroll without stealing an action',()=
   y=phone?490:390;w.dispatchEvent(new w.Event('scroll'));for(let t=200;t<=650;t+=16)ui.frame(t);assert.equal(figure.dataset.signalStage,'network');assert.equal(path.getAttribute('d'),diagram);
   assert.match(figure.querySelector('figcaption').textContent,/Storage/);
   assert.equal(doc.querySelectorAll('#approach a,#approach button').length,1);
-  assert.ok(figure.closest('section').compareDocumentPosition(doc.querySelector('#capabilities')) & w.Node.DOCUMENT_POSITION_FOLLOWING);
+  assert.ok(figure.closest('section').compareDocumentPosition(doc.querySelector('#work')) & w.Node.DOCUMENT_POSITION_FOLLOWING);
   ui.close();
  }
 });
