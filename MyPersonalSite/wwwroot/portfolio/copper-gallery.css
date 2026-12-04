@@ -110,3 +110,7 @@
 @media(max-width:740px){
   .studio-opening {background-position:50% 100%;background-size:100% 55%;background-repeat:no-repeat}
 }
+
+/* Vary the surface, not the silhouette, so the ribs feel individually finished. */
+.opening-gallery .copper-brush {opacity:.21}
+.opening-gallery .copper-piece:nth-child(3n) .copper-brush {opacity:.15}
