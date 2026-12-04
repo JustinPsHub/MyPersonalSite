@@ -50,11 +50,17 @@ test('shared light and dark text tokens remain readable on every new surface',()
 test('the editorial homepage has a bounded responsive illustration and no workspace styles', () => {
  const doc = new JSDOM(fs.readFileSync(path.join(root, 'index.html'), 'utf8')).window.document;
  const css = [...doc.querySelectorAll('link[rel="stylesheet"]')].map(el => path.basename(el.href.split('?')[0]));
- assert.deepEqual(css, ['identity.css']);
+ assert.deepEqual(css, ['identity.css','copper-signal.css']);
  assert.ok(gzipSync(fs.readFileSync(path.join(root, css[0]))).length < 8 * 1024);
  const image = doc.querySelector('.opening-art img');
  for (const item of image.getAttribute('srcset').split(',')) {
   const [file, width] = item.trim().split(/\s+/);
   assert.ok(fs.statSync(path.join(root, path.basename(file))).size < (width === '540w' ? 45 : 110) * 1024, file);
  }
+});
+
+test('the scroll-driven copper scene stays under a 4 KiB compressed budget',()=>{
+ const assets=['copper-signal.js','copper-signal.css'];
+ const compressed=assets.reduce((sum,file)=>sum+gzipSync(fs.readFileSync(path.join(root,file))).length,0);
+ assert.ok(compressed<4096,`${compressed} compressed bytes`);
 });

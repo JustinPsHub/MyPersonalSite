@@ -10,7 +10,7 @@ function setup(page='index',options={}){
  const dom=new JSDOM(fs.readFileSync(path.join(root,page+'.html'),'utf8'),{url:'https://www.justinraypalmer.com/'+page+'.html'+(options.query||''),runScripts:'outside-only',pretendToBeVisual:true,virtualConsole});
  const w=dom.window,raf=new Map(),observers=[];let frameId=0,drawCalls=0;
  if(options.paused)w.localStorage.setItem('jp-motion','paused');
- w.matchMedia=query=>({matches:query.includes('reduced-motion')?!!options.reduced:false,addEventListener(){},removeEventListener(){}});
+ w.matchMedia=query=>({matches:query.includes('reduced-motion')?!!options.reduced:query.includes('740px')?!!options.phone:false,addEventListener(){},removeEventListener(){}});
  w.requestAnimationFrame=fn=>{const id=++frameId;raf.set(id,fn);return id};w.cancelAnimationFrame=id=>raf.delete(id);
  w.ResizeObserver=class{constructor(fn){this.fn=fn}observe(){this.fn()}unobserve(){}};
  w.IntersectionObserver=class{constructor(fn){this.fn=fn;observers.push(this)}observe(el){this.el=el;this.fn([{target:el,isIntersecting:true}])}unobserve(){}};
@@ -218,7 +218,7 @@ test('the shared masthead exposes the professional profile and identifies the cu
   if (page==='index') {
    assert.ok(doc.getElementById('approach'),'Previously shared approach bookmarks still work');
    const demo = doc.querySelector('#approach');
-   assert.equal(demo.querySelector('.section-label').textContent, 'Interactive engineering demo');
+   assert.equal(demo.querySelector('.section-label').textContent, 'A study in cause and effect');
    assert.match(demo.querySelector('.approach-copy p').textContent, /simulated 150 ms storage slowdown/);
    const actions = [...demo.querySelectorAll('a, button')];
    assert.equal(actions.length,1,'The interactive demo has one in-context action');
@@ -274,4 +274,32 @@ test('minimal homepage stays usable with reduced motion without loading the lab 
  assert.ok(doc.querySelector('.opening-art img[width][height][srcset]'));
  assert.match(doc.querySelector('.role-line').textContent,/Software engineer.*data architect/);
  assert.deepEqual(ui.errors,[]);ui.close();
+});
+
+test('the copper reveal unfolds on normal scroll without stealing an action',()=>{
+ for(const phone of [false,true]){
+  const ui=setup('index',{phone}),{w,doc}=ui,figure=doc.querySelector('[data-copper-signal]'),plate=figure.querySelector('.signal-plate');
+  let y=900;
+  w.innerHeight=800;
+  // The simulated viewport reaches the same element at the same scroll distance.
+  plate.getBoundingClientRect=()=>({top:y});
+  const path=figure.querySelector('[data-ribs] path:nth-child(2)'),diagram=path.getAttribute('d');
+  ui.frame(0);assert.equal(figure.dataset.signalStage,'ribs');const start=path.getAttribute('d');assert.notEqual(start,diagram);
+  y=phone?625:545;w.dispatchEvent(new w.Event('scroll'));ui.frame(100);assert.equal(figure.dataset.signalStage,'unfolding');assert.notEqual(path.getAttribute('d'),start);
+  y=phone?490:390;w.dispatchEvent(new w.Event('scroll'));ui.frame(200);assert.equal(figure.dataset.signalStage,'network');assert.equal(path.getAttribute('d'),diagram);
+  assert.match(figure.querySelector('figcaption').textContent,/Storage/);
+  assert.equal(doc.querySelectorAll('#approach a,#approach button').length,1);
+  assert.ok(figure.closest('section').compareDocumentPosition(doc.querySelector('#capabilities')) & w.Node.DOCUMENT_POSITION_FOLLOWING);
+  ui.close();
+ }
+});
+test('the reduced-motion version keeps the complete diagram without scheduling animation',()=>{
+ const ui=setup('index',{reduced:true}),figure=ui.doc.querySelector('[data-copper-signal]');
+ assert.equal(figure.dataset.signalStage,'still');
+ assert.equal(ui.raf.size,0);
+ assert.match(figure.querySelector('figcaption').textContent,/API gateway/);
+ const pathBefore=figure.querySelector('[data-ribs] path').getAttribute('d');
+ ui.w.dispatchEvent(new ui.w.Event('scroll'));ui.frame(100);
+ assert.equal(figure.querySelector('[data-ribs] path').getAttribute('d'),pathBefore);
+ ui.close();
 });

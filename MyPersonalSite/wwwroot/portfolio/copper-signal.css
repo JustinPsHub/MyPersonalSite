@@ -1,0 +1,44 @@
+/* The hero's copper material continues into the one visual on the next panel. */
+.index-edition .signal-approach {background:#202b27}
+.signal-approach .approach-grid {align-items:center;grid-template-columns:minmax(0,.79fr) minmax(0,1.21fr);gap:clamp(1.2rem,5vw,5rem);padding-block:clamp(3.3rem,6vw,6rem)}
+.signal-copy {min-width:0}
+.signal-copy .approach-copy p {margin-top:1.15rem;max-width:35ch}
+.signal-copy .approach-copy a {text-underline-offset:.3em;color:#fff5e7}
+.signal-copy .approach-copy a:hover {color:#f1b79b}
+.signal-figure {margin:0;min-width:0;--stage-line:#7f7566;--figure-text:#ffeedb}
+.signal-plate {position:relative;overflow:hidden;background:#25332d;border:1px solid #756e5e;border-radius:3px}
+.signal-plate::before {content:"";position:absolute;inset:0;background-image:radial-gradient(#a6967e81 .75px,transparent .85px);background-size:19px 19px;opacity:.3;pointer-events:none}
+.signal-plate svg {position:relative;display:block;width:100%;height:auto;max-height:335px}
+.signal-reticle {stroke:#958674;stroke-width:.8;opacity:.48}
+.signal-wires path {stroke-width:1.05;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.signal-wires path:nth-child(3n+2){stroke-width:1.7}
+.signal-wires path:nth-child(3n+1){opacity:.75}
+.signal-wires path:nth-child(3n){opacity:.56}
+.signal-nodes {fill:#f1c7a8;stroke:#26322c;stroke-width:1.6}
+.signal-nodes .signal-halo {fill:none;stroke:#e8b195;stroke-width:.9;opacity:.65}
+.signal-pulse {fill:#fff1d2;opacity:0;filter:drop-shadow(0 0 5px #ffc7a0)}
+.signal-figure figcaption {display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--stage-line);padding:.62rem .05rem .68rem;color:var(--figure-text)}
+.signal-figure figcaption span {display:grid;gap:.16rem}
+.signal-figure figcaption span:last-child {text-align:right}
+.signal-figure figcaption small {font-size:.84rem;font-weight:570;color:#e1cbb9}
+.signal-figure figcaption strong {font:600 clamp(1.05rem,2.4vw,1.55rem)/1.2 var(--sans);font-variant-numeric:tabular-nums}
+.signal-figure abbr {font:inherit;text-decoration:none}
+.index-edition .disciplines > div {grid-template-columns:minmax(0,.72fr) minmax(0,1fr);gap:clamp(1.25rem,4.1vw,4.9rem);padding-block:clamp(1.15rem,1.75vw,1.8rem)}
+@media(max-width:840px){
+ .signal-approach .approach-grid {grid-template-columns:minmax(0,1fr);gap:1.25rem;padding-block:2.4rem 2.55rem}
+ .signal-copy {display:contents}
+ .signal-title {order:1}
+ .signal-figure {order:2}
+ .signal-copy .approach-copy {order:3}
+ .signal-copy .approach-copy p {margin-top:.15rem}
+ .signal-copy .approach-copy a {margin-top:.45rem}
+ .signal-figure {max-width:620px;width:100%;justify-self:center}
+}
+@media(max-width:740px){
+ .index-edition .opening-art {width:min(100%,29rem)}
+ .index-edition .opening-art img {width:93%;margin-inline:auto}
+ .index-edition .disciplines > div {grid-template-columns:minmax(0,1fr);gap:.45rem;padding-block:1.1rem}
+}
+@media(prefers-reduced-motion:reduce){
+ .signal-figure .signal-pulse {opacity:0!important}
+}
