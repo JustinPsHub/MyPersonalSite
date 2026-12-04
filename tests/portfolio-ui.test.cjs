@@ -275,7 +275,7 @@ test('minimal homepage stays usable with reduced motion without loading the lab 
  assert.equal(doc.querySelector('script[src*="atlas-engine"],script[src*="lab-previews"],script[src*="studio.js"]'),null);
  assert.equal(doc.querySelectorAll('#capabilities section').length,2);
  assert.ok(doc.querySelector('.opening-art img[width][height][srcset]'));
- assert.match(doc.querySelector('.role-line').textContent,/Justin Palmer · Personal studio/);
+ assert.equal(doc.querySelector('.role-line').textContent,'Independent experiments');
  assert.deepEqual(ui.errors,[]);ui.close();
 });
 
@@ -310,7 +310,7 @@ test('the reduced-motion version keeps the complete diagram without scheduling a
 test('the hero builds individual copper parts and seats them through normal, reversible scrolling',()=>{
  for(const phone of [false,true]){
   const ui=setup('index',{phone}),{w,doc}=ui;
-  const art=doc.querySelector('[data-copper-origin]'),assembly=art.querySelector('svg'),image=art.querySelector('img');
+  const art=doc.querySelector('[data-copper-origin]'),assembly=art.querySelector('[data-copper-assembly]'),image=art.querySelector('img');
   w.innerHeight=800;
   art.getBoundingClientRect=()=>({top:(phone?410:160)-w.scrollY});
   let now=0;

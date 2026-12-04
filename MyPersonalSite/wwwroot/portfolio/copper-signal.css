@@ -1,4 +1,3 @@
-/* The hero's copper material continues into the one visual on the next panel. */
 .index-edition .signal-approach {background:#202b27}
 .signal-approach .approach-grid {align-items:center;grid-template-columns:minmax(0,.79fr) minmax(0,1.21fr);gap:clamp(1.2rem,5vw,5rem);padding-block:clamp(3.3rem,6vw,6rem)}
 .signal-copy {min-width:0}
@@ -42,7 +41,6 @@
 }
 
 
-/* Landmarks are drawn into an independent layer; the hero's box never moves. */
 .copper-assembly {position:absolute;inset:0 auto auto -4%;width:110%;height:100%;overflow:hidden;visibility:hidden;pointer-events:none;filter:drop-shadow(11px 16px 14px #49251342)}
 [data-assembly-mode="drawn"] .copper-assembly {visibility:visible}
 [data-assembly-mode="drawn"] > img {visibility:hidden}
@@ -55,9 +53,21 @@
 @media(prefers-reduced-motion:reduce){.copper-assembly {display:none!important}[data-copper-origin] img{visibility:visible!important}}
 
 
-.studio-opening .opening-grid {min-height:clamp(28rem,43vw,42rem);padding-block:clamp(2.5rem,5vw,5rem)}
-.studio-opening h1 {font-size:clamp(4.9rem,9vw,8.35rem);line-height:.86;letter-spacing:-.05em}
-.studio-opening .hero-description {max-width:27ch}
+.studio-opening .opening-grid {
+  min-height:clamp(31rem,45vw,43rem);
+  padding-block:clamp(2.5rem,5vw,5rem);
+  grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+  gap:2vw;
+}
+.studio-opening h1 {
+  max-width:11ch;
+  font-size:clamp(3.7rem,7.1vw,7.75rem);
+  line-height:.89;
+  letter-spacing:-.045em;
+}
+.studio-opening h1 em {margin-top:.08em}
+.studio-opening .hero-description {max-width:29ch}
+.opening-reticle {position:absolute;inset:8% 2%;width:96%;height:84%;color:var(--brand);opacity:.38;pointer-events:none}
 .studio-exhibits {scroll-margin-top:4rem}
 .studio-exhibits .section-label {font-size:.81rem;line-height:1.3;letter-spacing:.14em}
 .studio-exhibits .text-link {display:inline-flex;gap:.45rem;justify-content:start}
@@ -87,7 +97,7 @@
  .studio-event-plate {max-width:620px;width:100%;justify-self:center}
 }
 @media(max-width:740px){
- .studio-opening .opening-grid {min-height:auto;padding-block:2.5rem .65rem}
- .studio-opening h1 {font-size:clamp(3.55rem,16vw,6rem);margin:1rem 0 .95rem}
+ .studio-opening .opening-grid {min-height:auto;grid-template-columns:minmax(0,1fr);gap:.8rem;padding-block:2.4rem .85rem}
+ .studio-opening h1 {font-size:clamp(3.15rem,13.4vw,5.6rem);margin:1rem 0 .95rem}
  .studio-event-copy > p:not(.section-label) {font-size:1.3125rem;line-height:1.53}
 }
