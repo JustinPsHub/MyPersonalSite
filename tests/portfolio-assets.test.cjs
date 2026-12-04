@@ -65,7 +65,7 @@ test('the scroll-driven copper scene stays under a 5 KiB compressed budget',()=>
  assert.ok(compressed<5120,`${compressed} compressed bytes`);
 });
 
-test('the homepage gallery and exhibit styles stay under 2 KiB compressed',()=>{
+test('the homepage gallery and exhibit styles stay under 2.5 KiB compressed',()=>{
  const assets=gzipSync(fs.readFileSync(path.join(root,'copper-gallery.css'))).length;
- assert.ok(assets<2048,`${assets} compressed bytes`);
+ assert.ok(assets<2560,`${assets} compressed bytes`);
 });

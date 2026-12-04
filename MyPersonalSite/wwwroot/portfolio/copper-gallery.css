@@ -80,3 +80,33 @@
 @media(max-width:840px){
   .studio-exhibits .studio-demo-link {max-width:620px;width:100%;justify-self:center}
 }
+
+/* One progress value drives three depths; no extra animation loop. */
+.opening-depth,.opening-embers {
+  position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;
+}
+.opening-depth {z-index:-1;opacity:.35}
+.opening-embers {z-index:1;opacity:.62}
+@media (prefers-reduced-motion:no-preference){
+  .opening-depth {
+    transform:translateY(calc(var(--assembly, 0) * 7%)) scale(calc(1 + var(--assembly, 0) * .15));
+  }
+  .opening-embers {
+    transform:translate(calc(var(--assembly, 0) * -7%),calc(var(--assembly, 0) * -10%));
+    opacity:calc(.45 + var(--assembly, 0) * .34);
+  }
+  .opening-gallery .copper-assembly {
+    transform:perspective(900px) translate(0,calc(var(--assembly, 0) * 2%))
+      rotateY(calc(var(--assembly, 0) * -9deg)) scale(calc(1 + var(--assembly, 0) * .11));
+  }
+}
+
+/* Warm paper and a faint landscape-like falloff frame the material. */
+.studio-opening {
+  --ambient-paper:#e8dccb;
+  background:radial-gradient(ellipse at 83% 100%,var(--ambient-paper),transparent 65%);
+}
+[data-theme="dark"] .studio-opening {--ambient-paper:#34332a}
+@media(max-width:740px){
+  .studio-opening {background-position:50% 100%;background-size:100% 55%;background-repeat:no-repeat}
+}

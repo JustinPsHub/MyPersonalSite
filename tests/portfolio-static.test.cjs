@@ -67,3 +67,14 @@ test('each homepage exhibit is one labeled native link around its visual',()=>{
   }
   dom.window.close();
 });
+
+test('the spatial scene is decorative, has a static image, and adds no interactions',()=>{
+  const dom=new JSDOM(fs.readFileSync(path.join(root,'MyPersonalSite/wwwroot/portfolio/index.html'),'utf8'));
+  const gallery=dom.window.document.querySelector('.opening-gallery');
+  assert.equal(gallery.getAttribute('aria-hidden'),'true');
+  assert.ok(gallery.querySelector('.opening-depth mask'));
+  assert.equal(gallery.querySelectorAll('.opening-embers circle').length,9);
+  assert.ok(gallery.querySelector('img[srcset]'));
+  assert.equal(gallery.querySelectorAll('a,button,canvas,video,audio').length,0);
+  dom.window.close();
+});
