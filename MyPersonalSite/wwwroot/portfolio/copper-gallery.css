@@ -46,7 +46,7 @@
   --demo-surface:var(--panel);
   --demo-line:var(--rule);
   --demo-accent:var(--brand);
-  display:block;align-self:center;min-width:0;
+  display:block;align-self:center;min-width:0;padding:0;
   border:1px solid var(--demo-line);border-radius:1rem;
   color:var(--type);background:var(--demo-surface);
   font:inherit;text-decoration:none;
@@ -117,4 +117,25 @@
 
 @media(prefers-reduced-motion:reduce){
   .event-flow-motion {display:none}
+}
+
+/* The Event Lab shares the same dark instrument surface as Signal Study. */
+.studio-demo-link .studio-event-board {
+  --event-paper:#252925;--event-ink:#abcbb6;--event-copper:#e6a27d;
+  background:radial-gradient(ellipse at 53% 43%,#363c32,#242824 74%);
+}
+.event-flow-motion {visibility:hidden}
+[data-event-reveal] .event-flow-motion {visibility:visible}
+[data-event-reveal] .event-primary-trace,[data-event-reveal] .event-exception-trace {opacity:.42}
+.event-draw {stroke-width:3;stroke-dasharray:100;stroke-dashoffset:100;stroke-linecap:round}
+.event-draw-deliver {stroke:#cce8c6}
+.event-draw-reject {stroke:#ffba91}
+.event-branch-lit {stroke:#ffba91;stroke-width:3;stroke-dasharray:5 5}
+.event-arrival {opacity:0;stroke-width:1.25}
+.event-packet {opacity:0}
+.event-packet-deliver {fill:#cce8c6}
+.event-packet-reject {fill:#ffba91}
+@media(prefers-reduced-motion:reduce){
+ .studio-event-board[data-event-reveal] .event-primary-trace,
+ .studio-event-board[data-event-reveal] .event-exception-trace {opacity:1}
 }

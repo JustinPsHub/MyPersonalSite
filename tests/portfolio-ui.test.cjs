@@ -358,20 +358,42 @@ test('the Event Lab traces only the stages reached, cancels earlier runs, and re
   ui.close();
  }
 });
-test('the decorative homepage event trace starts only once in view and honors reduced motion',()=>{
+test('the homepage Event Lab builds visible routes as you scroll and reverses cleanly',()=>{
  for (const reduced of [false,true]) {
   const ui=setup('index',{reduced}),{doc,w}=ui;
-  let count=0,ready,done=false;
-  doc.querySelector('[data-event-sequence]').beginElement=()=>count++;
-  w.IntersectionObserver=class {
-    constructor(callback){ready=callback}
-    observe(board){assert.equal(board,doc.querySelector('[data-event-flow]'))}
-    disconnect(){done=true}
-  };
+  const board=doc.querySelector('[data-event-flow]');
+  const deliver=board.querySelector('[data-event-track="deliver"]');
+  const reject=board.querySelector('[data-event-track="reject"]');
+  const rejectionTravel=board.querySelector('[data-event-travel="reject"]');
+  const packet=board.querySelector('[data-event-packet="reject"]');
+  for (const path of [deliver,rejectionTravel]) {
+    path.getTotalLength=()=>path===deliver?326:375;
+    path.getPointAtLength=x=>({x:67+x,y:path===deliver?104:104+Math.max(0,Math.min(50,x-106))});
+  }
+  w.innerHeight=800;
+  Object.defineProperty(doc.documentElement,'scrollHeight',{value:2110});
+  Object.defineProperty(doc.documentElement,'clientHeight',{value:800});
+  board.getBoundingClientRect=()=>({top:1700-w.scrollY});
   w.eval(fs.readFileSync(path.join(root,'event-preview.js'),'utf8'));
-  ready([{intersectionRatio:.1}]);assert.equal(count,0);assert.equal(done,false);
-  ready([{intersectionRatio:.75}]);assert.equal(count,reduced?0:1);assert.equal(done,true);
-  assert.equal(doc.querySelectorAll('[data-event-flow] animateMotion').length,2);
+  const pass=y=>{Object.defineProperty(w,'scrollY',{configurable:true,value:y});w.dispatchEvent(new w.Event('scroll'));ui.frame(y+10)};
+  pass(950);
+  assert.equal(board.dataset.eventReveal,reduced?undefined:'ready');
+  pass(1175);
+  assert.equal(board.dataset.eventReveal,reduced?undefined:'routing');
+  if (!reduced) {
+    assert.ok(Number(deliver.style.strokeDashoffset)<100);
+    assert.ok(Number(reject.style.strokeDashoffset)<100);
+    assert.ok(Number(packet.style.opacity)>0);
+  }
+  pass(1310);
+  assert.equal(board.dataset.eventReveal,reduced?undefined:'complete','The page floor can complete the sequence.');
+  if (!reduced) {
+    assert.equal(deliver.style.strokeDashoffset,'0.00');
+    assert.equal(reject.style.strokeDashoffset,'0.00');
+  }
+  pass(950);
+  assert.equal(board.dataset.eventReveal,reduced?undefined:'ready');
+  assert.equal(deliver.style.strokeDashoffset,reduced?'':'100.00');
   ui.close();
  }
 });
