@@ -20,6 +20,8 @@
   <link rel="stylesheet" href="/portfolio/copper-signal.css?v=6">
   <script defer src="/portfolio/app.js?v=16"></script>
   <script defer src="/portfolio/copper-signal.js?v=4"></script>
+  <link rel="stylesheet" href="/portfolio/evidence-lab.css?v=1">
+  <script defer src="/portfolio/evidence-lab.js?v=1"></script>
   <script defer src="/portfolio/modern.js?v=20261128"></script>
   <script defer src="/portfolio/telemetry.js?v=20261128"></script>
 </head>
@@ -146,6 +148,36 @@
           <h2 id="event-study-title">One field changes <em>everything.</em></h2>
           <p>Run an order through the system. Then change a value and see where it stops.</p>
           <a class="text-link" href="/platform#playground">Open the event lab <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+    <section class="evidence-study" id="evidence-lab" aria-labelledby="evidence-title">
+      <div class="evidence-grid wrap">
+        <div class="evidence-intro">
+          <p class="section-label">03 / EVIDENCE LAB</p>
+          <h2 id="evidence-title">Answer, <em>or abstain.</em></h2>
+          <p>AI should show its sources. Ask about an order and see what the notes support.</p>
+        </div>
+        <div class="evidence-board" data-evidence-lab>
+          <form class="evidence-query" hidden>
+            <label for="evidence-question">Ask the sample runbook</label>
+            <div class="evidence-input">
+              <input id="evidence-question" type="text" autocomplete="off" maxlength="140" required value="What happens to an invalid order?">
+              <button type="submit">Check notes</button>
+            </div>
+            <div class="evidence-examples">
+              <span>Try:</span>
+              <button type="button" data-evidence-example="What happens to an invalid order?">Invalid orders</button>
+              <button type="button" data-evidence-example="How many times will it retry?">Retries</button>
+            </div>
+          </form>
+          <p class="evidence-fallback">Example: What happens to an invalid order?</p>
+          <div class="evidence-result" role="status" aria-atomic="true" data-state="found">
+            <p class="evidence-verdict"><span data-evidence-verdict>Source found</span></p>
+            <blockquote data-evidence-quotation>Invalid orders are set aside before delivery. The validation error is recorded for review.</blockquote>
+            <p class="evidence-source" data-evidence-cite>Sample runbook · E-02 / Validation</p>
+          </div>
+          <p class="evidence-note">A retrieval demo, not a chatbot. Everything runs in your browser against fictional notes.</p>
         </div>
       </div>
     </section>
