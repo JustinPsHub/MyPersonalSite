@@ -25,12 +25,12 @@ Open **http://localhost:4280** for the frontend and Azure route emulation. The s
 
 | Where | What |
 | --- | --- |
-| [`MyPersonalSite/wwwroot/portfolio/`](MyPersonalSite/wwwroot/portfolio/) | Public pages, artwork, motion, and browser demos |
+| [`site/portfolio/`](site/portfolio/) | Public pages, artwork, motion, and browser demos |
 | [`api/`](api/) | Node.js contact API |
 | [`scripts/build-static.mjs`](scripts/build-static.mjs) · [`staticwebapp.config.json`](staticwebapp.config.json) | Build, routes, and headers |
 | [`tests/`](tests/) | Behavior, accessibility, API, and packaging checks |
 
-The repository also retains a separate .NET 9/Blazor application. It is not part of the Azure static release.
+The previous .NET/Blazor application is preserved on the [archive branch](https://github.com/JustinPsHub/MyPersonalSite/tree/archive/legacy-blazor); it is not part of `main` or the Azure release.
 
 ## Production
 

@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const J=require('../MyPersonalSite/wwwroot/portfolio/journey-engine.js');
-const E=require('../MyPersonalSite/wwwroot/portfolio/atlas-engine.js');
+const J=require('../site/portfolio/journey-engine.js');
+const E=require('../site/portfolio/atlas-engine.js');
 test('all event scenarios reconcile and sum only accepted integer amounts',()=>{
  for(const key of Object.keys(J.scenarios)){
   const r=J.run(key);

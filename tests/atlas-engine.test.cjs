@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const E=require('../MyPersonalSite/wwwroot/portfolio/atlas-engine.js');
+const E=require('../site/portfolio/atlas-engine.js');
 test('synthetic telemetry has one complete, immutable service record per UTC day',()=>{
  assert.equal(E.data.length,900);assert.equal(new Set(E.data.map(r=>r.date)).size,180);
  assert.equal(E.data.at(-1).date,'2026-10-14');assert.equal(new Set(E.data.map(r=>r.date+':'+r.id)).size,900);

@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const source = path.join(root, 'MyPersonalSite/wwwroot');
+const source = path.join(root, 'site');
 const output = path.join(root, 'artifacts/static-site');
 const pages = ['index', 'visuals', 'platform', 'resume', 'contact', 'privacy'];
 
@@ -13,7 +13,7 @@ for (const page of pages) {
   await cp(path.join(source, 'portfolio', `${page}.html`), path.join(output, `${page}.html`));
 }
 // Explicitly include the public frontend assets, never the host, configuration,
-// database, or other files in wwwroot.
+// database, or other files outside the explicit manifest.
 for (const file of ['telemetry.js','telemetry.css','admin-session.js','observatory-admin.css','observatory-admin.js','observatory-passkey.js','preferences.js', 'engine.js', 'app.js', 'modern.js', 'contact.js', 'style.css', 'design.css', 'identity.css', 'copper-signal.css', 'copper-gallery.css', 'studio-journey.css', 'copper-signal.js', 'lab-reading.css', 'mark.svg', 'aperture.webp', 'aperture-small.webp', 'profile-share.jpg', 'studio.css', 'studio.js', 'product.css', 'lab-previews.js', 'event-lab.js', 'event-preview.js', 'atlas.css', 'journey.css', 'journey.js', 'journey-engine.js', 'atlas-engine.js', 'atlas.js', 'favicon.svg', 'fonts']) {
   await cp(path.join(source, 'portfolio', file), path.join(output, 'portfolio', file), { recursive: true });
 }
