@@ -29,7 +29,7 @@ test('invalid events are isolated with their reasons and never produce downstrea
 test('the profile, contact, resume, and focused reliability example are linked without scripts', () => {
  const dom = new JSDOM(fs.readFileSync(path.join(root, 'index.html'), 'utf8'));
  const doc = dom.window.document;
- assert.equal(doc.querySelectorAll('#capabilities section').length, 3);
+ assert.equal(doc.querySelectorAll('#capabilities section').length, 2);
  assert.ok(doc.querySelector('#approach h2'));
  assert.ok(doc.querySelector('nav[aria-label="Main navigation"] a[href="/resume"]'));
  assert.ok(doc.querySelector('nav[aria-label="Main navigation"] a[href="/contact"]'));
@@ -273,7 +273,7 @@ test('minimal homepage stays usable with reduced motion without loading the lab 
  const ui=setup('index',{reduced:true}),{doc}=ui;
  assert.equal(ui.raf.size,0);
  assert.equal(doc.querySelector('script[src*="atlas-engine"],script[src*="lab-previews"],script[src*="studio.js"]'),null);
- assert.equal(doc.querySelectorAll('#capabilities section').length,3);
+ assert.equal(doc.querySelectorAll('#capabilities section').length,2);
  assert.ok(doc.querySelector('.opening-art img[width][height][srcset]'));
  assert.equal(doc.querySelector('.role-line').textContent,'Independent experiments');
  assert.deepEqual(ui.errors,[]);ui.close();
