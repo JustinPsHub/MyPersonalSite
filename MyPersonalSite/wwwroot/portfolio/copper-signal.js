@@ -25,8 +25,6 @@
   const xy = point => point.map(v => v.toFixed(1)).join(' ');
   const svg = 'http://www.w3.org/2000/svg';
 
-  // A bevel and face are built from the same projected arch. Back ribs paint
-  // first so their edges show through the front opening as the stack closes.
   function arch(z, grow) {
     const points = [[66,339],[68,268],[113,189],[213,175],[294,161],[341,225],[341,295],
       [310,299],[307,242],[268,201],[216,208],[153,213],[104,265],[100,333]];
@@ -50,7 +48,7 @@
       }
       const seam=document.createElementNS(svg,'path');
       seam.setAttribute('class','copper-seam');
-      seam.setAttribute('d','M'+xy(project(74,275-i*1.7,depth))+'Q'+xy(project(118,204-i*1.7,depth))+' '+xy(project(176,187-i*1.7,depth)));
+      seam.setAttribute('d','M'+xy(project(90,275-i*1.7,depth))+'Q'+xy(project(118,204-i*1.7,depth))+' '+xy(project(176,187-i*1.7,depth)));
       part.append(seam);
       pieces.push({part,i});
       holder.append(part);
@@ -59,6 +57,7 @@
   function renderAssembly(p) {
     if (!assembly || p === lastAssembly) return;
     lastAssembly = p;
+    origin.style.setProperty('--assembly',p.toFixed(3));
     initializeAssembly();
     pieces.forEach(({part,i})=>{
       const depth=(i-6.5)/6.5;
@@ -69,13 +68,10 @@
       const tilt=depth*5*spread;
       part.setAttribute('transform',`translate(${dx.toFixed(2)} ${dy.toFixed(2)}) rotate(${tilt.toFixed(2)} 284 234)`);
     });
-    // Keep the very same geometry visible from start to finish. Switching
-    // between a photograph and an illustration left two sets of moving edges.
     origin.dataset.assemblyStage=p===0?'rest':p===1?'assembled':'assembling';
     origin.dataset.assemblyMode='drawn';
   }
 
-  // Every rib has four cubic segments, just like each final route.
   function rib(index) {
     const x = 91 + index * 38;
     const y = 241 - index * 11;
@@ -102,13 +98,12 @@
     if (origin) {
       origin.dataset.assemblyStage='still';
       delete origin.dataset.assemblyMode;
+      origin.style.removeProperty('--assembly');
     }
     figure.dataset.signalStage = 'still';
   }
   function measure() {
     const width=window.innerWidth;
-    // Mobile browser bars change the viewport height mid-scroll, not its
-    // width. Don't let that shift either scene onto a different frame.
     if(width!==viewWidth||!phone.matches){viewWidth=width;viewHeight=window.innerHeight;}
     const h=viewHeight, y=window.scrollY, small=phone.matches;
     const artwork=origin?.getBoundingClientRect();

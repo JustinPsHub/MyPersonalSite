@@ -1,0 +1,41 @@
+/* The studio is dark in both themes so the material holds the same light. */
+.opening-gallery {
+  --plate:#211e1c;
+  align-self:center;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border:1px solid #58473e;
+  border-radius:clamp(.85rem,1.6vw,1.6rem);
+  background:radial-gradient(ellipse at 70% 18%,#4a3328 0%,var(--plate) 73%);
+  box-shadow:0 1.4rem 2.8rem -.95rem #42271d57,inset 0 1px #eac8aa26;
+}
+[data-theme="dark"] .opening-gallery {
+  --plate:#191716;
+  box-shadow:0 1.4rem 2.8rem -.95rem #0009,inset 0 1px #eac8aa26;
+}
+.index-edition .opening-gallery .opening-art {width:87%;margin:1% auto 3%;isolation:isolate}
+.opening-reticle {position:absolute;inset:9% 0 8%;width:100%;height:83%;color:#f3c4a6;opacity:.4;pointer-events:none}
+.opening-light {
+  position:absolute;z-index:-1;inset:2% -4%;
+  background:radial-gradient(ellipse at center,#ab634b66,transparent 66%);
+  transform:translateX(calc(-10% + var(--assembly, 1) * 20%));
+  opacity:calc(.48 + var(--assembly, 1) * .52);
+  pointer-events:none;
+}
+.opening-scale {
+  position:absolute;inset:auto auto 2.7% 1%;width:20%;height:.34rem;
+  color:#f6c3a4;
+  mask:repeating-linear-gradient(90deg,#000 0 1px,transparent 1px 7.14%);
+  background:#b59a8866;
+}
+.opening-scale::before {
+  content:"";display:block;width:100%;height:100%;background:currentColor;
+  transform:scaleX(calc(.075 + var(--assembly, 1) * .925));transform-origin:left;
+}
+@media(max-width:740px){
+  .opening-gallery {width:100%;max-width:33rem;justify-self:center;margin-block:.4rem .65rem}
+}
+@media(forced-colors:active){
+  .opening-gallery {border-color:CanvasText}
+}

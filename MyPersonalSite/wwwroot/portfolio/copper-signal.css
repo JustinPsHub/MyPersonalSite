@@ -67,7 +67,7 @@
 }
 .studio-opening h1 em {margin-top:.08em}
 .studio-opening .hero-description {max-width:29ch}
-.opening-reticle {position:absolute;inset:8% 2%;width:96%;height:84%;color:var(--brand);opacity:.38;pointer-events:none}
+
 .studio-exhibits {scroll-margin-top:4rem}
 .studio-exhibits .section-label {font-size:.81rem;line-height:1.3;letter-spacing:.14em}
 .studio-exhibits .text-link {display:inline-flex;gap:.45rem;justify-content:start}

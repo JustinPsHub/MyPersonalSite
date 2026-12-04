@@ -46,7 +46,7 @@ test('portfolio hero leads with engineering and AI without changing the exhibits
   assert.equal(doc.querySelector('h1').textContent.trim(),'Software engineering. Applied AI.');
   assert.match(doc.title,/Software Engineering & Applied AI/);
   assert.match(doc.querySelector('meta[property="og:title"]').content,/Software Engineering & Applied AI/);
-  assert.equal(doc.querySelector('.opening-art').getAttribute('aria-hidden'),'true');
+  assert.equal(doc.querySelector('.opening-gallery').getAttribute('aria-hidden'),'true');
   assert.ok(doc.querySelector('.opening-art img[srcset]'));
   assert.equal(doc.querySelectorAll('#capabilities a.text-link').length,2);
   assert.equal(doc.querySelectorAll('.studio-opening :is(button,a)').length,0);

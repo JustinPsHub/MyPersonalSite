@@ -321,12 +321,15 @@ test('the hero builds individual copper parts and seats them through normal, rev
   const part=assembly.querySelector('.copper-piece'),apart=part.getAttribute('transform');
   scroll(100,25);assert.equal(art.dataset.assemblyStage,'assembling');const half=part.getAttribute('transform');
   assert.notEqual(half,apart);
+  assert.ok(Number(art.style.getPropertyValue('--assembly'))>0);
+  assert.ok(Number(art.style.getPropertyValue('--assembly'))<1);
   if(phone){w.innerHeight=720;w.dispatchEvent(new w.Event('resize'));ui.frame(now+=16);assert.equal(part.getAttribute('transform'),half,'Mobile chrome must not shift the animation frame')}
   scroll(340);assert.equal(art.dataset.assemblyStage,'assembling','Fast scroll does not teleport to the endpoint');
   const reverse=part.getAttribute('transform');assert.notEqual(reverse,half);
   scroll(0,25);assert.equal(part.getAttribute('transform'),apart,'Reversal returns to the exact start');
   scroll(300,25);assert.equal(art.dataset.assemblyStage,'assembled');
   assert.equal(art.dataset.assemblyMode,'drawn','Do not swap the drawing for the photo at the endpoint');
+  assert.equal(art.style.getPropertyValue('--assembly'),'1.000');
   assert.equal(image.style.opacity,'');
   assert.equal(ui.raf.size,0,'Motion loop idles when it has settled');
   ui.close();
@@ -334,5 +337,6 @@ test('the hero builds individual copper parts and seats them through normal, rev
  const still=setup('index',{reduced:true});
  assert.equal(still.doc.querySelector('[data-copper-origin]').dataset.assemblyStage,'still');
  assert.equal(still.doc.querySelectorAll('.copper-piece').length,0);
+ assert.equal(still.doc.querySelector('[data-copper-origin]').style.getPropertyValue('--assembly'),'');
  still.close();
 });
