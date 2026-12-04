@@ -1,7 +1,6 @@
 (() => {
   const figure = document.querySelector('[data-copper-signal]');
   const origin = document.querySelector('[data-copper-origin]');
-  const sculpture = origin?.querySelector('img');
   const assembly = origin?.querySelector('[data-copper-assembly]');
   if (!figure) return;
   const plate = figure.querySelector('.signal-plate');
@@ -18,6 +17,9 @@
   let request = 0;
   let last = -1;
   let lastAssembly = -1;
+  let viewWidth, viewHeight, previousFrame, scene;
+  let heroValue, signalValue;
+  let needsMeasure = true;
   const pieces = [];
   const project = (x, y, z) => [x + 18 + z * .75, y - z * .40 + x * .16];
   const xy = point => point.map(v => v.toFixed(1)).join(' ');
@@ -54,34 +56,23 @@
       holder.append(part);
     }
   }
-  function renderAssembly(h) {
-    if (!assembly || !sculpture) return;
-    const top = origin.getBoundingClientRect().top + window.scrollY;
-    const start = phone.matches ? Math.max(14, top - h * .54) : 14;
-    const travel = phone.matches ? lower(h * .25,138,206) : lower(h * .27,175,245);
-    const p = lower((window.scrollY - start) / travel,0,1);
-    if (p === lastAssembly) return;
-    lastAssembly=p;
-    if (p === 0 || p === 1) {
-      assembly.style.removeProperty('opacity');
-      sculpture.style.removeProperty('opacity');
-      origin.dataset.assemblyStage=p===0?'rest':'assembled';
-      return;
-    }
+  function renderAssembly(p) {
+    if (!assembly || p === lastAssembly) return;
+    lastAssembly = p;
     initializeAssembly();
-    const blend = smooth(lower(p/.13,0,1)) * (1-smooth(lower((p-.80)/.20,0,1)));
-    assembly.style.opacity=String(blend);
-    sculpture.style.opacity=String(1-blend);
     pieces.forEach(({part,i})=>{
-      const t=smooth(lower((p-.10-i*.013)/.52,0,1));
-      const spread=1-t;
       const depth=(i-6.5)/6.5;
+      const t=smooth(lower((p-i*.014)/.73,0,1));
+      const spread=1-t;
       const dx=depth*77*spread;
-      const dy=(-depth*21+Math.sin(i*1.27)*15)*spread;
+      const dy=(-depth*29+Math.sin(i*1.27)*19)*spread;
       const tilt=depth*5*spread;
       part.setAttribute('transform',`translate(${dx.toFixed(2)} ${dy.toFixed(2)}) rotate(${tilt.toFixed(2)} 284 234)`);
     });
-    origin.dataset.assemblyStage=p>=.80?'assembled':'assembling';
+    // Keep the very same geometry visible from start to finish. Switching
+    // between a photograph and an illustration left two sets of moving edges.
+    origin.dataset.assemblyStage=p===0?'rest':p===1?'assembled':'assembling';
+    origin.dataset.assemblyMode='drawn';
   }
 
   // Every rib has four cubic segments, just like each final route.
@@ -107,23 +98,53 @@
     nodes.removeAttribute('opacity');
     pulse.style.removeProperty('opacity');
     lastAssembly = -1;
-    if (origin) origin.dataset.assemblyStage='still';
-    sculpture?.style.removeProperty('opacity');
-    assembly?.style.removeProperty('opacity');
+    heroValue=signalValue=previousFrame=undefined;
+    if (origin) {
+      origin.dataset.assemblyStage='still';
+      delete origin.dataset.assemblyMode;
+    }
     figure.dataset.signalStage = 'still';
   }
-  function render() {
+  function measure() {
+    const width=window.innerWidth;
+    // Mobile browser bars change the viewport height mid-scroll, not its
+    // width. Don't let that shift either scene onto a different frame.
+    if(width!==viewWidth||!phone.matches){viewWidth=width;viewHeight=window.innerHeight;}
+    const h=viewHeight, y=window.scrollY, small=phone.matches;
+    const artwork=origin?.getBoundingClientRect();
+    const frame=plate.getBoundingClientRect();
+    const heroTravel=small?lower(h*.30,150,228):lower(h*.30,188,275);
+    const signalTravel=small?lower(h*.23,128,178):lower(h*.29,185,263);
+    const heroStart=small&&artwork?Math.max(0,artwork.top+y-h*.65):0;
+    const visible=rect=>!!rect&&rect.top<h&&(rect.bottom??(rect.top+400))>0;
+    return {
+      hero:lower((y-heroStart)/heroTravel,0,1),
+      signal:lower((h*(small?.86:.80)-frame.top)/signalTravel,0,1),
+      heroVisible:visible(artwork),signalVisible:visible(frame)
+    };
+  }
+  function toward(current,target,weight,visible) {
+    if(current===undefined||!visible||Math.abs(current-target)<.002)return target;
+    return current+(target-current)*weight;
+  }
+  function render(now) {
     request = 0;
     if (motion.matches) {
       if (figure.dataset.signalStage !== 'still') still();
       return;
     }
-    const frame = plate.getBoundingClientRect();
-    const h = window.innerHeight;
-    renderAssembly(h);
-    // A short, ordinary scroll into view. No pinning, takeover or autoplay.
-    const travel = phone.matches ? lower(h * .22, 126, 174) : lower(h * .29, 185, 263);
-    const position = lower((h * (phone.matches ? .86 : .80) - frame.top) / travel, 0, 1);
+    if(needsMeasure||!scene){scene=measure();needsMeasure=false;}
+    const dt=lower(now-(previousFrame??now-16),5,40);
+    previousFrame=now;
+    const weight=1-Math.exp(-dt/45);
+    heroValue=toward(heroValue,scene.hero,weight,scene.heroVisible);
+    signalValue=toward(signalValue,scene.signal,weight,scene.signalVisible);
+    renderAssembly(heroValue);
+    renderSignal(signalValue);
+    if(heroValue!==scene.hero||signalValue!==scene.signal)request=requestAnimationFrame(render);
+    else previousFrame=undefined;
+  }
+  function renderSignal(position) {
     if (position === last) return;
     last = position;
     paths.forEach((path, i) => {
@@ -141,6 +162,7 @@
     figure.dataset.signalStage = position === 1 ? 'network' : position === 0 ? 'ribs' : 'unfolding';
   }
   function queue() {
+    needsMeasure=true;
     if (motion.matches) {
       if (request) cancelAnimationFrame(request);
       request = 0;

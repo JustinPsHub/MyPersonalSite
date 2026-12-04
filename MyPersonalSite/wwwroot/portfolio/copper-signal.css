@@ -45,10 +45,12 @@
 
 
 /* Landmarks are drawn into an independent layer; the hero's box never moves. */
-.copper-assembly {position:absolute;inset:0 auto auto -4%;width:110%;height:100%;overflow:hidden;opacity:0;pointer-events:none;filter:drop-shadow(11px 16px 14px #49251342)}
+.copper-assembly {position:absolute;inset:0 auto auto -4%;width:110%;height:100%;overflow:hidden;visibility:hidden;pointer-events:none;filter:drop-shadow(11px 16px 14px #49251342)}
+[data-assembly-mode="drawn"] .copper-assembly {visibility:visible}
+[data-assembly-mode="drawn"] > img {visibility:hidden}
 .copper-piece .copper-edge {fill:url(#copper-edge);stroke:#703b27;stroke-width:.65}
 .copper-piece .copper-face {fill:url(#copper-face);stroke:#edc49e;stroke-width:.85}
 .copper-piece .copper-seam {fill:none;stroke:#fff1cf;stroke-width:1.45;stroke-linecap:round;opacity:.72}
 [data-theme="dark"] .copper-assembly {filter:drop-shadow(9px 14px 13px #0804037a)}
 @media(max-width:740px){.copper-assembly {left:3.5%;width:93%}}
-@media(prefers-reduced-motion:reduce){.copper-assembly {display:none!important}[data-copper-origin] img{opacity:1!important}}
+@media(prefers-reduced-motion:reduce){.copper-assembly {display:none!important}[data-copper-origin] img{visibility:visible!important}}

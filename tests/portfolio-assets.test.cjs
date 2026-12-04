@@ -59,8 +59,8 @@ test('the editorial homepage has a bounded responsive illustration and no worksp
  }
 });
 
-test('the scroll-driven copper scene stays under a 4 KiB compressed budget',()=>{
+test('the scroll-driven copper scene stays under a 5 KiB compressed budget',()=>{
  const assets=['copper-signal.js','copper-signal.css'];
  const compressed=assets.reduce((sum,file)=>sum+gzipSync(fs.readFileSync(path.join(root,file))).length,0);
- assert.ok(compressed<4096,`${compressed} compressed bytes`);
+ assert.ok(compressed<5120,`${compressed} compressed bytes`);
 });

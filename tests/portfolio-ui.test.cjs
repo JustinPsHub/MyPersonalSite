@@ -286,7 +286,7 @@ test('the copper reveal unfolds on normal scroll without stealing an action',()=
   const path=figure.querySelector('[data-ribs] path:nth-child(2)'),diagram=path.getAttribute('d');
   ui.frame(0);assert.equal(figure.dataset.signalStage,'ribs');const start=path.getAttribute('d');assert.notEqual(start,diagram);
   y=phone?625:545;w.dispatchEvent(new w.Event('scroll'));ui.frame(100);assert.equal(figure.dataset.signalStage,'unfolding');assert.notEqual(path.getAttribute('d'),start);
-  y=phone?490:390;w.dispatchEvent(new w.Event('scroll'));ui.frame(200);assert.equal(figure.dataset.signalStage,'network');assert.equal(path.getAttribute('d'),diagram);
+  y=phone?490:390;w.dispatchEvent(new w.Event('scroll'));for(let t=200;t<=650;t+=16)ui.frame(t);assert.equal(figure.dataset.signalStage,'network');assert.equal(path.getAttribute('d'),diagram);
   assert.match(figure.querySelector('figcaption').textContent,/Storage/);
   assert.equal(doc.querySelectorAll('#approach a,#approach button').length,1);
   assert.ok(figure.closest('section').compareDocumentPosition(doc.querySelector('#capabilities')) & w.Node.DOCUMENT_POSITION_FOLLOWING);
@@ -310,15 +310,21 @@ test('the hero builds individual copper parts and seats them through normal, rev
   const art=doc.querySelector('[data-copper-origin]'),assembly=art.querySelector('svg'),image=art.querySelector('img');
   w.innerHeight=800;
   art.getBoundingClientRect=()=>({top:(phone?410:160)-w.scrollY});
-  function scroll(y){Object.defineProperty(w,'scrollY',{configurable:true,value:y});w.dispatchEvent(new w.Event('scroll'));ui.frame(y)}
-  scroll(0);assert.equal(art.dataset.assemblyStage,'rest');assert.equal(assembly.querySelectorAll('.copper-piece').length,0);
-  scroll(70);assert.equal(art.dataset.assemblyStage,'assembling');assert.equal(assembly.querySelectorAll('.copper-piece').length,14);
-  assert.equal(Number(assembly.style.opacity),1);
+  let now=0;
+  function scroll(y,frames=1){Object.defineProperty(w,'scrollY',{configurable:true,value:y});w.dispatchEvent(new w.Event('scroll'));while(frames--)ui.frame(now+=16)}
+  scroll(0);assert.equal(art.dataset.assemblyStage,'rest');assert.equal(assembly.querySelectorAll('.copper-piece').length,14);
+  assert.equal(art.dataset.assemblyMode,'drawn');
   const part=assembly.querySelector('.copper-piece'),apart=part.getAttribute('transform');
-  assert.notEqual(apart,'translate(0.00 0.00) rotate(0.00 284 234)');
-  scroll(205);assert.match(part.getAttribute('transform'),/^translate\(0\.00 0\.00\) rotate\(0\.00/);
-  scroll(300);assert.equal(art.dataset.assemblyStage,'assembled');assert.equal(image.style.opacity,'');
-  scroll(70);assert.equal(part.getAttribute('transform'),apart);
+  scroll(100,25);assert.equal(art.dataset.assemblyStage,'assembling');const half=part.getAttribute('transform');
+  assert.notEqual(half,apart);
+  if(phone){w.innerHeight=720;w.dispatchEvent(new w.Event('resize'));ui.frame(now+=16);assert.equal(part.getAttribute('transform'),half,'Mobile chrome must not shift the animation frame')}
+  scroll(340);assert.equal(art.dataset.assemblyStage,'assembling','Fast scroll does not teleport to the endpoint');
+  const reverse=part.getAttribute('transform');assert.notEqual(reverse,half);
+  scroll(0,25);assert.equal(part.getAttribute('transform'),apart,'Reversal returns to the exact start');
+  scroll(300,25);assert.equal(art.dataset.assemblyStage,'assembled');
+  assert.equal(art.dataset.assemblyMode,'drawn','Do not swap the drawing for the photo at the endpoint');
+  assert.equal(image.style.opacity,'');
+  assert.equal(ui.raf.size,0,'Motion loop idles when it has settled');
   ui.close();
  }
  const still=setup('index',{reduced:true});
