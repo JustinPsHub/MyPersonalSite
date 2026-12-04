@@ -10,7 +10,7 @@ function setup(page='index',options={}){
  const dom=new JSDOM(fs.readFileSync(path.join(root,page+'.html'),'utf8'),{url:'https://www.justinraypalmer.com/'+page+'.html'+(options.query||''),runScripts:'outside-only',pretendToBeVisual:true,virtualConsole});
  const w=dom.window,raf=new Map(),observers=[];let frameId=0,drawCalls=0;
  if(options.paused)w.localStorage.setItem('jp-motion','paused');
- w.matchMedia=query=>({matches:query.includes('reduced-motion')?!!options.reduced:false,addEventListener(){},removeEventListener(){}});
+ w.matchMedia=query=>({matches:query.includes('reduced-motion')?!!options.reduced:query.includes('740px')?!!options.phone:false,addEventListener(){},removeEventListener(){}});
  w.requestAnimationFrame=fn=>{const id=++frameId;raf.set(id,fn);return id};w.cancelAnimationFrame=id=>raf.delete(id);
  w.ResizeObserver=class{constructor(fn){this.fn=fn}observe(){this.fn()}unobserve(){}};
  w.IntersectionObserver=class{constructor(fn){this.fn=fn;observers.push(this)}observe(el){this.el=el;this.fn([{target:el,isIntersecting:true}])}unobserve(){}};
@@ -19,9 +19,9 @@ function setup(page='index',options={}){
  for(const file of [...w.document.querySelectorAll('script[src]')].map(el=>new URL(el.src).pathname.split('/').pop()))vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),dom.getInternalVMContext(),{filename:file});
  return {w,doc:w.document,raf,observers,errors,drawCalls:()=>drawCalls,frame(now){const current=[...raf.values()];raf.clear();for(const fn of current)fn(now)},close(){dom.window.close()}};
 }
-test('every page initializes with semantic navigation and unique IDs',()=>{for(const page of ['index','visuals','platform','resume']){const ui=setup(page);assert.deepEqual(ui.errors,[]);const ids=[...ui.doc.querySelectorAll('[id]')].map(el=>el.id);assert.equal(new Set(ids).size,ids.length);assert.equal(ui.doc.querySelectorAll('h1').length,1);assert.equal(ui.doc.querySelectorAll('nav[aria-label="Main navigation"] a').length,4);assert.equal(ui.doc.querySelector('canvas,.search-trigger'),null);ui.close()}});
+test('every page initializes with semantic navigation and unique IDs',()=>{for(const page of ['index','visuals','platform','resume']){const ui=setup(page);assert.deepEqual(ui.errors,[]);const ids=[...ui.doc.querySelectorAll('[id]')].map(el=>el.id);assert.equal(new Set(ids).size,ids.length);assert.equal(ui.doc.querySelectorAll('h1').length,1);assert.equal(ui.doc.querySelectorAll('nav[aria-label="Main navigation"] a').length,3);assert.equal(ui.doc.querySelector('canvas,.search-trigger'),null);ui.close()}});
 test('dashboard links restore filters, metric and service totals consistently',()=>{const ui=setup('visuals',{query:'?service=Identity&days=7&metric=latency&sort=name'}),{doc,w}=ui;assert.equal(doc.querySelector('#service').value,'Identity');assert.equal(doc.querySelector('#chart-metric').value,'latency');assert.equal(doc.querySelector('#requests').title,'470,013 service requests');assert.equal(doc.querySelectorAll('#service-table tr').length,5);assert.equal(doc.querySelectorAll('#service-table tr[data-selected=true]').length,1);assert.equal(doc.querySelector('#metric-title').textContent,'Response time');assert.match(doc.querySelector('#volume-chart title').textContent,/Average latency/);const select=doc.querySelector('#chart-metric');select.value='errors';select.dispatchEvent(new w.Event('change'));assert.match(w.location.search,/metric=errors/);assert.equal(doc.querySelector('#metric-title').textContent,'Failed requests');doc.querySelector('#reset-filters').click();assert.equal(doc.querySelectorAll('#service-table tr').length,5);assert.equal(doc.querySelector('#chart-metric').value,'requests');assert.equal(doc.querySelector('[data-days="30"]').getAttribute('aria-pressed'),'true');ui.close()});
-test('navigation disclosure closes with Escape and restores its control focus',()=>{const ui=setup(),{doc,w}=ui,button=doc.querySelector('#nav-toggle');assert.equal(button.getAttribute('aria-controls'),'main-navigation');assert.equal(button.getAttribute('aria-expanded'),'false');button.click();assert.equal(button.getAttribute('aria-expanded'),'true');assert.equal(doc.querySelector('.header').dataset.menuOpen,'true');doc.querySelector('#main-navigation a').focus();doc.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));assert.equal(button.getAttribute('aria-expanded'),'false');assert.equal(doc.activeElement,button);button.click();doc.querySelector('.hero-description').dispatchEvent(new w.Event('pointerdown',{bubbles:true}));assert.equal(button.getAttribute('aria-expanded'),'false');assert.deepEqual(ui.errors,[]);ui.close()});
+test('navigation disclosure closes with Escape and restores its control focus',()=>{const ui=setup(),{doc,w}=ui,button=doc.querySelector('#nav-toggle');assert.equal(button.getAttribute('aria-controls'),'main-navigation');assert.equal(button.getAttribute('aria-expanded'),'false');button.click();assert.equal(button.getAttribute('aria-expanded'),'true');assert.equal(doc.querySelector('.header').dataset.menuOpen,'true');doc.querySelector('#main-navigation a').focus();doc.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));assert.equal(button.getAttribute('aria-expanded'),'false');assert.equal(doc.activeElement,button);button.click();doc.querySelector('#profile-title').dispatchEvent(new w.Event('pointerdown',{bubbles:true}));assert.equal(button.getAttribute('aria-expanded'),'false');assert.deepEqual(ui.errors,[]);ui.close()});
 test('narrow charts use the available width and service cards retain labeled metrics',()=>{const ui=setup('visuals',{chartWidth:227,query:'?service=Identity&days=7'}),{doc}=ui;const svg=doc.querySelector('#volume-chart svg');assert.equal(svg.getAttribute('viewBox'),'0 0 240 240');assert.equal(doc.querySelector('#requests').title,'470,013 service requests');assert.deepEqual([...doc.querySelectorAll('#service-table td')].map(td=>td.dataset.label),Array(5).fill(['Requests','Success','Avg. latency','Releases',undefined]).flat());assert.ok([...svg.querySelectorAll('text')].every(el=>el.classList.contains('chart-text')));assert.deepEqual(ui.errors,[]);ui.close()});
 test('valid events complete the pipeline and produce a normalized payload',()=>{const ui=setup('platform',{paused:true});ui.doc.querySelector('#run-pipeline').click();assert.match(ui.doc.querySelector('#pipeline-status').textContent,/All four stages completed/);const result=JSON.parse(ui.doc.querySelector('#event-code').textContent);assert.equal(result.total,129);assert.equal(result.destination,'analytics.orders');assert.equal(ui.doc.querySelectorAll('[data-status="complete"]').length,4);assert.equal(ui.doc.querySelector('#run-pipeline').disabled,false);ui.close()});
 test('invalid events are isolated with their reasons and never produce downstream output',()=>{const ui=setup('platform',{paused:true}),{doc}=ui;doc.querySelector('[data-event-preset=invalid]').click();assert.match(doc.querySelector('#pipeline-status').textContent,/Isolated/);assert.equal(doc.querySelectorAll('[data-status="skipped"]').length,1);assert.match(doc.querySelector('#event-code').textContent,/nonnegative safe integer/);assert.equal(JSON.parse(doc.querySelector('#event-code').textContent).status,'dead-letter');assert.equal(doc.querySelector('#event-delivered').textContent,'0');assert.equal(doc.querySelector('#event-rejected').textContent,'1');assert.equal(doc.querySelectorAll('[data-dead-letter]').length,1);doc.querySelector('[data-stage="2"]').click();assert.equal(JSON.parse(doc.querySelector('#event-code').textContent).status,'skipped');assert.equal(doc.querySelector('#run-pipeline').disabled,false);ui.close()});
@@ -29,13 +29,16 @@ test('invalid events are isolated with their reasons and never produce downstrea
 test('the profile, contact, resume, and focused reliability example are linked without scripts', () => {
  const dom = new JSDOM(fs.readFileSync(path.join(root, 'index.html'), 'utf8'));
  const doc = dom.window.document;
- assert.equal(doc.querySelectorAll('#capabilities dt').length, 4);
+ assert.equal(doc.querySelectorAll('#capabilities section').length, 2);
  assert.ok(doc.querySelector('#approach h2'));
- assert.ok(doc.querySelector('.actions a[href="/resume"]'));
- assert.ok(doc.querySelector('main a[href="/contact"]'));
+ assert.ok(doc.querySelector('nav[aria-label="Main navigation"] a[href="/resume"]'));
+ assert.ok(doc.querySelector('nav[aria-label="Main navigation"] a[href="/contact"]'));
  assert.ok(doc.querySelector('footer a[href="/privacy"]'));
  const examples = doc.querySelectorAll('main a[href^="/visuals"], main a[href^="/platform"]');
- assert.equal(examples.length, 1);
+ assert.equal(examples.length, 2);
+ assert.equal(examples[1].getAttribute('href'),'/platform#playground');
+ assert.match(doc.querySelector('.studio-event-plate figcaption').textContent,/Valid order\s+Delivered\s+Invalid amount\s+Set aside/);
+ assert.equal(doc.querySelector('.opening-copy a,.opening-copy button'),null);
  const example = new URL(examples[0].getAttribute('href'), 'https://example.test');
  assert.equal(example.pathname, '/visuals');
  assert.equal(example.hash, '#dependencies');
@@ -207,7 +210,28 @@ test('the shared masthead exposes the professional profile and identifies the cu
  for (const page of ['index','visuals','platform','resume','contact','privacy']) {
   const dom = new JSDOM(fs.readFileSync(path.join(root, page + '.html'), 'utf8'));
   const doc = dom.window.document, nav = doc.querySelector('#main-navigation');
-  assert.deepEqual([...nav.querySelectorAll('a')].map(a => a.textContent), ['Capabilities','Approach','Resume','Contact']);
+  assert.deepEqual([...nav.querySelectorAll('a')].map(a => a.textContent), ['Work','Resume','Contact']);
+  assert.deepEqual([...nav.querySelectorAll('a')].map(a => a.getAttribute('href')), [page==='index'?'#capabilities':'/#capabilities','/resume','/contact']);
+  assert.ok(doc.querySelector('a.skip[href="#main"]') && doc.querySelector('#main'));
+  if (page==='resume'||page==='privacy') {
+   const index=[...doc.querySelectorAll('.reading-index a')];
+   assert.equal(index.length,4);
+   for (const link of index) assert.ok(doc.getElementById(link.hash.slice(1)),link.hash);
+  }
+  if (page==='index') {
+   assert.ok(doc.getElementById('approach'),'Previously shared approach bookmarks still work');
+   const demo = doc.querySelector('#approach');
+   assert.equal(demo.querySelector('.section-label').textContent, '01 / SIGNAL STUDY');
+   assert.match(demo.querySelector('.approach-copy p').textContent, /simulated 150 ms storage slowdown/);
+   const actions = [...demo.querySelectorAll('a, button')];
+   assert.equal(actions.length,1,'The interactive demo has one in-context action');
+   assert.match(actions[0].querySelector('.studio-demo-action').textContent,/^Open the slowdown simulation/);
+   const destination=new URL(actions[0].getAttribute('href'),'https://www.justinraypalmer.com/');
+   assert.equal(destination.pathname,'/visuals');
+   assert.equal(destination.searchParams.get('focus'),'storage');
+   assert.equal(destination.searchParams.get('delta'),'150');
+   assert.equal(destination.hash,'#dependencies');
+  }
   const active = [...doc.querySelectorAll('.public-head a[aria-current=page],.public-foot a[aria-current=page]')];
   const expected = {index:'/', resume:'/resume', contact:'/contact', privacy:'/privacy'}[page];
   assert.deepEqual(active.map(a => a.getAttribute('href')), expected ? [expected] : []);
@@ -241,7 +265,7 @@ test('burst scenarios reconcile 100 events, support inspection and paging, and r
  doc.querySelector('#run-pipeline').click();assert.equal(doc.querySelector('#event-received').textContent,'100');assert.equal(doc.querySelector('#event-page').textContent,'1–10 of 100');doc.querySelector('[data-event-preset=valid]').click();assert.equal(doc.querySelector('#event-received').textContent,'1');assert.equal(doc.querySelector('#event-rejected').textContent,'0');doc.querySelector('#event-reset').click();assert.equal(doc.querySelector('#event-received').textContent,'0');assert.equal(doc.querySelectorAll('[data-dead-letter]').length,0);assert.equal(doc.querySelectorAll('[data-receipt]').length,0);assert.equal(doc.querySelectorAll('[data-event-preset][aria-pressed=true]').length,0);assert.deepEqual(ui.errors,[]);assert.equal(ui.raf.size,0);ui.close();
 });
 test('background and event workspace have no WCAG semantic accessibility violations',async()=>{
- for(const page of ['resume','platform']){const ui=setup(page),{doc,w}=ui;if(page==='platform')doc.querySelector('[data-event-preset=burst]').click();w.eval(require('axe-core').source);const result=await w.axe.run(doc,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']},rules:{'color-contrast':{enabled:false}}});assert.equal(result.violations.length,0,JSON.stringify(result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))));ui.close();}
+ for(const page of ['index','resume','platform']){const ui=setup(page),{doc,w}=ui;if(page==='platform')doc.querySelector('[data-event-preset=burst]').click();w.eval(require('axe-core').source);const result=await w.axe.run(doc,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']},rules:{'color-contrast':{enabled:false}}});assert.equal(result.violations.length,0,JSON.stringify(result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))));ui.close();}
 });
 
 // The landing page intentionally presents links, not a second simulation surface.
@@ -249,8 +273,130 @@ test('minimal homepage stays usable with reduced motion without loading the lab 
  const ui=setup('index',{reduced:true}),{doc}=ui;
  assert.equal(ui.raf.size,0);
  assert.equal(doc.querySelector('script[src*="atlas-engine"],script[src*="lab-previews"],script[src*="studio.js"]'),null);
- assert.equal(doc.querySelectorAll('#capabilities dt').length,4);
+ assert.equal(doc.querySelectorAll('#capabilities section').length,2);
  assert.ok(doc.querySelector('.opening-art img[width][height][srcset]'));
- assert.match(doc.querySelector('.role-line').textContent,/Software engineer.*data architect/);
+ assert.equal(doc.querySelector('.opening-copy').children.length,1);
+ assert.equal(doc.querySelector('.opening-copy > h1 em').textContent,'Applied AI.');
+ assert.equal(doc.querySelector('nav a[href="#capabilities"]').textContent,'Work');
+ assert.equal(doc.querySelector('#capabilities').getAttribute('aria-label'),'Selected work');
  assert.deepEqual(ui.errors,[]);ui.close();
+});
+
+test('the copper reveal unfolds on normal scroll without stealing an action',()=>{
+ for(const phone of [false,true]){
+  const ui=setup('index',{phone}),{w,doc}=ui,figure=doc.querySelector('[data-copper-signal]'),plate=figure.querySelector('.signal-plate');
+  let y=900;
+  w.innerHeight=800;
+  // The simulated viewport reaches the same element at the same scroll distance.
+  plate.getBoundingClientRect=()=>({top:y});
+  const path=figure.querySelector('[data-ribs] path:nth-child(2)'),diagram=path.getAttribute('d');
+  ui.frame(0);assert.equal(figure.dataset.signalStage,'ribs');const start=path.getAttribute('d');assert.notEqual(start,diagram);
+  y=phone?625:545;w.dispatchEvent(new w.Event('scroll'));ui.frame(100);assert.equal(figure.dataset.signalStage,'unfolding');assert.notEqual(path.getAttribute('d'),start);
+  y=phone?490:390;w.dispatchEvent(new w.Event('scroll'));for(let t=200;t<=650;t+=16)ui.frame(t);assert.equal(figure.dataset.signalStage,'network');assert.equal(path.getAttribute('d'),diagram);
+  assert.match(figure.querySelector('figcaption').textContent,/Storage/);
+  assert.equal(doc.querySelectorAll('#approach a,#approach button').length,1);
+  assert.ok(figure.closest('section').compareDocumentPosition(doc.querySelector('#work')) & w.Node.DOCUMENT_POSITION_FOLLOWING);
+  ui.close();
+ }
+});
+test('the reduced-motion version keeps the complete diagram without scheduling animation',()=>{
+ const ui=setup('index',{reduced:true}),figure=ui.doc.querySelector('[data-copper-signal]');
+ assert.equal(figure.dataset.signalStage,'still');
+ assert.equal(ui.raf.size,0);
+ assert.match(figure.querySelector('figcaption').textContent,/API gateway/);
+ const pathBefore=figure.querySelector('[data-ribs] path').getAttribute('d');
+ ui.w.dispatchEvent(new ui.w.Event('scroll'));ui.frame(100);
+ assert.equal(figure.querySelector('[data-ribs] path').getAttribute('d'),pathBefore);
+ ui.close();
+});
+
+test('the hero builds individual copper parts and seats them through normal, reversible scrolling',()=>{
+ for(const phone of [false,true]){
+  const ui=setup('index',{phone}),{w,doc}=ui;
+  const art=doc.querySelector('[data-copper-origin]'),assembly=art.querySelector('[data-copper-assembly]'),image=art.querySelector('img');
+  w.innerHeight=800;
+  art.getBoundingClientRect=()=>({top:(phone?410:160)-w.scrollY});
+  let now=0;
+  function scroll(y,frames=1){Object.defineProperty(w,'scrollY',{configurable:true,value:y});w.dispatchEvent(new w.Event('scroll'));while(frames--)ui.frame(now+=16)}
+  scroll(0);assert.equal(art.dataset.assemblyStage,'rest');assert.equal(assembly.querySelectorAll('.copper-piece').length,14);
+  assert.equal(art.dataset.assemblyMode,'drawn');
+  assert.equal(assembly.querySelectorAll('.copper-piece .copper-brush').length,14);
+  const part=assembly.querySelector('.copper-piece'),apart=part.getAttribute('transform');
+  scroll(100,25);assert.equal(art.dataset.assemblyStage,'assembling');const half=part.getAttribute('transform');
+  assert.notEqual(half,apart);
+  assert.ok(Number(art.style.getPropertyValue('--assembly'))>0);
+  assert.ok(Number(art.style.getPropertyValue('--assembly'))<1);
+  if(phone){w.innerHeight=720;w.dispatchEvent(new w.Event('resize'));ui.frame(now+=16);assert.equal(part.getAttribute('transform'),half,'Mobile chrome must not shift the animation frame')}
+  scroll(340);assert.equal(art.dataset.assemblyStage,'assembling','Fast scroll does not teleport to the endpoint');
+  const reverse=part.getAttribute('transform');assert.notEqual(reverse,half);
+  scroll(0,25);assert.equal(part.getAttribute('transform'),apart,'Reversal returns to the exact start');
+  scroll(300,25);assert.equal(art.dataset.assemblyStage,'assembled');
+  assert.equal(art.dataset.assemblyMode,'drawn','Do not swap the drawing for the photo at the endpoint');
+  assert.equal(art.style.getPropertyValue('--assembly'),'1.000');
+  assert.equal(image.style.opacity,'');
+  assert.equal(ui.raf.size,0,'Motion loop idles when it has settled');
+  ui.close();
+ }
+ const still=setup('index',{reduced:true});
+ assert.equal(still.doc.querySelector('[data-copper-origin]').dataset.assemblyStage,'still');
+ assert.equal(still.doc.querySelectorAll('.copper-piece').length,0);
+ assert.equal(still.doc.querySelector('[data-copper-origin]').style.getPropertyValue('--assembly'),'');
+ still.close();
+});
+
+test('the Event Lab traces only the stages reached, cancels earlier runs, and respects reduced motion',()=>{
+ for (const reduced of [false,true]) {
+  const ui=setup('platform',{reduced}),{doc}=ui;
+  const seen=[],cancelled=[];
+  for (const b of doc.querySelectorAll('[data-stage]')) b.animate=(_frames,{delay})=>{
+    seen.push([b.dataset.stage,delay]);return {cancel:()=>cancelled.push(b.dataset.stage)};
+  };
+  doc.querySelector('[data-event-preset="invalid"]').click();
+  assert.deepEqual(seen,reduced?[]:[['0',0],['1',175],['3',350]]);
+  assert.equal(doc.querySelector('#event-rejected').textContent,'1');
+  doc.querySelector('#run-pipeline').click();
+  assert.deepEqual(cancelled,reduced?[]:['0','1','3']);
+  doc.querySelector('#event-reset').click();
+  assert.equal(cancelled.length,reduced?0:6);
+  ui.close();
+ }
+});
+test('the homepage Event Lab builds visible routes as you scroll and reverses cleanly',()=>{
+ for (const reduced of [false,true]) {
+  const ui=setup('index',{reduced}),{doc,w}=ui;
+  const board=doc.querySelector('[data-event-flow]');
+  const deliver=board.querySelector('[data-event-track="deliver"]');
+  const reject=board.querySelector('[data-event-track="reject"]');
+  const rejectionTravel=board.querySelector('[data-event-travel="reject"]');
+  const packet=board.querySelector('[data-event-packet="reject"]');
+  for (const path of [deliver,rejectionTravel]) {
+    path.getTotalLength=()=>path===deliver?326:375;
+    path.getPointAtLength=x=>({x:67+x,y:path===deliver?104:104+Math.max(0,Math.min(50,x-106))});
+  }
+  w.innerHeight=800;
+  Object.defineProperty(doc.documentElement,'scrollHeight',{value:2110});
+  Object.defineProperty(doc.documentElement,'clientHeight',{value:800});
+  board.getBoundingClientRect=()=>({top:1700-w.scrollY});
+  w.eval(fs.readFileSync(path.join(root,'event-preview.js'),'utf8'));
+  const pass=y=>{Object.defineProperty(w,'scrollY',{configurable:true,value:y});w.dispatchEvent(new w.Event('scroll'));ui.frame(y+10)};
+  pass(950);
+  assert.equal(board.dataset.eventReveal,reduced?undefined:'ready');
+  pass(1175);
+  assert.equal(board.dataset.eventReveal,reduced?undefined:'routing');
+  if (!reduced) {
+    assert.ok(Number(deliver.style.strokeDashoffset)<100);
+    assert.ok(Number(reject.style.strokeDashoffset)<100);
+    assert.ok(Number(packet.style.opacity)>0);
+  }
+  pass(1310);
+  assert.equal(board.dataset.eventReveal,reduced?undefined:'complete','The page floor can complete the sequence.');
+  if (!reduced) {
+    assert.equal(deliver.style.strokeDashoffset,'0.00');
+    assert.equal(reject.style.strokeDashoffset,'0.00');
+  }
+  pass(950);
+  assert.equal(board.dataset.eventReveal,reduced?undefined:'ready');
+  assert.equal(deliver.style.strokeDashoffset,reduced?'':'100.00');
+  ui.close();
+ }
 });

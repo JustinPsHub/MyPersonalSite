@@ -1,0 +1,125 @@
+/* The studies inhabit one space; their locally framed diagrams stay tappable. */
+.index-edition .studio-exhibits {
+  --chamber:#1e2925;
+  --chamber-type:#fff3e5;
+  --chamber-secondary:#e1d9ca;
+  --chamber-copper:#f3b194;
+  position:relative;
+  background:
+    radial-gradient(ellipse at 89% 0%,#4e392c75,transparent 37%),
+    radial-gradient(ellipse at 13% 91%,#4d342e55,transparent 43%),
+    var(--chamber);
+  border-bottom:1px solid #584a3f
+}
+.index-edition .studio-exhibits :is(.signal-approach,.studio-event) {background:none;border:0}
+.studio-threshold {
+  position:absolute;inset:0 0 auto;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent 8%,#b58264 58%,#ffd7ae 76%,transparent 96%);
+}
+.studio-exhibits .signal-approach .approach-grid {padding-bottom:clamp(1.65rem,3.4vw,3.3rem)}
+.studio-exhibits .studio-event-grid {padding-top:clamp(1.65rem,3.4vw,3.3rem)}
+.studio-exhibits .studio-event-copy {color:var(--chamber-type)}
+.studio-exhibits .studio-event-copy > p:not(.section-label) {color:var(--chamber-secondary)}
+.studio-exhibits .studio-event-copy :is(h2 em,.section-label) {color:var(--chamber-copper)}
+.studio-exhibits .event-demo-link {
+  --demo-surface:#292e27;--demo-line:#75675a;--demo-accent:#ffbd9c;
+  --event-ink:#c0ddc8;--event-copper:#f6b08b;
+  color:var(--chamber-type)
+}
+.studio-exhibits .studio-event-plate {--figure-text:var(--chamber-type);--figure-label:var(--chamber-secondary)}
+.studio-transfer {height:clamp(3.3rem,7vw,6.4rem);pointer-events:none}
+.studio-transfer svg {display:block;width:100%;height:100%;overflow:visible}
+.studio-trace {fill:none;stroke:#bc896d;stroke-width:1;opacity:.58;vector-effect:non-scaling-stroke}
+.studio-trace-echo {stroke-dasharray:2 6;opacity:.4}
+.studio-trace-live {stroke:#ffd7ae;stroke-width:1.8;opacity:.8;stroke-dasharray:100;stroke-dashoffset:0}
+.studio-trace-joint {fill:#df9c7e;opacity:.95}
+@media(max-width:840px){
+  .studio-transfer svg {width:min(100%,25rem);margin-inline:auto}
+}
+@supports (animation-timeline: view()) {
+  @media(prefers-reduced-motion:no-preference){
+    .studio-transfer {view-timeline:--studio-crossing block}
+    .studio-trace-live {
+      animation:studio-conduct 1s linear both;
+      animation-timeline:--studio-crossing;
+      animation-range:cover 8% cover 61%;
+    }
+    @keyframes studio-conduct {from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+  }
+}
+@media(forced-colors:active){.studio-threshold,.studio-transfer{display:none}}
+
+.studio-exhibits .event-demo-link:is(:hover,:focus-visible) {color:var(--chamber-copper)}
+@media(min-width:841px){
+  .studio-transfer svg {
+    --cross-gap:clamp(1.65rem,3.4vw,3.3rem);
+    position:relative;top:calc(-1 * var(--cross-gap));
+    height:calc(100% + 2 * var(--cross-gap))
+  }
+}
+
+/* The copper isn't in a card: it sits in the same room as the work below. */
+.index-edition .studio-opening {
+  --stage-background:#212722;
+  --stage-type:#fff2e1;
+  --stage-metal:#f3ad8b;
+  position:relative;isolation:isolate;overflow:clip;
+  color:var(--stage-type);
+  background:linear-gradient(180deg,#291f1c 0%,var(--stage-background) 76%,#1e2925 100%);
+  border:0;
+}
+[data-theme="dark"] .index-edition .studio-opening {--stage-background:#1b211d}
+.index-edition .studio-opening::before {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 75% 44%,#94574277 0%,#513a2e4d 31%,transparent 59%),
+    radial-gradient(ellipse at 7% 0%,#6748344f,transparent 47%);
+}
+.index-edition .studio-opening .opening-grid {
+  grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+  min-height:clamp(32rem,49vw,46rem);
+  gap:0;
+}
+.index-edition .studio-opening h1 {margin:0;color:var(--stage-type);line-height:.93}
+.index-edition .studio-opening h1 em {color:var(--stage-metal);margin-top:.16em}
+.index-edition .studio-opening .opening-gallery {
+  width:100%;max-width:none;overflow:visible;border:0;border-radius:0;
+  background:none;box-shadow:none;
+}
+.index-edition .studio-opening .opening-art {width:96%;margin:0 auto}
+.index-edition .studio-opening .opening-reticle {opacity:.32}
+.index-edition .studio-opening .opening-scale {opacity:.68}
+.index-edition .studio-opening .opening-light {inset:-10% -8%;opacity:.74}
+@media(max-width:740px) {
+  .index-edition .studio-opening .opening-grid {
+    min-height:0;grid-template-columns:minmax(0,1fr);
+    gap:clamp(.65rem,4vw,1.8rem);
+    padding-block:clamp(2.7rem,12vw,4.75rem) 1.65rem;
+  }
+  .index-edition .studio-opening h1 {
+    font-size:clamp(2.85rem,13.25vw,5.6rem);
+  }
+  .index-edition .studio-opening .opening-art {width:min(100%,30rem)}
+  .index-edition .studio-opening::before {
+    background:radial-gradient(ellipse at 58% 70%,#9457427d,transparent 62%);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media(prefers-reduced-motion:no-preference) {
+    .index-edition .studio-opening {view-timeline:--studio-arrival block}
+    .index-edition .studio-opening::before {
+      animation:studio-lantern 1s linear both;
+      animation-timeline:--studio-arrival;
+      animation-range:exit 5% exit 90%;
+    }
+    @keyframes studio-lantern {
+      from {opacity:1;transform:translateY(0) scale(1)}
+      to {opacity:.36;transform:translateY(8%) scale(1.12)}
+    }
+  }
+}
+@media(forced-colors:active){
+  .index-edition .studio-opening {background:Canvas;color:CanvasText}
+  .index-edition .studio-opening h1,.index-edition .studio-opening h1 em {color:CanvasText}
+  .index-edition .studio-opening::before {display:none}
+}

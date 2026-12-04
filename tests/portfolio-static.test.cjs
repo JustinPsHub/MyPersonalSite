@@ -39,3 +39,54 @@ test('static release preserves page links, fonts, downloads, and route targets w
   assert.ok(config.globalHeaders['Content-Security-Policy'].includes("script-src 'self'"));
   assert.deepEqual(fs.readdirSync(output).sort(),['contact.html','index.html','platform.html','portfolio','privacy.html','resume','resume.html','robots.txt','sitemap.xml','staticwebapp.config.json','visuals.html']);
 });
+
+test('portfolio hero leads with engineering and AI without changing the exhibits',()=>{
+  const dom=new JSDOM(fs.readFileSync(path.join(root,'MyPersonalSite/wwwroot/portfolio/index.html'),'utf8'));
+  const doc=dom.window.document;
+  assert.equal(doc.querySelector('h1').textContent.trim(),'Software engineering. Applied AI.');
+  assert.match(doc.title,/Software Engineering & Applied AI/);
+  assert.match(doc.querySelector('meta[property="og:title"]').content,/Software Engineering & Applied AI/);
+  assert.equal(doc.querySelector('.opening-gallery').getAttribute('aria-hidden'),'true');
+  assert.ok(doc.querySelector('.opening-art img[srcset]'));
+  assert.equal(doc.querySelectorAll('#capabilities a.text-link').length,2);
+  assert.equal(doc.querySelectorAll('.studio-opening :is(button,a)').length,0);
+  dom.window.close();
+});
+
+test('each homepage exhibit is one labeled native link around its visual',()=>{
+  const dom=new JSDOM(fs.readFileSync(path.join(root,'MyPersonalSite/wwwroot/portfolio/index.html'),'utf8'));
+  const doc=dom.window.document;
+  for(const [section,fragment,label] of [['#approach','#dependencies','Open the slowdown simulation'],['#work','#playground','Open the event lab']]){
+    const matches=doc.querySelectorAll(section+' a');
+    assert.equal(matches.length,1);
+    const link=matches[0];
+    assert.equal(link.querySelector('figure figcaption'),doc.getElementById(link.getAttribute('aria-describedby')));
+    assert.ok(link.getAttribute('href').endsWith(fragment));
+    assert.equal(doc.getElementById(link.getAttribute('aria-labelledby')).textContent,label);
+    assert.equal(link.querySelectorAll('button,input,a').length,0);
+  }
+  dom.window.close();
+});
+
+test('the spatial scene is decorative, has a static image, and adds no interactions',()=>{
+  const dom=new JSDOM(fs.readFileSync(path.join(root,'MyPersonalSite/wwwroot/portfolio/index.html'),'utf8'));
+  const gallery=dom.window.document.querySelector('.opening-gallery');
+  assert.equal(gallery.getAttribute('aria-hidden'),'true');
+  assert.ok(gallery.querySelector('.opening-depth mask'));
+  assert.equal(gallery.querySelectorAll('.opening-embers circle').length,9);
+  assert.ok(gallery.querySelector('img[srcset]'));
+  assert.equal(gallery.querySelectorAll('a,button,canvas,video,audio').length,0);
+  dom.window.close();
+});
+
+test('the scroll journey connects the exhibits without changing navigation',()=>{
+  const dom=new JSDOM(fs.readFileSync(path.join(root,'MyPersonalSite/wwwroot/portfolio/index.html'),'utf8'));
+  const doc=dom.window.document;
+  const transfer=doc.querySelector('#capabilities .studio-transfer');
+  assert.equal(transfer.getAttribute('aria-hidden'),'true');
+  assert.equal(transfer.previousElementSibling.id,'approach');
+  assert.equal(transfer.nextElementSibling.id,'work');
+  assert.equal(transfer.querySelectorAll('button,a').length,0);
+  assert.equal(doc.querySelectorAll('#capabilities .studio-demo-link').length,2);
+  dom.window.close();
+});
