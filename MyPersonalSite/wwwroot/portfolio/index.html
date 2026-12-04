@@ -18,9 +18,10 @@
   <link rel="preload" href="/portfolio/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/portfolio/identity.css?v=20261128">
   <link rel="stylesheet" href="/portfolio/copper-signal.css?v=8">
-  <link rel="stylesheet" href="/portfolio/copper-gallery.css?v=4">
+  <link rel="stylesheet" href="/portfolio/copper-gallery.css?v=5">
   <script defer src="/portfolio/app.js?v=16"></script>
   <script defer src="/portfolio/copper-signal.js?v=5"></script>
+  <script defer src="/portfolio/event-preview.js?v=1"></script>
   <script defer src="/portfolio/modern.js?v=20261128"></script>
   <script defer src="/portfolio/telemetry.js?v=20261128"></script>
 </head>
@@ -158,14 +159,27 @@
         </div>
         <a class="text-link studio-demo-link event-demo-link" href="/platform#playground" aria-labelledby="event-demo-label" aria-describedby="event-demo-caption">
           <figure class="studio-event-plate">
-            <div class="studio-event-board"><svg viewBox="0 0 460 206" width="460" height="206" aria-hidden="true" focusable="false">
+            <div class="studio-event-board" data-event-flow><svg viewBox="0 0 460 206" width="460" height="206" aria-hidden="true" focusable="false">
               <defs><pattern id="event-grid" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="currentColor" opacity=".24"/></pattern></defs>
               <rect width="460" height="206" fill="url(#event-grid)"/>
               <g fill="none" stroke="currentColor" stroke-width="1" opacity=".28"><path d="M24 39V24h15m382 0h15v15M24 167v15h15m382 0h15v-15"/><path d="M34 104h390" stroke-dasharray="2 7"/></g>
-              <g fill="none" stroke-width="2"><path class="event-primary-trace" d="M67 104H393"/><path class="event-exception-trace" d="M173 104h35q19 0 19 19v12q0 19 19 19h147"/></g>
+              <g fill="none" stroke-width="2"><path id="event-delivery-route" class="event-primary-trace" d="M67 104H393"/><path class="event-exception-trace" d="M173 104h35q19 0 19 19v12q0 19 19 19h147"/></g>
               <g class="event-terminal"><rect x="58" y="95" width="18" height="18" rx="3"/><rect x="163" y="95" width="18" height="18" rx="3"/><rect x="276" y="95" width="18" height="18" rx="3"/><rect x="384" y="95" width="18" height="18" rx="3"/><rect class="event-exception" x="384" y="145" width="18" height="18" rx="3"/></g>
               <path d="m389 104 3 3 5-6" fill="none" stroke="var(--event-paper)" stroke-width="1.5" stroke-linecap="round"/>
               <path d="M390 151l6 6m0-6-6 6" fill="none" stroke="var(--event-paper)" stroke-width="1.5" stroke-linecap="round"/>
+              <g class="event-flow-motion" pointer-events="none">
+                <path id="event-rejection-route" d="M67 104H208q19 0 19 19v12q0 19 19 19h147" fill="none" stroke="none"/>
+                <g opacity="0" fill="var(--event-ink)">
+                  <circle r="9" opacity=".26"/><circle r="4.8" stroke="var(--event-paper)" stroke-width="1.35"/>
+                  <animate id="event-delivery-sequence" data-event-sequence attributeName="opacity" begin="indefinite" dur="1.32s" values="0;1;1;0" keyTimes="0;.1;.82;1"/>
+                  <animateMotion begin="event-delivery-sequence.begin" dur="1.21s" fill="freeze"><mpath href="#event-delivery-route"/></animateMotion>
+                </g>
+                <g opacity="0" fill="var(--event-copper)">
+                  <rect x="-7" y="-7" width="14" height="14" rx="2" opacity=".25"/><rect x="-4" y="-4" width="8" height="8" rx="1" stroke="var(--event-paper)" stroke-width="1.2"/>
+                  <animate id="event-rejection-sequence" attributeName="opacity" begin="event-delivery-sequence.begin+.29s" dur="1.45s" values="0;1;1;0" keyTimes="0;.09;.84;1"/>
+                  <animateMotion begin="event-rejection-sequence.begin" dur="1.34s" fill="freeze"><mpath href="#event-rejection-route"/></animateMotion>
+                </g>
+              </g>
             </svg></div>
             <figcaption class="studio-figure-caption" id="event-demo-caption">
               <span><small><i aria-hidden="true"></i> Valid order</small> <strong>Delivered</strong></span>

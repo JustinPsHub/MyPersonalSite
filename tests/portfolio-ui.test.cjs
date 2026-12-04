@@ -340,3 +340,38 @@ test('the hero builds individual copper parts and seats them through normal, rev
  assert.equal(still.doc.querySelector('[data-copper-origin]').style.getPropertyValue('--assembly'),'');
  still.close();
 });
+
+test('the Event Lab traces only the stages reached, cancels earlier runs, and respects reduced motion',()=>{
+ for (const reduced of [false,true]) {
+  const ui=setup('platform',{reduced}),{doc}=ui;
+  const seen=[],cancelled=[];
+  for (const b of doc.querySelectorAll('[data-stage]')) b.animate=(_frames,{delay})=>{
+    seen.push([b.dataset.stage,delay]);return {cancel:()=>cancelled.push(b.dataset.stage)};
+  };
+  doc.querySelector('[data-event-preset="invalid"]').click();
+  assert.deepEqual(seen,reduced?[]:[['0',0],['1',175],['3',350]]);
+  assert.equal(doc.querySelector('#event-rejected').textContent,'1');
+  doc.querySelector('#run-pipeline').click();
+  assert.deepEqual(cancelled,reduced?[]:['0','1','3']);
+  doc.querySelector('#event-reset').click();
+  assert.equal(cancelled.length,reduced?0:6);
+  ui.close();
+ }
+});
+test('the decorative homepage event trace starts only once in view and honors reduced motion',()=>{
+ for (const reduced of [false,true]) {
+  const ui=setup('index',{reduced}),{doc,w}=ui;
+  let count=0,ready,done=false;
+  doc.querySelector('[data-event-sequence]').beginElement=()=>count++;
+  w.IntersectionObserver=class {
+    constructor(callback){ready=callback}
+    observe(board){assert.equal(board,doc.querySelector('[data-event-flow]'))}
+    disconnect(){done=true}
+  };
+  w.eval(fs.readFileSync(path.join(root,'event-preview.js'),'utf8'));
+  ready([{intersectionRatio:.1}]);assert.equal(count,0);assert.equal(done,false);
+  ready([{intersectionRatio:.75}]);assert.equal(count,reduced?0:1);assert.equal(done,true);
+  assert.equal(doc.querySelectorAll('[data-event-flow] animateMotion').length,2);
+  ui.close();
+ }
+});

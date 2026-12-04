@@ -46,7 +46,28 @@
     const statuses = !row ? ['Ready','Waiting','Waiting','Waiting'] : row.status === 'dead-letter' ? ['Complete','Rejected','Skipped','Isolated'] : row.status === 'duplicate' ? ['Complete','Complete','Complete','Skipped'] : ['Complete','Complete','Complete','Complete'];
     buttons.forEach((button,index) => {button.querySelector('.step-state').textContent = statuses[index];button.dataset.status = statuses[index].toLowerCase();});
   }
+  let stageMotion = [];
+  function clearStageMotion() {
+    stageMotion.forEach(animation => animation.cancel());
+    stageMotion = [];
+  }
+  function traceRun(row) {
+    clearStageMotion();
+    if (!row || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const rejected = row.status === 'dead-letter';
+    const reached = rejected ? [0,1,3] : [0,1,2,3];
+    reached.forEach((index, tick) => {
+      const tint = rejected && index > 0 ? '#b86c4160' : '#4eac9860';
+      const frame = buttons[index].animate?.([
+        {boxShadow:'inset 0 0 0 1px transparent'},
+        {boxShadow:`inset 0 0 0 2px ${tint}, inset 0 0 2rem ${tint}`,offset:.38},
+        {boxShadow:'inset 0 0 0 1px transparent'}
+      ], {duration:430,delay:tick*175,easing:'ease-out'});
+      if (frame) stageMotion.push(frame);
+    });
+  }
   function select(index) {
+    clearStageMotion();
     selected = index;page = Math.floor(index/10);inspect(3);renderReceipts();
     say(`Inspecting ${batch.receipts[index].event.id}. ${labels[batch.receipts[index].status]}.`);
   }
@@ -84,16 +105,16 @@
   function run(preset) {
     window.PortfolioTelemetry?.track('simulation_started','event-lab');
     key = ['valid','invalid','burst'].includes(preset) ? preset : 'valid';
-    batch = E.processBatch(E.eventPreset(key));selected = 0;page = 0;stage = 3;render();
+    batch = E.processBatch(E.eventPreset(key));selected = 0;page = 0;stage = 3;render();traceRun(batch.receipts[selected]);
     window.PortfolioTelemetry?.track('simulation_completed','event-lab');
     say(key==='valid' ? 'Delivered. The event passed validation and produced canonical output. All four stages completed successfully.' : key==='invalid'
       ? 'Isolated. The event failed its contract and was added to the simulated dead-letter collection. No downstream output was produced.'
       : `Batch complete. ${batch.received} received · ${batch.delivered.length} delivered · ${batch.deadLetters.length} dead-lettered · ${batch.duplicates.length} duplicates skipped.`);
   }
   presets.forEach(button => button.addEventListener('click',()=>run(button.dataset.eventPreset)));
-  buttons.forEach((button,index)=>button.addEventListener('click',()=>inspect(index)));
+  buttons.forEach((button,index)=>button.addEventListener('click',()=>{clearStageMotion();inspect(index);}));
   $('#run-pipeline').addEventListener('click',()=>run(key));
-  $('#event-reset').addEventListener('click',()=>{key='';batch=null;selected=stage=page=0;render();say('Simulation reset. No events or rejected payloads remain in memory.');});
+  $('#event-reset').addEventListener('click',()=>{clearStageMotion();key='';batch=null;selected=stage=page=0;render();say('Simulation reset. No events or rejected payloads remain in memory.');});
   $('#event-prev').addEventListener('click',()=>{if(page>0){page--;renderReceipts();say('Viewing events '+$('#event-page').textContent+'.');}});
   $('#event-next').addEventListener('click',()=>{if(batch && (page+1)*10<batch.received){page++;renderReceipts();say('Viewing events '+$('#event-page').textContent+'.');}});
   render();

@@ -114,3 +114,7 @@
 /* Vary the surface, not the silhouette, so the ribs feel individually finished. */
 .opening-gallery .copper-brush {opacity:.21}
 .opening-gallery .copper-piece:nth-child(3n) .copper-brush {opacity:.15}
+
+@media(prefers-reduced-motion:reduce){
+  .event-flow-motion {display:none}
+}
