@@ -19,7 +19,7 @@ function setup(page='index',options={}){
  for(const file of [...w.document.querySelectorAll('script[src]')].map(el=>new URL(el.src).pathname.split('/').pop()))vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),dom.getInternalVMContext(),{filename:file});
  return {w,doc:w.document,raf,observers,errors,drawCalls:()=>drawCalls,frame(now){const current=[...raf.values()];raf.clear();for(const fn of current)fn(now)},close(){dom.window.close()}};
 }
-test('every page initializes with semantic navigation and unique IDs',()=>{for(const page of ['index','visuals','platform','resume']){const ui=setup(page);assert.deepEqual(ui.errors,[]);const ids=[...ui.doc.querySelectorAll('[id]')].map(el=>el.id);assert.equal(new Set(ids).size,ids.length);assert.equal(ui.doc.querySelectorAll('h1').length,1);assert.equal(ui.doc.querySelectorAll('nav[aria-label="Main navigation"] a').length,4);assert.equal(ui.doc.querySelector('canvas,.search-trigger'),null);ui.close()}});
+test('every page initializes with semantic navigation and unique IDs',()=>{for(const page of ['index','visuals','platform','resume']){const ui=setup(page);assert.deepEqual(ui.errors,[]);const ids=[...ui.doc.querySelectorAll('[id]')].map(el=>el.id);assert.equal(new Set(ids).size,ids.length);assert.equal(ui.doc.querySelectorAll('h1').length,1);assert.equal(ui.doc.querySelectorAll('nav[aria-label="Main navigation"] a').length,3);assert.equal(ui.doc.querySelector('canvas,.search-trigger'),null);ui.close()}});
 test('dashboard links restore filters, metric and service totals consistently',()=>{const ui=setup('visuals',{query:'?service=Identity&days=7&metric=latency&sort=name'}),{doc,w}=ui;assert.equal(doc.querySelector('#service').value,'Identity');assert.equal(doc.querySelector('#chart-metric').value,'latency');assert.equal(doc.querySelector('#requests').title,'470,013 service requests');assert.equal(doc.querySelectorAll('#service-table tr').length,5);assert.equal(doc.querySelectorAll('#service-table tr[data-selected=true]').length,1);assert.equal(doc.querySelector('#metric-title').textContent,'Response time');assert.match(doc.querySelector('#volume-chart title').textContent,/Average latency/);const select=doc.querySelector('#chart-metric');select.value='errors';select.dispatchEvent(new w.Event('change'));assert.match(w.location.search,/metric=errors/);assert.equal(doc.querySelector('#metric-title').textContent,'Failed requests');doc.querySelector('#reset-filters').click();assert.equal(doc.querySelectorAll('#service-table tr').length,5);assert.equal(doc.querySelector('#chart-metric').value,'requests');assert.equal(doc.querySelector('[data-days="30"]').getAttribute('aria-pressed'),'true');ui.close()});
 test('navigation disclosure closes with Escape and restores its control focus',()=>{const ui=setup(),{doc,w}=ui,button=doc.querySelector('#nav-toggle');assert.equal(button.getAttribute('aria-controls'),'main-navigation');assert.equal(button.getAttribute('aria-expanded'),'false');button.click();assert.equal(button.getAttribute('aria-expanded'),'true');assert.equal(doc.querySelector('.header').dataset.menuOpen,'true');doc.querySelector('#main-navigation a').focus();doc.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));assert.equal(button.getAttribute('aria-expanded'),'false');assert.equal(doc.activeElement,button);button.click();doc.querySelector('.hero-description').dispatchEvent(new w.Event('pointerdown',{bubbles:true}));assert.equal(button.getAttribute('aria-expanded'),'false');assert.deepEqual(ui.errors,[]);ui.close()});
 test('narrow charts use the available width and service cards retain labeled metrics',()=>{const ui=setup('visuals',{chartWidth:227,query:'?service=Identity&days=7'}),{doc}=ui;const svg=doc.querySelector('#volume-chart svg');assert.equal(svg.getAttribute('viewBox'),'0 0 240 240');assert.equal(doc.querySelector('#requests').title,'470,013 service requests');assert.deepEqual([...doc.querySelectorAll('#service-table td')].map(td=>td.dataset.label),Array(5).fill(['Requests','Success','Avg. latency','Releases',undefined]).flat());assert.ok([...svg.querySelectorAll('text')].every(el=>el.classList.contains('chart-text')));assert.deepEqual(ui.errors,[]);ui.close()});
@@ -207,7 +207,28 @@ test('the shared masthead exposes the professional profile and identifies the cu
  for (const page of ['index','visuals','platform','resume','contact','privacy']) {
   const dom = new JSDOM(fs.readFileSync(path.join(root, page + '.html'), 'utf8'));
   const doc = dom.window.document, nav = doc.querySelector('#main-navigation');
-  assert.deepEqual([...nav.querySelectorAll('a')].map(a => a.textContent), ['Capabilities','Approach','Resume','Contact']);
+  assert.deepEqual([...nav.querySelectorAll('a')].map(a => a.textContent), ['Capabilities','Resume','Contact']);
+  assert.deepEqual([...nav.querySelectorAll('a')].map(a => a.getAttribute('href')), [page==='index'?'#capabilities':'/#capabilities','/resume','/contact']);
+  assert.ok(doc.querySelector('a.skip[href="#main"]') && doc.querySelector('#main'));
+  if (page==='resume'||page==='privacy') {
+   const index=[...doc.querySelectorAll('.reading-index a')];
+   assert.equal(index.length,4);
+   for (const link of index) assert.ok(doc.getElementById(link.hash.slice(1)),link.hash);
+  }
+  if (page==='index') {
+   assert.ok(doc.getElementById('approach'),'Previously shared approach bookmarks still work');
+   const demo = doc.querySelector('#approach');
+   assert.equal(demo.querySelector('.section-label').textContent, 'Interactive engineering demo');
+   assert.match(demo.querySelector('.approach-copy p').textContent, /simulated 150 ms storage slowdown/);
+   const actions = [...demo.querySelectorAll('a, button')];
+   assert.equal(actions.length,1,'The interactive demo has one in-context action');
+   assert.equal(actions[0].textContent,'Open the slowdown simulation');
+   const destination=new URL(actions[0].getAttribute('href'),'https://www.justinraypalmer.com/');
+   assert.equal(destination.pathname,'/visuals');
+   assert.equal(destination.searchParams.get('focus'),'storage');
+   assert.equal(destination.searchParams.get('delta'),'150');
+   assert.equal(destination.hash,'#dependencies');
+  }
   const active = [...doc.querySelectorAll('.public-head a[aria-current=page],.public-foot a[aria-current=page]')];
   const expected = {index:'/', resume:'/resume', contact:'/contact', privacy:'/privacy'}[page];
   assert.deepEqual(active.map(a => a.getAttribute('href')), expected ? [expected] : []);
