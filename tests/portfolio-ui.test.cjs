@@ -225,7 +225,7 @@ test('the shared masthead exposes the professional profile and identifies the cu
    assert.match(demo.querySelector('.approach-copy p').textContent, /simulated 150 ms storage slowdown/);
    const actions = [...demo.querySelectorAll('a, button')];
    assert.equal(actions.length,1,'The interactive demo has one in-context action');
-   assert.match(actions[0].textContent,/^Open the slowdown simulation/);
+   assert.match(actions[0].querySelector('.studio-demo-action').textContent,/^Open the slowdown simulation/);
    const destination=new URL(actions[0].getAttribute('href'),'https://www.justinraypalmer.com/');
    assert.equal(destination.pathname,'/visuals');
    assert.equal(destination.searchParams.get('focus'),'storage');

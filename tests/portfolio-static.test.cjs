@@ -52,3 +52,18 @@ test('portfolio hero leads with engineering and AI without changing the exhibits
   assert.equal(doc.querySelectorAll('.studio-opening :is(button,a)').length,0);
   dom.window.close();
 });
+
+test('each homepage exhibit is one labeled native link around its visual',()=>{
+  const dom=new JSDOM(fs.readFileSync(path.join(root,'MyPersonalSite/wwwroot/portfolio/index.html'),'utf8'));
+  const doc=dom.window.document;
+  for(const [section,fragment,label] of [['#approach','#dependencies','Open the slowdown simulation'],['#work','#playground','Open the event lab']]){
+    const matches=doc.querySelectorAll(section+' a');
+    assert.equal(matches.length,1);
+    const link=matches[0];
+    assert.equal(link.querySelector('figure figcaption'),doc.getElementById(link.getAttribute('aria-describedby')));
+    assert.ok(link.getAttribute('href').endsWith(fragment));
+    assert.equal(doc.getElementById(link.getAttribute('aria-labelledby')).textContent,label);
+    assert.equal(link.querySelectorAll('button,input,a').length,0);
+  }
+  dom.window.close();
+});

@@ -39,3 +39,44 @@
 @media(forced-colors:active){
   .opening-gallery {border-color:CanvasText}
 }
+
+/* One native link per exhibit: artwork and its caption form one tap target. */
+.studio-exhibits .studio-demo-link {
+  --demo-inset:clamp(.85rem,2vw,1.4rem);
+  --demo-surface:var(--panel);
+  --demo-line:var(--rule);
+  --demo-accent:var(--brand);
+  display:block;align-self:center;min-width:0;
+  border:1px solid var(--demo-line);border-radius:1rem;
+  color:var(--type);background:var(--demo-surface);
+  font:inherit;text-decoration:none;
+}
+.studio-exhibits .signal-demo-link {
+  --demo-surface:#28342e;--demo-line:#736b5d;--demo-accent:#ffc3a4;
+  color:#fff5e7;
+}
+.studio-demo-link .signal-plate,.studio-demo-link .studio-event-board {
+  border:0;border-radius:calc(1rem - 1px) calc(1rem - 1px) 0 0;
+  border-bottom:1px solid var(--demo-line)
+}
+.studio-demo-action {
+  min-height:3.25rem;display:flex;justify-content:space-between;align-items:center;gap:.8rem;
+  padding:.48rem var(--demo-inset);border-top:1px solid var(--demo-line);
+  font:650 1rem/1.35 var(--sans)
+}
+.studio-demo-arrow {font-size:1.3em;color:var(--demo-accent)}
+.studio-exhibits .studio-demo-link:focus-visible {outline:2px solid var(--demo-accent);outline-offset:4px}
+.studio-demo-link:is(:hover,:focus-visible) .studio-demo-action > span:first-child {
+  text-decoration:underline;text-underline-offset:.25em
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .studio-demo-arrow {transition:transform .2s ease}
+  .studio-demo-link:is(:hover,:focus-visible) .studio-demo-arrow {transform:translate(.15em,-.12em)}
+}
+@media(min-width:841px){
+  .studio-event-copy {grid-column:2;grid-row:1}
+  .studio-event-grid .studio-demo-link {grid-column:1;grid-row:1}
+}
+@media(max-width:840px){
+  .studio-exhibits .studio-demo-link {max-width:620px;width:100%;justify-self:center}
+}
