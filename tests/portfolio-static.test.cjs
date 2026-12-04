@@ -78,3 +78,15 @@ test('the spatial scene is decorative, has a static image, and adds no interacti
   assert.equal(gallery.querySelectorAll('a,button,canvas,video,audio').length,0);
   dom.window.close();
 });
+
+test('the scroll journey connects the exhibits without changing navigation',()=>{
+  const dom=new JSDOM(fs.readFileSync(path.join(root,'MyPersonalSite/wwwroot/portfolio/index.html'),'utf8'));
+  const doc=dom.window.document;
+  const transfer=doc.querySelector('#capabilities .studio-transfer');
+  assert.equal(transfer.getAttribute('aria-hidden'),'true');
+  assert.equal(transfer.previousElementSibling.id,'approach');
+  assert.equal(transfer.nextElementSibling.id,'work');
+  assert.equal(transfer.querySelectorAll('button,a').length,0);
+  assert.equal(doc.querySelectorAll('#capabilities .studio-demo-link').length,2);
+  dom.window.close();
+});

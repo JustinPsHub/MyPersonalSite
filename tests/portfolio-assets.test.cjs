@@ -27,7 +27,7 @@ test('Atlas light and dark text and chart tokens meet their contrast thresholds'
 test('journey enhancements remain isolated to Atlas and within their compressed budget',()=>{
  const scripts=['journey.js','journey-engine.js'];const bytes=scripts.reduce((sum,file)=>sum+gzipSync(fs.readFileSync(path.join(root,file))).length,0);assert.ok(bytes<10*1024,`${bytes} compressed journey script bytes`);
  assert.ok(gzipSync(fs.readFileSync(path.join(root,'journey.css'))).length<6*1024);
- for(const page of ['index','resume','contact','platform'])assert.doesNotMatch(fs.readFileSync(path.join(root,page+'.html'),'utf8'),/journey\.(js|css)|journey-engine\.js/);
+ for(const page of ['index','resume','contact','platform'])assert.doesNotMatch(fs.readFileSync(path.join(root,page+'.html'),'utf8'),/\/portfolio\/(?:journey\.(?:js|css)|journey-engine\.js)/);
 });
 
 test('Systems Studio stays isolated, self-hosted and within its compressed budget',()=>{
@@ -50,7 +50,7 @@ test('shared light and dark text tokens remain readable on every new surface',()
 test('the editorial homepage has a bounded responsive illustration and no workspace styles', () => {
  const doc = new JSDOM(fs.readFileSync(path.join(root, 'index.html'), 'utf8')).window.document;
  const css = [...doc.querySelectorAll('link[rel="stylesheet"]')].map(el => path.basename(el.href.split('?')[0]));
- assert.deepEqual(css, ['identity.css','copper-signal.css','copper-gallery.css']);
+ assert.deepEqual(css, ['identity.css','copper-signal.css','copper-gallery.css','studio-journey.css']);
  assert.ok(gzipSync(fs.readFileSync(path.join(root, css[0]))).length < 8 * 1024);
  const image = doc.querySelector('.opening-art img');
  for (const item of image.getAttribute('srcset').split(',')) {
@@ -68,4 +68,10 @@ test('the scroll-driven copper scene stays under a 5 KiB compressed budget',()=>
 test('the homepage gallery and exhibit styles stay under 3 KiB compressed',()=>{
  const assets=gzipSync(fs.readFileSync(path.join(root,'copper-gallery.css'))).length;
  assert.ok(assets<3072,`${assets} compressed bytes`);
+});
+
+test('the gallery handoff is a homepage-only stylesheet under 2 KiB',()=>{
+ assert.ok(gzipSync(fs.readFileSync(path.join(root,'studio-journey.css'))).length<2048);
+ for(const page of ['visuals','platform','resume','contact','privacy'])
+   assert.doesNotMatch(fs.readFileSync(path.join(root,page+'.html'),'utf8'),/studio-journey\.css/);
 });
