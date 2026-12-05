@@ -10,7 +10,7 @@
   const pulse = figure.querySelector('[data-signal-pulse]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const phone = matchMedia('(max-width: 740px)');
-  const compactLandscape = matchMedia('(pointer: coarse) and (orientation: landscape) and (max-height: 600px)');
+  const compactLandscape = matchMedia('(pointer: coarse) and (orientation: landscape) and (max-width: 1024px)');
   const routes = paths.map(path => path.getAttribute('d').match(/-?\d+(?:\.\d+)?/g).map(Number));
   const originals = paths.map(path => path.getAttribute('d'));
   const lower = (p, min, max) => Math.min(max, Math.max(min, p));
@@ -138,7 +138,7 @@
     const dt=lower(now-(previousFrame??now-16),5,40);
     previousFrame=now;
     const weight=1-Math.exp(-dt/45);
-    // Keep the same drawing mounted, but stop repainting 14 moving ribs on short touch screens.
+    // Keep the same drawing mounted, but stop repainting 14 moving ribs on mobile touch screens.
     heroValue=compactLandscape.matches?scene.hero:toward(heroValue,scene.hero,weight,scene.heroVisible);
     signalValue=toward(signalValue,scene.signal,weight,scene.signalVisible);
     renderAssembly(heroValue);
