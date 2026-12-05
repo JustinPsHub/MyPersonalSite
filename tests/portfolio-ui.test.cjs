@@ -344,7 +344,7 @@ test('the hero builds individual copper parts and seats them through normal, rev
  still.close();
 });
 
-test('rotating to compact touch landscape holds the existing copper drawing while the page scrolls',()=>{
+test('compact touch landscape assembles from spread ribs on scroll without swapping or resetting on browser resize',()=>{
  const viewport={phone:true};
  const ui=setup('index',viewport),{w,doc}=ui;
  const art=doc.querySelector('[data-copper-origin]');
@@ -363,16 +363,30 @@ test('rotating to compact touch landscape holds the existing copper drawing whil
  viewport.phone=false;viewport.landscape=true;
  w.innerWidth=915;w.innerHeight=412;
  frame('resize',0);
- assert.equal(art.dataset.assemblyStage,'assembled');
+ assert.equal(art.dataset.assemblyStage,'rest','rotate at the top with ribs spread');
  assert.equal(partList()[0],firstPiece,'rotation keeps the same SVG');
  assert.equal(art.dataset.assemblyMode,'drawn','rotation does not swap in the photo');
- const held=partList().map(part=>part.getAttribute('transform'));
- for (const [height,y] of [[440,42],[462,151],[410,320],[440,80],[412,0]]){
-  w.innerHeight=height;frame('resize',y);frame('scroll',y,12);
-  assert.deepEqual(partList().map(part=>part.getAttribute('transform')),held);
-  assert.equal(art.style.getPropertyValue('--assembly'),'1.000');
+ const transforms=()=>partList().map(part=>part.getAttribute('transform'));
+ const spread=transforms();
+ frame('scroll',86);
+ assert.equal(art.dataset.assemblyStage,'assembling');
+ assert.notDeepEqual(transforms(),spread);
+ const midway=transforms();
+ const progress=art.style.getPropertyValue('--assembly');
+ for(const height of [460,390,440,412]){
+  w.innerHeight=height;frame('resize',86);
+  assert.deepEqual(transforms(),midway,'toolbar height changes do not move the ribs');
+  assert.equal(art.style.getPropertyValue('--assembly'),progress);
   assert.equal(art.dataset.assemblyMode,'drawn');
  }
+ frame('scroll',175);
+ assert.equal(art.dataset.assemblyStage,'assembled');
+ assert.notDeepEqual(transforms(),midway);
+ frame('scroll',86);
+ assert.deepEqual(transforms(),midway,'reverse scroll exactly retraces the assembly');
+ frame('scroll',0);
+ assert.equal(art.dataset.assemblyStage,'rest');
+ assert.deepEqual(transforms(),spread);
  viewport.phone=true;viewport.landscape=false;
  w.innerWidth=412;w.innerHeight=915;
  frame('resize',0,34);
