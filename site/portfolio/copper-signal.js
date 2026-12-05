@@ -114,12 +114,12 @@
     const h=viewHeight, y=window.scrollY;
     const artwork=origin?.getBoundingClientRect();
     const frame=plate.getBoundingClientRect();
-    const heroTravel=small?lower(h*.30,150,228):lower(h*.30,188,275);
+    const heroTravel=landscape?lower(h*.42,140,200):small?lower(h*.30,150,228):lower(h*.30,188,275);
     const signalTravel=small?lower(h*.23,128,178):lower(h*.29,185,263);
     const heroStart=small&&artwork?Math.max(0,artwork.top+y-h*.65):0;
     const visible=rect=>!!rect&&rect.top<h&&(rect.bottom??(rect.top+400))>0;
     return {
-      hero:landscape?1:lower((y-heroStart)/heroTravel,0,1),
+      hero:lower((y-heroStart)/heroTravel,0,1),
       signal:lower((h*(small?.86:.80)-frame.top)/signalTravel,0,1),
       heroVisible:visible(artwork),signalVisible:visible(frame)
     };
@@ -138,7 +138,7 @@
     const dt=lower(now-(previousFrame??now-16),5,40);
     previousFrame=now;
     const weight=1-Math.exp(-dt/45);
-    // Keep the same drawing mounted, but stop repainting 14 moving ribs on mobile touch screens.
+    // On touch landscape, scroll drives only the SVG pieces, with no trailing animation.
     heroValue=compactLandscape.matches?scene.hero:toward(heroValue,scene.hero,weight,scene.heroVisible);
     signalValue=toward(signalValue,scene.signal,weight,scene.signalVisible);
     renderAssembly(heroValue);
