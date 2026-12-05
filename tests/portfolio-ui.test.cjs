@@ -10,7 +10,7 @@ function setup(page='index',options={}){
  const dom=new JSDOM(fs.readFileSync(path.join(root,page+'.html'),'utf8'),{url:'https://www.justinraypalmer.com/'+page+'.html'+(options.query||''),runScripts:'outside-only',pretendToBeVisual:true,virtualConsole});
  const w=dom.window,raf=new Map(),observers=[];let frameId=0,drawCalls=0;
  if(options.paused)w.localStorage.setItem('jp-motion','paused');
- w.matchMedia=query=>({matches:query.includes('reduced-motion')?!!options.reduced:query.includes('740px')?!!options.phone:false,addEventListener(){},removeEventListener(){}});
+ w.matchMedia=query=>({get matches(){return query.includes('reduced-motion')?!!options.reduced:query.includes('pointer: coarse')?!!options.landscape:query.includes('740px')?!!options.phone:false},addEventListener(){},removeEventListener(){}});
  w.requestAnimationFrame=fn=>{const id=++frameId;raf.set(id,fn);return id};w.cancelAnimationFrame=id=>raf.delete(id);
  w.ResizeObserver=class{constructor(fn){this.fn=fn}observe(){this.fn()}unobserve(){}};
  w.IntersectionObserver=class{constructor(fn){this.fn=fn;observers.push(this)}observe(el){this.el=el;this.fn([{target:el,isIntersecting:true}])}unobserve(){}};
@@ -342,6 +342,46 @@ test('the hero builds individual copper parts and seats them through normal, rev
  assert.equal(still.doc.querySelectorAll('.copper-piece').length,0);
  assert.equal(still.doc.querySelector('[data-copper-origin]').style.getPropertyValue('--assembly'),'');
  still.close();
+});
+
+test('rotating to compact touch landscape holds the existing copper drawing while the page scrolls',()=>{
+ const viewport={phone:true};
+ const ui=setup('index',viewport),{w,doc}=ui;
+ const art=doc.querySelector('[data-copper-origin]');
+ const partList=()=>[...art.querySelectorAll('.copper-piece')];
+ art.getBoundingClientRect=()=>({top:100-w.scrollY,bottom:470-w.scrollY});
+ w.innerWidth=412;w.innerHeight=915;
+ let now=0;
+ function frame(type,y,frames=1){
+  Object.defineProperty(w,'scrollY',{configurable:true,value:y});
+  w.dispatchEvent(new w.Event(type));
+  while(frames--)ui.frame(now+=16);
+ }
+ frame('scroll',0);
+ assert.equal(art.dataset.assemblyStage,'rest');
+ const firstPiece=partList()[0];
+ viewport.phone=false;viewport.landscape=true;
+ w.innerWidth=915;w.innerHeight=412;
+ frame('resize',0);
+ assert.equal(art.dataset.assemblyStage,'assembled');
+ assert.equal(partList()[0],firstPiece,'rotation keeps the same SVG');
+ assert.equal(art.dataset.assemblyMode,'drawn','rotation does not swap in the photo');
+ const held=partList().map(part=>part.getAttribute('transform'));
+ for (const [height,y] of [[440,42],[462,151],[410,320],[440,80],[412,0]]){
+  w.innerHeight=height;frame('resize',y);frame('scroll',y,12);
+  assert.deepEqual(partList().map(part=>part.getAttribute('transform')),held);
+  assert.equal(art.style.getPropertyValue('--assembly'),'1.000');
+  assert.equal(art.dataset.assemblyMode,'drawn');
+ }
+ viewport.phone=true;viewport.landscape=false;
+ w.innerWidth=412;w.innerHeight=915;
+ frame('resize',0,34);
+ assert.equal(art.dataset.assemblyStage,'rest');
+ frame('scroll',110,25);
+ assert.equal(art.dataset.assemblyStage,'assembling');
+ assert.equal(partList()[0],firstPiece);
+ assert.deepEqual(ui.errors,[]);
+ ui.close();
 });
 
 test('the Event Lab traces only the stages reached, cancels earlier runs, and respects reduced motion',()=>{
