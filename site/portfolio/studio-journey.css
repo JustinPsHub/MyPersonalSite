@@ -125,9 +125,9 @@
 }
 
 
-/* Short touch viewports scroll past a single, fully assembled copper drawing.
+/* Phone-sized touch viewports scroll past a single, fully assembled copper drawing.
    Avoid the moving 3D/filter layer and independently animated stage lighting. */
-@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+@media (pointer: coarse) and (orientation: landscape) and (max-width: 1024px) {
   .index-edition .studio-opening::before {animation:none}
   .index-edition .studio-opening :is(.opening-depth,.opening-embers,.opening-light) {
     transform:none;
