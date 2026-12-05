@@ -10,6 +10,7 @@
   const pulse = figure.querySelector('[data-signal-pulse]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const phone = matchMedia('(max-width: 740px)');
+  const compactLandscape = matchMedia('(pointer: coarse) and (orientation: landscape) and (max-width: 1024px)');
   const routes = paths.map(path => path.getAttribute('d').match(/-?\d+(?:\.\d+)?/g).map(Number));
   const originals = paths.map(path => path.getAttribute('d'));
   const lower = (p, min, max) => Math.min(max, Math.max(min, p));
@@ -17,7 +18,7 @@
   let request = 0;
   let last = -1;
   let lastAssembly = -1;
-  let viewWidth, viewHeight, previousFrame, scene;
+  let viewWidth, viewHeight, viewMode, previousFrame, scene;
   let heroValue, signalValue;
   let needsMeasure = true;
   const pieces = [];
@@ -104,8 +105,13 @@
   }
   function measure() {
     const width=window.innerWidth;
-    if(width!==viewWidth||!phone.matches){viewWidth=width;viewHeight=window.innerHeight;}
-    const h=viewHeight, y=window.scrollY, small=phone.matches;
+    const small=phone.matches, landscape=compactLandscape.matches;
+    const mode=landscape?'landscape':small?'narrow':'wide';
+    // Mobile browser chrome can change the reported height during a scroll.
+    if(width!==viewWidth||mode!==viewMode||mode==='wide'){
+      viewWidth=width;viewHeight=window.innerHeight;viewMode=mode;
+    }
+    const h=viewHeight, y=window.scrollY;
     const artwork=origin?.getBoundingClientRect();
     const frame=plate.getBoundingClientRect();
     const heroTravel=small?lower(h*.30,150,228):lower(h*.30,188,275);
@@ -113,7 +119,7 @@
     const heroStart=small&&artwork?Math.max(0,artwork.top+y-h*.65):0;
     const visible=rect=>!!rect&&rect.top<h&&(rect.bottom??(rect.top+400))>0;
     return {
-      hero:lower((y-heroStart)/heroTravel,0,1),
+      hero:landscape?1:lower((y-heroStart)/heroTravel,0,1),
       signal:lower((h*(small?.86:.80)-frame.top)/signalTravel,0,1),
       heroVisible:visible(artwork),signalVisible:visible(frame)
     };
@@ -132,7 +138,8 @@
     const dt=lower(now-(previousFrame??now-16),5,40);
     previousFrame=now;
     const weight=1-Math.exp(-dt/45);
-    heroValue=toward(heroValue,scene.hero,weight,scene.heroVisible);
+    // Keep the same drawing mounted, but stop repainting 14 moving ribs on mobile touch screens.
+    heroValue=compactLandscape.matches?scene.hero:toward(heroValue,scene.hero,weight,scene.heroVisible);
     signalValue=toward(signalValue,scene.signal,weight,scene.signalVisible);
     renderAssembly(heroValue);
     renderSignal(signalValue);
@@ -170,5 +177,6 @@
   addEventListener('resize', queue, {passive: true});
   motion.addEventListener('change', queue);
   phone.addEventListener('change', queue);
+  compactLandscape.addEventListener('change', queue);
   queue();
 })();

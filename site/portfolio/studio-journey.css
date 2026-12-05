@@ -123,3 +123,15 @@
   .index-edition .studio-opening h1,.index-edition .studio-opening h1 em {color:CanvasText}
   .index-edition .studio-opening::before {display:none}
 }
+
+
+/* Phone-sized touch viewports scroll past a single, fully assembled copper drawing.
+   Avoid the moving 3D/filter layer and independently animated stage lighting. */
+@media (pointer: coarse) and (orientation: landscape) and (max-width: 1024px) {
+  .index-edition .studio-opening::before {animation:none}
+  .index-edition .studio-opening :is(.opening-depth,.opening-embers,.opening-light) {
+    transform:none;
+  }
+  .index-edition .studio-opening .opening-scale::before {transform:none}
+  .index-edition .studio-opening .opening-gallery .copper-assembly {transform:none;filter:none}
+}
