@@ -1,0 +1,88 @@
+/* One copper circuit, lit from the injected delay to the caller. */
+.signal-scenario-route {visibility:hidden}
+.signal-scenario[data-active] .signal-scenario-route {visibility:visible}
+.signal-scenario[data-active] :is(.signal-wires,.signal-nodes,.signal-pulse) {visibility:hidden}
+.signal-machining,.signal-conduction {fill:none;stroke-linecap:round;stroke-linejoin:round}
+.signal-machining {stroke:url(#signal-machined);stroke-width:8;opacity:.78}
+.signal-conduction {stroke:#ffe0b8;stroke-width:2.4}
+.signal-terminals {fill:url(#signal-terminal);stroke:#2b211c;stroke-width:1.4}
+.signal-hotpoints {fill:#fff1d4}
+.signal-circuit-labels {fill:#ffe2c7;font:650 23px var(--sans);letter-spacing:.01em}
+@media(prefers-reduced-motion:no-preference) {
+ .signal-scenario[data-active] .signal-conduction use {stroke-dasharray:100;animation:signal-trace var(--span,.23s) ease-out var(--wait,0s) both}
+ .signal-scenario[data-active] .signal-hotpoints circle {animation:signal-terminal-on .16s ease-out var(--wait,0s) both}
+ .signal-scenario .signal-branch {--wait:.23s;--span:.51s}
+ .signal-scenario .signal-output {--wait:.74s;--span:.26s}
+ .signal-scenario .signal-hotpoints .signal-branch {--wait:.49s}
+ .signal-scenario .signal-hotpoints .signal-output {--wait:1s}
+ @keyframes signal-trace {from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+ @keyframes signal-terminal-on {from{opacity:0}to{opacity:1}}
+}
+@media(forced-colors:active) {
+ .signal-conduction,.signal-machining {stroke:CanvasText}
+ .signal-terminals,.signal-hotpoints,.signal-circuit-labels {fill:CanvasText}
+ .signal-model-note {color:CanvasText}
+}
+
+.signal-model-note {position:absolute;z-index:1;top:.56rem;left:var(--demo-inset);font-size:.75rem;color:#eaddcc;pointer-events:none}
+.signal-model-note span+span,.signal-scenario[data-active] .signal-model-note span:first-child {display:none}
+.signal-scenario[data-active] .signal-model-note span+span {display:inline}
+.signal-scenario b {font-weight:inherit}
+.signal-scenario-actions {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 .85rem;padding:.4rem var(--demo-inset);border-top:1px solid var(--demo-line)}
+.signal-scenario-actions [data-signal-controls]:not([hidden]) {display:flex;align-items:center;flex-wrap:wrap;gap:.35rem}
+.signal-scenario-actions :is(button,a) {min-height:44px;-webkit-tap-highlight-color:#f4b58a40;display:inline-flex;align-items:center;color:inherit;font:600 .875rem/1.2 var(--sans)}
+.signal-scenario-actions button {padding:.4rem .7rem;background:none;border:1px solid transparent;border-radius:.35rem;cursor:pointer}
+.signal-scenario-actions [data-signal-run] {background:#ffcfb3;color:#261912;border-color:#ffcfb3}
+.signal-scenario-actions [data-signal-run][aria-disabled=true] {background:#44382d;color:#ffe4d0}
+.edition .signal-scenario-actions a {padding:0;color:#f0d7c6;font-size:.875rem;text-decoration:underline;text-underline-offset:.22em}
+.edition .signal-scenario-actions a:is(:hover,:focus-visible) {color:#fff3e5}
+.signal-scenario-actions :focus-visible {outline:2px solid var(--demo-accent);outline-offset:2px}
+.signal-scenario-actions [aria-disabled=true] {cursor:default}
+.signal-scenario-actions [data-signal-reset][aria-disabled=true] {opacity:.65}
+.signal-announcement {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* The exhibits share inset copper, not a competing animation. */
+.studio-transfer .studio-trace-channel {stroke:#0e1311;stroke-width:5;opacity:.75}
+.studio-transfer .studio-trace-inlay {stroke:url(#exhibit-copper);stroke-width:2;opacity:.92}
+.studio-transfer .studio-trace-joint {fill:#382c25;stroke:#bd8966;stroke-width:1;vector-effect:non-scaling-stroke;opacity:1}
+.studio-transfer .studio-trace-core {fill:#ffe0b5}
+.studio-exhibits .studio-event-board {
+ background:radial-gradient(ellipse at 52% 12%,#433d31,#282d26 66%,#242923);
+}
+.event-machined-channel {fill:none;stroke:#171b17;stroke-width:8;stroke-linecap:round}
+.studio-event-board .event-primary-trace {stroke:#c0c7ae;stroke-width:1.25}
+.studio-event-board .event-terminal {fill:url(#event-inlay);stroke:#fcce9d;stroke-width:.7}
+.studio-event-board .event-terminal .event-exception {fill:#e9a382}
+.studio-exhibits .audit-teaser {padding:clamp(1.8rem,4vw,3.6rem) 0 clamp(2.45rem,6vw,5rem)}
+.audit-teaser a {
+ --audit-edge:#745e4e;
+ position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(.55rem,2.5vw,1.7rem);
+ min-height:5rem;padding:.85rem clamp(.5rem,1.4vw,1.35rem);
+ background:linear-gradient(98deg,#42362c73,#25302724 64%,transparent);
+ border-block:1px solid var(--audit-edge);
+}
+.audit-teaser a::after {content:"";position:absolute;inset:auto 0 -1px;height:1px;background:linear-gradient(90deg,#dfaa83 0,#94634e 21%,transparent 55%);pointer-events:none}
+.audit-evidence-mark {display:block;width:clamp(2.45rem,7.5vw,4.7rem);height:auto;stroke:#e8b487;stroke-width:1.35}
+.audit-evidence-rear {stroke:#ad8468;stroke-opacity:.8}
+.audit-evidence-leaf {fill:#372d25}
+.audit-evidence-etch {stroke:#bf9479;stroke-opacity:.9}
+.audit-evidence-check {stroke:#ffe1bb;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.audit-evidence-arrow {color:#ffcdb2;font-size:1.25rem}
+.audit-teaser strong {font-family:var(--serif);font-weight:400;font-size:clamp(1.48rem,4vw,2.2rem);line-height:1.02;margin-top:.25rem}
+@media(forced-colors:active){
+ .audit-teaser a {background:Canvas;color:LinkText;border-color:CanvasText}
+ .audit-teaser a::after,.audit-evidence-mark {display:none}
+ .audit-teaser a {grid-template-columns:minmax(0,1fr) auto}
+ .audit-evidence-arrow,.audit-teaser small {color:LinkText}
+}
+
+.signal-adjust {
+ display:grid;grid-template-columns:auto minmax(0,1fr) 3.9rem;align-items:center;gap:.5rem;
+ padding:0 var(--demo-inset);border-top:1px solid var(--demo-line);
+ color:#f7dfca;font:600 .875rem/1.25 var(--sans)
+}
+.signal-adjust input {min-width:0;width:100%;height:44px;margin:0;accent-color:#ffc3a4}
+.signal-adjust input:focus-visible {outline:2px solid var(--demo-accent);outline-offset:-4px}
+.signal-adjust span {text-align:right;font-variant-numeric:tabular-nums}
+[data-amplitude=low] .signal-conduction {stroke:#e1b79e;stroke-width:1.65}
+[data-amplitude=high] .signal-conduction {stroke:#ffeccc;stroke-width:3.25}

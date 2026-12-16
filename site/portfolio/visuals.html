@@ -38,7 +38,8 @@
     <script src="/portfolio/journey-engine.js?v=20" defer></script>
     <script src="/portfolio/atlas.js?v=23" defer></script>
     <script src="/portfolio/journey.js?v=20261128" defer></script>
-  <link rel="stylesheet" href="/portfolio/product.css?v=22"><link rel="stylesheet" href="/portfolio/telemetry.css?v=1"><script defer src="/portfolio/telemetry.js?v=20261128"></script><link rel="stylesheet" href="/portfolio/design.css?v=20261123"><link rel="stylesheet" href="/portfolio/identity.css?v=20261128"><link rel="stylesheet" href="/portfolio/lab-reading.css?v=20261216-20261128"></head>
+  <link rel="stylesheet" href="/portfolio/product.css?v=22"><link rel="stylesheet" href="/portfolio/telemetry.css?v=1"><script defer src="/portfolio/telemetry.js?v=20261128"></script><link rel="stylesheet" href="/portfolio/design.css?v=20261123"><link rel="stylesheet" href="/portfolio/identity.css?v=20261128"><link rel="stylesheet" href="/portfolio/lab-reading.css?v=20261216-20261128"><link rel="stylesheet" href="/portfolio/folio.css?v=1">
+</head>
   <body class="atlas-page lab">
     <a class="skip" href="#main">Skip to content</a>
   <div class="masthead public-head">
@@ -115,10 +116,10 @@
       <main id="main" class="atlas-main">
         <section id="overview" aria-labelledby="workspace-title">
           <div class="workspace-heading">
-            <div>
+            <div class="study-titleplate"><div>
               <p class="study-credit">Designed and built by Justin Palmer <span aria-hidden="true">·</span> Simulated data</p><h1 id="workspace-title">Service reliability</h1>
               <p class="workspace-subtitle">Use synthetic service records to find a slowdown, trace its dependencies, and test how much delay reaches a caller.</p>
-            </div>
+            </div><img class="study-engraving" src="/portfolio/folio-signal.svg" width="660" height="220" alt="" aria-hidden="true" decoding="async"></div>
           </div>
 
           <details class="study-context"><summary>About the data</summary><div><p>The same inputs always produce the same results. The charts show observed values from the sample records. The latency slider estimates what would happen if a dependency slowed down.</p><p class="architecture-meta">Synthetic snapshot · 5 services · 900 daily records · 180 days · 99.9% SLO target</p></div></details>
@@ -649,7 +650,7 @@
             </p>
           </article>
         </section>
-        </main>
+        <nav class="folio-close" aria-label="More studies"><div><p class="folio-kicker">Selected work</p><h2>Explore another study</h2></div><ul><li><a href="/platform">Event processing<small>Follow an order</small></a></li><li><a href="/answer-audit">Answer Audit<small>Check an AI answer</small></a></li></ul></nav></main>
     </div>
     <footer class="site-footer public-foot wrap">
     <div class="footer-signature"><a href="/">Justin Palmer</a><small>Views are my own.</small></div>

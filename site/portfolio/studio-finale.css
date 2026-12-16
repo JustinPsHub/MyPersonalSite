@@ -1,0 +1,55 @@
+/* The evidence plate closes the exhibit without adding another control or dependency. */
+.studio-exhibits .audit-teaser {padding-block:clamp(2.3rem,6vw,5rem) clamp(2.6rem,6vw,5.3rem)}
+.audit-teaser .studio-finale {
+  position:relative;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+  gap:clamp(.8rem,4vw,4rem);align-items:center;
+  padding:clamp(1.2rem,3.4vw,3.4rem);
+  color:#fff3e5;border:1px solid #92765f;border-radius:.8rem;
+  background:radial-gradient(ellipse at 85% 42%,#514034,transparent 65%),linear-gradient(108deg,#242d25,#1a2420);
+  overflow:clip;
+}
+.audit-teaser .studio-finale::after {inset:auto 4% 0;height:1px;background:linear-gradient(90deg,transparent,#e5b78f 62%,transparent);opacity:.8}
+.studio-finale .finale-copy small {font:650 .875rem/1.3 var(--sans);color:#f4bd9a;letter-spacing:.065em;text-transform:uppercase}
+.studio-finale h2 {font:400 clamp(2.8rem,5.25vw,5.55rem)/.94 var(--serif);letter-spacing:-.028em;margin:.26em 0 .23em;text-wrap:balance}
+.studio-finale h2 em {font-weight:400;color:#f4bb98}
+.studio-finale .finale-copy p {color:#f1dfce;font:400 1.05rem/1.5 var(--sans);max-width:34ch}
+.studio-finale #finale-action {
+  display:inline-flex;align-items:center;min-height:44px;margin-top:.6rem;
+  color:#ffe2c5;font:650 .925rem/1.25 var(--sans);text-decoration:underline;text-underline-offset:.28em
+}
+.studio-finale:is(:hover,:focus-visible) #finale-action {color:#fff8ec;text-decoration-thickness:2px}
+.studio-finale .finale-art {min-width:0;align-self:center}
+.studio-finale .audit-evidence-mark {width:100%;height:auto;stroke:none}
+.finale-guide,.finale-etch {stroke:#c19371;stroke-width:1;opacity:.62}
+.finale-guide {stroke-dasharray:2 5;opacity:.42}
+.finale-stack {fill:#282d25;stroke:#967056;stroke-width:1.1}
+.finale-route {stroke:url(#finale-metal);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.finale-sample {display:grid;gap:.18rem;padding:.65rem .78rem;border-left:1px solid #d0a17d;border-top:1px solid #d0a17d3b}
+.finale-sample span {color:#edc4a8;font:600 .8rem/1.28 var(--sans)}
+.finale-sample q {color:#fff1df;font:400 clamp(1.1rem,2vw,1.6rem)/1.22 var(--serif)}
+@media (max-width:700px) {
+ .audit-teaser .studio-finale {grid-template-columns:minmax(0,1fr)}
+ .studio-finale h2 {text-wrap:initial}
+ .studio-finale .finale-art {width:100%;max-width:30rem;justify-self:center}
+ .studio-finale .audit-evidence-mark {max-height:9rem}
+}
+@supports (animation-timeline: view()) {
+ @media (min-width:900px) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .studio-finale .finale-route {
+    stroke-dasharray:100;
+    animation:finale-etch 1s linear both;animation-timeline:view();
+    animation-range:cover 5% cover 43%;
+  }
+  @keyframes finale-etch {from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+ }
+}
+@media(forced-colors:active) {
+ .audit-teaser .studio-finale {background:Canvas;color:LinkText;border-color:CanvasText}
+ .studio-finale :is(h2 em,.finale-copy small,.finale-copy p,#finale-action,.finale-sample span,.finale-sample q) {color:CanvasText}
+ .studio-finale #finale-action {color:LinkText}
+ .studio-finale .audit-evidence-mark {display:none}
+ .studio-finale .finale-sample {border-color:CanvasText}
+}
+/* Focus follows the visible exhibit rather than outlining its surrounding whitespace. */
+.studio-exhibits > .audit-teaser:focus-visible {outline:none}
+.audit-teaser:focus-visible .studio-finale {outline:2px solid var(--chamber-copper);outline-offset:4px}

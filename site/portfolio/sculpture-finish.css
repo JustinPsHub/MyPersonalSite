@@ -1,0 +1,11 @@
+/* Same paint plane as the moving ribs: no transforms or filters on the floor. */
+.copper-ground {opacity:.6}
+@media (pointer:fine) and (prefers-reduced-motion:no-preference) {
+ .copper-ground {opacity:calc(.18 + var(--assembly, 0) * .74)}
+}
+.index-edition .opening-art .copper-face {stroke:#efb18a;stroke-width:.57}
+.index-edition .opening-art .copper-edge {stroke:#7e533f;stroke-width:.77}
+.index-edition .opening-art .copper-seam {stroke:#ffebd0;stroke-width:.98}
+.index-edition .opening-art .copper-brush {opacity:.19}
+.index-edition .opening-art .copper-piece:nth-child(3n) .copper-brush {opacity:.115}
+@media (forced-colors:active) {.copper-ground {display:none}}

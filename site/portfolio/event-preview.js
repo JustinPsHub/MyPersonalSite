@@ -14,7 +14,13 @@
   });
   if (routes.some(r => !r.travel?.getPointAtLength)) return;
 
+  const exhibit = board.closest('[data-event-exhibit]');
+  const controls = exhibit?.querySelector('[data-exhibit-controls]');
+  const buttons = [...(controls?.querySelectorAll('button') ?? [])];
+  const readout = board.querySelector('[data-exhibit-readout]');
+  const status = exhibit?.querySelector('[data-exhibit-status]');
   let frame = 0, previous = -1, viewport, width;
+  let selected = -1, startTime;
   function draw(route, value, split = 0) {
     const {travel, track, packet, arrival} = route;
     const length = route.length ??= travel.getTotalLength();
@@ -25,8 +31,18 @@
     packet.style.opacity = Math.min(clamp(value * 15), clamp((1 - value) * 12)).toFixed(3);
     arrival.style.opacity = clamp((value - .91) * 12).toFixed(3);
   }
-  function render() {
+  function render(now) {
     frame = 0;
+    if (selected >= 0) {
+      startTime ??= now;
+      const value = reduced.matches ? 1 : clamp((now - startTime) / 800);
+      const aborted = routes[1];
+      draw(routes[0], selected === 0 ? value : 0);
+      draw(aborted, selected === 1 ? value : 0, 106 / (aborted.length ??= aborted.travel.getTotalLength()));
+      board.dataset.eventReveal = value === 1 ? 'complete' : 'routing';
+      if (value < 1) queue();
+      return;
+    }
     if (reduced.matches) {
       previous = -1;
       delete board.dataset.eventReveal;
@@ -51,6 +67,16 @@
   function queue() {
     if (!frame) frame = requestAnimationFrame(render);
   }
+  buttons.forEach((button, index) => button.addEventListener('click', () => {
+    selected = index;
+    startTime = undefined;
+    exhibit.dataset.exhibitRoute = button.dataset.exhibitRun;
+    for (const candidate of buttons) candidate.setAttribute('aria-pressed', String(candidate === button));
+    readout.textContent = index === 0 ? 'Delivered' : 'Stopped at validation';
+    status.textContent = index === 0 ? 'Valid order: delivered to analytics.' : 'Invalid amount: set aside at validation; never delivered.';
+    queue();
+  }));
+  if (controls) controls.hidden = false;
   addEventListener('scroll',queue,{passive:true});
   addEventListener('resize',event=>{
     if (event && !matchMedia('(max-width: 740px)').matches) width=undefined;

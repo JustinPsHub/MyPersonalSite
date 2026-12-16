@@ -1,0 +1,32 @@
+/* The inlay joins the first study without moving its content or controls. */
+.index-edition .studio-exhibits {
+  background:
+    radial-gradient(ellipse at 89% 0%,#63503a45,transparent 38%),
+    radial-gradient(ellipse at 13% 91%,#4d342e55,transparent 43%),var(--chamber);
+}
+.signal-approach .approach-grid {position:relative}
+.signal-landing {
+  display:block;position:absolute;inset:-4.9rem 0 auto auto;
+  width:57%;height:calc(4.9rem + clamp(3.3rem,6vw,6rem));
+  pointer-events:none;overflow:visible
+}
+.signal-landing path {fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.landing-groove {stroke:#101815;stroke-width:5;opacity:.75}
+.landing-inlay {stroke:url(#landing-copper);stroke-width:1.75}
+.landing-thread {stroke:#b98d69;stroke-width:.7;opacity:.44;stroke-dasharray:1 5}
+.signal-approach .signal-demo-link {box-shadow:inset 0 1px #d5a47f43}
+@media(max-width:840px) {
+ .signal-landing {display:none}
+ .signal-approach .signal-demo-link {box-shadow:none}
+}
+@supports (animation-timeline:view()) {
+ @media(min-width:841px) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .signal-landing {view-timeline:--signal-landing}
+  .landing-inlay {
+   stroke-dasharray:100;animation:landing-feed 1s linear both;
+   animation-timeline:--signal-landing;animation-range:entry 0% entry 100%
+  }
+  @keyframes landing-feed {from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+ }
+}
+@media(forced-colors:active) {.signal-landing {display:none}}

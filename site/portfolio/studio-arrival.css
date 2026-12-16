@@ -1,0 +1,35 @@
+/* The portfolio's controls sit on the same material as the opening stage.
+   Only paint, type, and focus change; mobile scroll measurements stay intact. */
+.index-edition .public-head.masthead {
+  --arrival-ink:#fff2e4;
+  --arrival-muted:#e6d2bf;
+  --arrival-copper:#f5bd98;
+  --arrival-seam:#645041;
+  background:linear-gradient(105deg,#1c2521,#141c19 63%,#241f19);
+  border-bottom-color:var(--arrival-seam);
+  color:var(--arrival-ink);
+}
+[data-theme=dark] .index-edition .public-head.masthead {
+  background:linear-gradient(105deg,#111d18,#0f1915 63%,#1d1d17);
+}
+.index-edition .public-head .header .brand {color:var(--arrival-ink)}
+.index-edition .public-head .brand-mark {background:linear-gradient(148deg,#fff0cf,#e6a77f 51%,#b76d4d)}
+.index-edition .public-head .header nav a,
+.enhanced .index-edition .public-head .header .nav-toggle {
+  color:var(--arrival-muted);font-size:clamp(.95rem,1.25vw,1.075rem)
+}
+.index-edition .public-head .header nav a:is(:hover,:focus-visible),
+.enhanced .index-edition .public-head .header .nav-toggle:is(:hover,[aria-expanded=true]) {color:var(--arrival-copper)}
+.enhanced .index-edition .public-head .header[data-menu-open=true] nav {border-top-color:var(--arrival-seam)}
+.enhanced .index-edition .public-head .header .icon-btn {
+  border-color:#9a7d68;color:var(--arrival-ink);background:#ffffff06;
+}
+.index-edition .public-head .header :is(.brand,.nav-toggle,.icon-btn,nav a):focus-visible {
+  outline:2px solid var(--arrival-copper);outline-offset:3px
+}
+@media(forced-colors:active) {
+  .index-edition .public-head.masthead {background:Canvas;border-color:CanvasText}
+  .index-edition .public-head .header :is(.brand,.nav-toggle,.icon-btn,nav a) {color:LinkText}
+  .index-edition .public-head .brand-mark {background:LinkText;forced-color-adjust:none}
+  .index-edition .public-head .header :is(.brand,.nav-toggle,.icon-btn,nav a):focus-visible {outline-color:Highlight}
+}

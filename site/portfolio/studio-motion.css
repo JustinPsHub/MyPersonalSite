@@ -1,0 +1,46 @@
+/* Moving accents follow navigation or scroll. Text and hit targets never move. */
+.index-edition .study-index a,
+.index-edition .public-head .header nav a,
+.index-edition .public-foot nav a {position:relative}
+.index-edition .study-index a::after,
+.index-edition .public-head .header nav a::before,
+.index-edition .public-foot nav a::before {
+  content:"";position:absolute;inset:auto .15rem .39rem;height:1px;
+  background:linear-gradient(90deg,#d98c61,#ffd8af,transparent);
+  opacity:0;transform:scaleX(.12);transform-origin:left;pointer-events:none
+}
+.index-edition .study-index a::after {inset:auto .5rem .09rem}
+.index-edition .public-foot nav a::before {background:linear-gradient(90deg,var(--brand),transparent)}
+.index-edition :is(.public-head .header nav,.public-foot nav) a:is(:hover,:focus-visible)::before,
+.index-edition .study-index a:is(:hover,:focus-visible)::after {opacity:1;transform:scaleX(1)}
+@media(prefers-reduced-motion:no-preference) {
+ .index-edition .study-index a::after,
+ .index-edition :is(.public-head .header nav,.public-foot nav) a::before {transition:transform .26s ease-out,opacity .2s ease-out}
+ .index-edition .opening-study-link span {transition:transform .22s ease-out}
+ .index-edition .opening-study-link:is(:hover,:focus-visible) span {transform:translateY(.2em)}
+}
+@supports (animation-timeline:view()) {
+ @media(prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .index-edition .study-index {view-timeline:--index-in block}
+  .index-edition .study-index svg {
+    animation:studio-index-etch 1s ease-out both;
+    animation-timeline:--index-in;
+    animation-range:entry 12% entry 95%;
+  }
+  .index-edition .study-index li:nth-child(2) svg {animation-range:entry 23% entry 100%}
+  .index-edition .study-index li:nth-child(3) svg {animation-range:entry 35% cover 25%}
+  @keyframes studio-index-etch {from{opacity:.54;transform:translateX(-.26em)}to{opacity:1;transform:translateX(0)}}
+  .index-edition .public-foot.wrap {position:relative;view-timeline:--studio-exit block}
+  .index-edition .public-foot.wrap::before {
+    content:"";position:absolute;inset:-1px 0 auto;height:1px;pointer-events:none;
+    background:linear-gradient(90deg,var(--brand),transparent 88%);
+    animation:studio-last-line 1s ease-out both;
+    animation-timeline:--studio-exit;animation-range:entry 0% entry 100%;
+    transform-origin:left
+  }
+  @keyframes studio-last-line {from{transform:scaleX(.08);opacity:.35}to{transform:scaleX(1);opacity:.75}}
+ }
+}
+@media(forced-colors:active) {
+ .index-edition .study-index a::after,.index-edition :is(.public-head .header nav,.public-foot nav) a::before {display:none}
+}

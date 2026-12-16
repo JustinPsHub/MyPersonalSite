@@ -56,16 +56,16 @@ test('portfolio hero leads with engineering and AI without changing the exhibits
   dom.window.close();
 });
 
-test('each homepage exhibit is one labeled native link around its visual',()=>{
+test('homepage exhibits keep one native full-simulation link and avoid nested controls',()=>{
   const dom=new JSDOM(fs.readFileSync(path.join(root,'site/portfolio/index.html'),'utf8'));
   const doc=dom.window.document;
-  for(const [section,fragment,label] of [['#approach','#dependencies','Open the slowdown simulation'],['#work','#playground','Open the event lab']]){
+  for(const [section,fragment,label] of [['#approach','#dependencies','Open the full simulation'],['#work','#playground','Open the event lab']]){
     const matches=doc.querySelectorAll(section+' a');
     assert.equal(matches.length,1);
     const link=matches[0];
-    assert.equal(link.querySelector('figure figcaption'),doc.getElementById(link.getAttribute('aria-describedby')));
+    if(section==='#work') assert.ok(doc.querySelector('[data-event-exhibit] figure figcaption'));
     assert.ok(link.getAttribute('href').endsWith(fragment));
-    assert.equal(doc.getElementById(link.getAttribute('aria-labelledby')).textContent,label);
+    assert.equal(link.hasAttribute('aria-labelledby') ? doc.getElementById(link.getAttribute('aria-labelledby')).textContent : link.textContent,label);
     assert.equal(link.querySelectorAll('button,input,a').length,0);
   }
   dom.window.close();
@@ -92,4 +92,19 @@ test('the scroll journey connects the exhibits without changing navigation',()=>
   assert.equal(transfer.querySelectorAll('button,a').length,0);
   assert.equal(doc.querySelectorAll('#capabilities .studio-demo-link').length,2);
   dom.window.close();
+});
+
+test('copper exhibit join and evidence mark are decorative and preserve work destinations',()=>{
+ const dom=new JSDOM(fs.readFileSync(path.join(root,'site/portfolio/index.html'),'utf8'));
+ const doc=dom.window.document;
+ const audit=doc.querySelector('.audit-teaser > a');
+ assert.equal(audit.getAttribute('href'),'/answer-audit');
+ assert.equal(audit.querySelector('svg').getAttribute('aria-hidden'),'true');
+ const join=doc.querySelector('.studio-transfer');
+ assert.equal(join.getAttribute('aria-hidden'),'true');
+ assert.ok(join.querySelector('.studio-trace-inlay'));
+ assert.equal(join.querySelector('.studio-trace-live'),null);
+ assert.ok(doc.querySelector('.event-demo-link .event-machined-channel'));
+ assert.equal(doc.querySelector('.event-exhibit-link').getAttribute('href'),'/platform#playground');
+ dom.window.close();
 });

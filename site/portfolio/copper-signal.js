@@ -11,6 +11,7 @@
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const stacked = matchMedia('(max-width: 559px), (orientation: portrait) and (max-width: 900px)');
   const touch = matchMedia('(pointer: coarse)');
+  const scan = assembly?.querySelector('#copper-scan');
   const touchLandscape = matchMedia('(pointer: coarse) and (orientation: landscape)');
   const routes = paths.map(path => path.getAttribute('d').match(/-?\d+(?:\.\d+)?/g).map(Number));
   const originals = paths.map(path => path.getAttribute('d'));
@@ -42,7 +43,7 @@
       const part=document.createElementNS(svg,'g');
       part.setAttribute('class','copper-piece');
       const depth=i*15.5;
-      for (const [kind,z] of [['copper-edge',depth+6.5],['copper-face',depth],['copper-brush',depth]]) {
+      for (const [kind,z] of [['copper-edge',depth+6.5],['copper-face',depth],['copper-brush',depth],['copper-specular',depth]]) {
         const face=document.createElementNS(svg,'path');
         face.setAttribute('class',kind);
         face.setAttribute('d',arch(z,i*1.7));
@@ -61,6 +62,7 @@
     lastAssembly = p;
     origin.style.setProperty('--assembly',p.toFixed(3));
     initializeAssembly();
+    if (!touch.matches) scan?.setAttribute('gradientTransform', `translate(${Math.round(p*728-118)} 0)`);
     pieces.forEach(({part,i})=>{
       const depth=(i-6.5)/6.5;
       const t=smooth(lower((p-i*.014)/.73,0,1));
