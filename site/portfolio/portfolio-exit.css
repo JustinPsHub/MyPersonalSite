@@ -1,34 +1,46 @@
-/* A quiet exit from the exhibits into the two practical next steps. */
-.portfolio-exit {padding-block:clamp(2.25rem,5vw,5rem)}
+/* The gallery resolves into a full-width, quiet invitation. */
+.portfolio-exit,.portfolio-footing {color:#fff0df;background:#111a15}
+.portfolio-exit {
+  background:radial-gradient(ellipse at 79% 52%,#71503a4d,transparent 52%),linear-gradient(#101a15,#111a15);
+}
 .portfolio-exit-inner {
-  display:grid;grid-template-columns:minmax(0,1fr) minmax(15rem,.68fr);gap:clamp(1.5rem,5vw,5rem);
-  align-items:center;position:relative;isolation:isolate;
-  border:1px solid #bc94735c;border-radius:1rem;padding:clamp(1.25rem,4vw,3.75rem);
-  background:radial-gradient(ellipse at 5% 10%,#593e2c6b,transparent 58%),linear-gradient(142deg,#211e18,#171c18);
-  color:var(--chamber-type,#fff3e5)
+  display:grid;grid-template:"copy mark" auto "actions mark" auto / minmax(0,.95fr) minmax(0,1fr);
+  gap:1.2rem clamp(1rem,5vw,5rem);align-items:center;
+  padding-block:clamp(2.6rem,6vw,6.75rem);
 }
-.portfolio-exit-inner::before {
-  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
-  background:repeating-linear-gradient(128deg,transparent 0 11px,#f3b19412 11px 12px);
-  mask-image:linear-gradient(125deg,#000,transparent 40%)
-}
-.portfolio-exit-kicker {margin:0 0 .65rem;color:#f3b194;font:600 .875rem/1.5 var(--sans)}
-.portfolio-exit h2 {margin:0;max-width:18ch;font:400 clamp(2rem,4vw,4.15rem)/1.03 var(--serif);text-wrap:balance}
-.portfolio-exit-actions {list-style:none;margin:0;padding:0}
-.portfolio-exit-actions li + li {border-top:1px solid #bc94735c}
-.portfolio-exit-actions a {
-  display:flex;gap:.875rem;align-items:center;min-height:64px;padding:.55rem .65rem;border-radius:.4rem;
-  color:inherit;text-decoration:none;background:transparent;transition:background-color .2s,color .2s
-}
-.portfolio-exit-actions a:hover,.portfolio-exit-actions a:focus-visible {background:#f3b19418;color:#ffd3b6}
-.portfolio-exit-actions a:focus-visible {outline:2px solid #f3b194;outline-offset:2px}
+.portfolio-exit-copy {grid-area:copy}
+.portfolio-exit-kicker {margin:0 0 .7rem;color:#e8b58f;font:600 .8rem/1.5 var(--sans);letter-spacing:.13em;text-transform:uppercase}
+.portfolio-exit h2 {margin:0;max-width:12ch;font:400 clamp(2.9rem,5.75vw,6.5rem)/.97 var(--serif);letter-spacing:-.045em;text-wrap:balance}
+.exit-signature {grid-area:mark;display:block;width:100%;max-width:29rem;height:auto;justify-self:center;pointer-events:none}
+.exit-signature path {fill:none;vector-effect:non-scaling-stroke}
+.exit-signature .exit-field {stroke:#ac8a69;stroke-width:.65;stroke-opacity:.34;stroke-dasharray:2 5}
+.exit-signature .exit-orbit {stroke:url(#exit-copper);stroke-width:1.5}
+.exit-signature .exit-orbit-secondary {stroke-width:.75;opacity:.63}
+.exit-signature .exit-core {stroke:#dca578;stroke-width:1;fill:#65462f}
+.portfolio-exit-actions {grid-area:actions;list-style:none;margin:.25rem 0 0;padding:0;max-width:25rem;border-top:1px solid #a78b6c55}
+.portfolio-exit-actions li {border-bottom:1px solid #a78b6c55}
+.portfolio-exit-actions a {display:grid;grid-template-columns:1.3rem 1fr auto;align-items:center;gap:.8rem;min-height:58px;padding:.55rem .2rem;color:inherit;text-decoration:none}
+.portfolio-exit-actions a:is(:hover,:focus-visible) {color:#ffdeb8;background:#e7ac7c12}
+.portfolio-exit-actions a:focus-visible {outline:2px solid #f4bd8f;outline-offset:2px}
 .portfolio-exit-actions strong,.portfolio-exit-actions small {display:block}
-.portfolio-exit-actions small {font-size:.875rem;color:#ded2c5}
-.portfolio-exit-actions svg {width:1.5rem;height:1.5rem;flex:none;fill:none;stroke:#f3b194;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:650px) {.portfolio-exit-inner {grid-template-columns:1fr;gap:1rem}}
-@media(prefers-reduced-motion:reduce) {.portfolio-exit-actions a {transition:none}}
+.portfolio-exit-actions small {font-size:.875rem;color:#ddd2c3}
+.portfolio-exit-actions svg {width:100%;fill:none;stroke:#f2b78c;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.exit-arrow {color:#f2b78c;font-size:1.25rem;padding-inline:.25rem}
+.portfolio-footing .public-foot.wrap {color:#d2c7ba;border-color:#aa907055}
+.portfolio-footing .public-foot a {color:#e9d5be}
+.portfolio-footing .public-foot a:focus-visible {outline-color:#f4bd8f}
+@media(prefers-reduced-motion:no-preference) {
+ .portfolio-exit-actions a,.exit-arrow {transition:background-color .2s,color .2s,transform .24s}
+ .portfolio-exit-actions a:is(:hover,:focus-visible) .exit-arrow {transform:translate(.12em,-.12em)}
+}
+@media(max-width:650px) {
+ .portfolio-exit-inner {grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"copy" "actions" "mark";gap:.95rem;padding-bottom:1.5rem}
+ .exit-signature {width:min(76%,17.5rem);max-height:8.5rem;justify-self:end}
+}
 @media(forced-colors:active) {
-  .portfolio-exit-actions svg {stroke:LinkText}
-  .portfolio-exit-actions a,.portfolio-exit-actions small {color:LinkText}
-  .portfolio-exit-actions a:focus-visible {outline-color:Highlight}
+ .portfolio-exit,.portfolio-footing {background:Canvas;color:CanvasText}
+ .exit-signature {display:none}
+ .portfolio-exit-actions a,.portfolio-footing .public-foot a {color:LinkText}
+ .portfolio-exit-actions svg {stroke:LinkText}
+ .portfolio-exit-actions a:focus-visible {outline-color:Highlight}
 }
