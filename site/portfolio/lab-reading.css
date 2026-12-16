@@ -48,3 +48,13 @@ body.lab {
   .lab .workspace-subtitle { margin: .5rem 0; }
   .lab .public-foot.wrap { width: calc(100% - 2 * var(--gutter)); }
 }
+
+.lab .event-intro > p.study-credit,
+.lab .workspace-heading .study-credit {
+  margin: 0 0 .55rem;
+  color: inherit;
+  font-size: .825rem;
+  line-height: 1.4;
+  letter-spacing: .025em;
+}
+.study-credit span { padding-inline: .2em; }
