@@ -163,9 +163,9 @@
   }
 }
 @media(forced-colors:active){
-  .index-edition .studio-opening {background:Canvas;color:CanvasText}
-  .index-edition .studio-opening h1,.index-edition .studio-opening h1 em {color:CanvasText}
-  .index-edition .studio-opening::before {display:none}
+  .index-edition section.studio-opening {background:Canvas;color:CanvasText}
+  .index-edition section.studio-opening h1,.index-edition section.studio-opening h1 em {color:CanvasText}
+  .index-edition section.studio-opening::before {display:none}
 }
 
 
