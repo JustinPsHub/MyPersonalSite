@@ -7,10 +7,12 @@
 <link rel="icon" href="/portfolio/favicon.svg" type="image/svg+xml">
 <script src="/portfolio/preferences.js?v=16"></script>
 <link rel="stylesheet" href="/portfolio/identity.css?v=20261128">
-<link rel="stylesheet" href="/portfolio/answer-audit.css?v=1">
+<link rel="stylesheet" href="/portfolio/answer-audit.css?v=2">
 <script defer src="/portfolio/app.js?v=16"></script>
 <script defer src="/portfolio/modern.js?v=20261128"></script>
-<script defer src="/portfolio/answer-audit.js?v=1"></script>
+<script defer src="/portfolio/answer-audit.js?v=2"></script>
+<link rel="stylesheet" href="/portfolio/folio.css?v=1">
+<link rel="stylesheet" href="/portfolio/evidence-passage.css?v=1">
 </head>
 <body class="edition audit-page">
 <a class="skip" href="#main">Skip to content</a>
@@ -21,11 +23,11 @@
 <button class="icon-btn js-only" type="button" id="theme" aria-label="Switch color theme" title="Switch color theme">◐</button>
 </header></div>
 <main class="audit-shell wrap" id="main" tabindex="-1">
-<header class="audit-intro">
+<header class="audit-intro folio-intro"><div class="study-titleplate"><div>
 <p class="audit-kicker">Applied AI study</p>
 <h1>Answer Audit</h1>
-<p>Would you ship this answer? Compare recorded model outputs, inspect the exact evidence, and see why some answers are held.</p>
-<p class="audit-credit">Design and engineering by Justin Palmer · Fictional policy records · No live model calls</p>
+<p class="audit-titleplate-summary">Would you ship this answer? Compare recorded model outputs, inspect the exact evidence, and see why some answers are held.</p>
+<p class="audit-credit">Design and engineering by Justin Palmer · Fictional policy records · No live model calls</p></div><img class="study-engraving evidence-passage-art" src="/portfolio/folio-audit.svg" width="660" height="220" alt="" aria-hidden="true" decoding="async"></div>
 </header>
 <div id="audit-controls" class="audit-controls" hidden>
 <fieldset><legend>Choose a case</legend><div class="audit-options">
@@ -43,22 +45,34 @@
 <section class="audit-card" aria-labelledby="audit-question">
 <p id="audit-mode-note" class="audit-label"></p>
 <h2 id="audit-question"></h2>
-<p class="audit-label">Recorded model answer</p><blockquote id="audit-answer"></blockquote>
 <div class="audit-decision">
 <p class="audit-label">Review decision</p><div id="audit-verdict"></div>
-<p id="audit-reason"></p><small id="audit-check"></small>
+<p id="audit-reason"></p>
+<div id="audit-trace" class="audit-trace">
+<svg viewBox="0 0 360 29" width="360" height="29" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+<path class="audit-trace-bed" d="M11 14.5H349"/>
+<path class="audit-trace-gap" d="M11 14.5H349"/>
+<rect class="audit-trace-line" x="11" y="13.5" width="338" height="2" rx="1"/>
+<circle class="audit-trace-pin" cx="11" cy="14.5" r="4.5"/>
+<circle class="audit-trace-pin audit-trace-citation" cx="182" cy="14.5" r="4.5"/>
+<circle class="audit-trace-pin audit-trace-review" cx="349" cy="14.5" r="4.5"/>
+</svg>
+<div class="audit-trace-labels"><span>Recorded answer</span><span id="audit-trace-citation"></span><span id="audit-trace-end"></span></div>
 </div>
+<div class="audit-checkline"><small id="audit-check"></small><a id="audit-follow" href="#audit-sources" hidden>Follow the quote ↓</a></div>
+</div>
+<div class="audit-recording"><p class="audit-label">Recorded model answer</p><blockquote id="audit-answer"></blockquote></div>
 </section>
-<section aria-labelledby="audit-evidence-title"><h2 id="audit-evidence-title" class="audit-label">Evidence packet</h2><div id="audit-sources" class="audit-source-list"></div></section>
+<section class="audit-evidence" aria-labelledby="audit-evidence-title"><h2 id="audit-evidence-title" class="audit-label">Evidence packet</h2><div id="audit-sources" class="audit-source-list"></div></section>
 </div>
-<noscript><p>This example favors direct evidence over a fluent answer. In the retention case, the current guide identifies who owns the schedule but gives no number of days, so the direct answer is held. Enable JavaScript to compare the recorded answers and sources.</p></noscript>
+<noscript><p class="audit-fallback">This example favors direct evidence over a fluent answer. In the retention case, the current guide identifies who owns the schedule but gives no number of days, so the direct answer is held. Enable JavaScript to compare the recorded answers and sources.</p></noscript>
 <details class="audit-method"><summary>How this review works</summary>
 <p id="audit-summary"></p>
 <p>These are three selected questions about fictional reporting policies, not a benchmark. Examples were recorded from separate model runs. The baseline got only the 2024 handbook and a normal question. The evidence-first run got the full record bundle and instructions to prefer current sources, quote the supporting text, and abstain when the answer was missing. Both context and prompting changed, so any difference cannot be attributed to either alone.</p>
 <p>The browser checks whether a submitted quote occurs verbatim in a current source relevant to the selected case. A hand-reviewed reference fixes the decision for each example. Exact matching matters, but does not prove a quote supports an arbitrary claim. This page does not collect input, run a model, or set access policy.</p>
 </details>
 <nav class="audit-outro" aria-label="Other portfolio studies"><a href="/#capabilities">Selected work</a><a href="/visuals">Signal Study</a><a href="/platform#playground">Event Lab</a></nav>
-</main>
+<nav class="folio-close" aria-label="More studies"><div><p class="folio-kicker">Selected work</p><h2>Explore another study</h2></div><ul><li><a href="/visuals">Service reliability<small>Trace a slowdown</small></a></li><li><a href="/platform">Event processing<small>Follow an order</small></a></li></ul></nav></main>
 <footer class="site-footer public-foot wrap"><div class="footer-signature"><a href="/">Justin Palmer</a><small>Views are my own.</small></div><nav aria-label="Footer"><a href="/contact">Contact</a><a href="https://github.com/JustinPsHub" rel="me">GitHub</a><a href="/privacy">Privacy &amp; analytics</a></nav></footer>
 <div id="toast" role="status"></div>
 </body></html>

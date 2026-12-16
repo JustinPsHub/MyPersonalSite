@@ -1,0 +1,17 @@
+/* Both documents opt in, but the evidence still works as an ordinary link.
+   Only the drawing travels; the new heading and controls are never delayed intentionally. */
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+ @view-transition {navigation:auto}
+ .evidence-passage-art {view-transition-name:evidence-plate}
+ ::view-transition-old(root) {animation:none;opacity:0}
+ ::view-transition-new(root) {animation:none}
+ ::view-transition-group(evidence-plate) {animation-duration:270ms;animation-timing-function:cubic-bezier(.21,.72,.32,1)}
+ ::view-transition-image-pair(evidence-plate) {isolation:auto}
+ ::view-transition-old(evidence-plate),
+ ::view-transition-new(evidence-plate) {mix-blend-mode:normal;animation-duration:270ms;object-fit:contain;object-position:center}
+ @media(max-width:700px) {
+  ::view-transition-group(evidence-plate),
+  ::view-transition-old(evidence-plate),
+  ::view-transition-new(evidence-plate) {animation-duration:160ms}
+ }
+}

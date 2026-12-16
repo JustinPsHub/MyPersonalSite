@@ -1,4 +1,3 @@
-/* The studies inhabit one space; their locally framed diagrams stay tappable. */
 .index-edition .studio-exhibits {
   --chamber:#1e2925;
   --chamber-type:#fff3e5;
@@ -58,22 +57,21 @@
   }
 }
 
-/* The copper isn't in a card: it sits in the same room as the work below. */
 .index-edition .studio-opening {
-  --stage-background:#212722;
-  --stage-type:#fff2e1;
-  --stage-metal:#f3ad8b;
+  --stage-background:#14231f;
+  --stage-type:#fff6ea;
+  --stage-metal:#f8bb98;
   position:relative;isolation:isolate;overflow:clip;
   color:var(--stage-type);
-  background:linear-gradient(180deg,#291f1c 0%,var(--stage-background) 76%,#1e2925 100%);
+  background:linear-gradient(176deg,#111917,var(--stage-background) 66%,#1e2925);
   border:0;
 }
-[data-theme="dark"] .index-edition .studio-opening {--stage-background:#1b211d}
+[data-theme="dark"] .index-edition .studio-opening {--stage-background:#101c19}
 .index-edition .studio-opening::before {
   content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:
-    radial-gradient(ellipse at 75% 44%,#94574277 0%,#513a2e4d 31%,transparent 59%),
-    radial-gradient(ellipse at 7% 0%,#6748344f,transparent 47%);
+    radial-gradient(ellipse at 80% 50%,#a25f407e,#71473739 25%,transparent 52%),
+    radial-gradient(ellipse at 98% 66%,#346c6269,transparent 53%);
 }
 .index-edition .studio-opening .opening-grid {
   grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
@@ -87,7 +85,8 @@
   background:none;box-shadow:none;
 }
 .index-edition .studio-opening .opening-art {width:96%;margin:0 auto}
-.index-edition .studio-opening .opening-reticle {opacity:.32}
+.index-edition .studio-opening .opening-reticle {opacity:.25}
+.index-edition .opening-depth {opacity:.58}
 .index-edition .studio-opening .opening-scale {opacity:.68}
 .index-edition .studio-opening .opening-light {inset:-10% -8%;opacity:.74}
 @media (max-width: 559px), (orientation: portrait) and (max-width: 900px) {
@@ -99,16 +98,14 @@
   .index-edition .studio-opening h1 {
     font-size:clamp(3.1rem,14.35vw,6.95rem);
   }
-  /* Let the study reach the edges without widening the text column or page. */
   .index-edition .studio-opening .opening-gallery {display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}
   .index-edition .studio-opening .opening-art {width:min(100vw,42rem);margin:0;justify-self:center}
   .index-edition .studio-opening .opening-art img {width:100%;margin:0}
   .index-edition .studio-opening .copper-assembly {left:0;width:100%}
   .index-edition .studio-opening::before {
-    background:radial-gradient(ellipse at 58% 70%,#9457427d,transparent 62%);
+    background:radial-gradient(ellipse at 62% 72%,#a9613e72,transparent 48%),radial-gradient(ellipse at 91% 90%,#477b6c52,transparent 44%);
   }
 }
-/* Short screens keep the wordmark and study beside each other, not stacked. */
 @media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
   .index-edition .studio-opening .opening-grid {
     min-height:0;padding-block:1.15rem;gap:1rem;grid-template-columns:minmax(0,1fr) minmax(0,1fr)
@@ -118,7 +115,6 @@
   .index-edition .studio-opening .opening-art {width:min(100%,76svh)}
 }
 
-/* Keep the portrait copper near the headline; scrolling changes the sculpture, not the layout. */
 @media (orientation:portrait) and (max-width:559px) {
   .index-edition .studio-opening .opening-grid {gap:0;padding-block:clamp(1.75rem,7vw,3.5rem) .8rem}
   .index-edition .studio-opening .opening-gallery {margin-block:-1.35rem 0}

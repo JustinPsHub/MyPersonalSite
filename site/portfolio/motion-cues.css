@@ -1,0 +1,35 @@
+/* In-page motion works even without support for cross-document transitions. */
+.motion-current {
+  fill:none;stroke:#ffd7a2;stroke-width:2.6;stroke-linecap:round;
+  stroke-dasharray:16 84;stroke-dashoffset:16;opacity:0;pointer-events:none;
+  vector-effect:non-scaling-stroke;
+}
+.index-edition .signal-landing .motion-current {stroke-width:2.6}
+.index-edition .studio-transfer .motion-current {stroke-width:3}
+.audit-teaser {position:relative}
+.audit-bridge {
+  position:absolute;top:0;left:58%;width:23%;
+  height:clamp(2.3rem,6vw,5rem);pointer-events:none;overflow:visible
+}
+.audit-bridge-base {fill:none;stroke:#9b6e54;stroke-width:1.35;opacity:.8;vector-effect:non-scaling-stroke}
+@media (max-width:840px) {
+ .index-edition .signal-landing {
+   display:block;top:0;height:1.8rem;width:57%;opacity:.85;
+ }
+ .audit-bridge {left:39%;width:36%}
+}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none) {
+ [data-current] .motion-current {animation:homepage-current 1.05s ease-in-out both}
+ [data-current].finale-art .finale-sample {animation:evidence-highlight .88s .32s ease-out both}
+ @keyframes homepage-current {
+   0% {stroke-dashoffset:16;opacity:0}
+   13% {opacity:1}
+   83% {opacity:1}
+   100% {stroke-dashoffset:-100;opacity:0}
+ }
+ @keyframes evidence-highlight {
+   0%,100% {background-color:transparent}
+   38% {background-color:#c6845540}
+ }
+}
+@media(forced-colors:active){.audit-bridge,.index-edition .signal-landing {display:none}}
