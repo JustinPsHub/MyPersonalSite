@@ -24,10 +24,6 @@
  .signal-approach .approach-grid {grid-template-columns:minmax(0,1fr);gap:1.25rem;padding-block:2.4rem 2.55rem}
  .signal-copy .approach-copy p {margin-top:.15rem}
 }
-@media(max-width:740px){
- .index-edition .opening-art {width:min(100%,29rem)}
- .index-edition .opening-art img {width:93%;margin-inline:auto}
-}
 @media(prefers-reduced-motion:reduce){
  .signal-figure .signal-pulse {opacity:0!important}
 }
@@ -41,7 +37,6 @@
 .copper-piece .copper-brush {fill:url(#copper-brush);opacity:.25}
 .copper-piece .copper-seam {fill:none;stroke:#ffe6c5;stroke-width:1.27;stroke-linecap:round;opacity:.78}
 [data-theme="dark"] .copper-assembly {filter:drop-shadow(9px 14px 13px #0804037a)}
-@media(max-width:740px){.copper-assembly {left:3.5%;width:93%}}
 @media(prefers-reduced-motion:reduce){.copper-assembly {display:none!important}[data-copper-origin] img{visibility:visible!important}}
 
 
@@ -112,13 +107,4 @@
 }
 @media (forced-colors: active) {
   .index-edition .opening-study-link { color: LinkText; text-decoration-color: LinkText; }
-}
-@media (orientation: landscape) and (max-height: 500px) and (min-width: 741px) {
-  .index-edition .studio-opening .opening-copy {
-    align-self: start;
-    padding-top: clamp(1.5rem, 8vh, 2.75rem);
-  }
-  .index-edition .studio-opening .opening-copy h1 {
-    font-size: clamp(2.8rem, 6.75vw, 4.5rem);
-  }
 }

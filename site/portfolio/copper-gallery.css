@@ -147,3 +147,36 @@
 .audit-teaser :is(small,strong) { display:block; }
 .audit-teaser small { font-size:.8rem; letter-spacing:.08em; color:var(--chamber-copper,#f3b194); }
 .audit-teaser strong { font-size:clamp(1.25rem,3vw,1.7rem); font-weight:600; margin-top:.35rem; }
+
+@supports (animation-timeline: view()) {
+  @media(prefers-reduced-motion:no-preference) {
+    .index-edition .studio-opening {view-timeline:--studio-arrival block}
+    .index-edition .studio-opening::before {
+      animation:studio-lantern 1s linear both;
+      animation-timeline:--studio-arrival;
+      animation-range:exit 5% exit 90%;
+    }
+    @keyframes studio-lantern {
+      from {opacity:1;transform:translateY(0) scale(1)}
+      to {opacity:.36;transform:translateY(8%) scale(1.12)}
+    }
+  }
+}
+@media(forced-colors:active){
+  .index-edition section.studio-opening {background:Canvas;color:CanvasText}
+  .index-edition section.studio-opening h1,.index-edition section.studio-opening h1 em {color:CanvasText}
+  .index-edition section.studio-opening::before {display:none}
+}
+
+
+/* On touch landscape only the copper pieces move. Keep the surrounding layers
+   still to avoid the filtered 3D recompositing during a scroll. */
+@media (pointer: coarse) and (orientation: landscape) {
+  .index-edition .studio-opening::before {animation:none}
+  .index-edition .studio-opening :is(.opening-depth,.opening-embers,.opening-light) {
+    transform:none;
+  }
+  .index-edition .studio-opening .opening-embers {opacity:.62}
+  .index-edition .studio-opening .opening-scale::before {transform:none}
+  .index-edition .studio-opening .opening-gallery .copper-assembly {transform:none;filter:none}
+}

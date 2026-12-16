@@ -10,7 +10,7 @@ function setup(page='index',options={}){
  const dom=new JSDOM(fs.readFileSync(path.join(root,page+'.html'),'utf8'),{url:'https://www.justinraypalmer.com/'+page+'.html'+(options.query||''),runScripts:'outside-only',pretendToBeVisual:true,virtualConsole});
  const w=dom.window,raf=new Map(),observers=[];let frameId=0,drawCalls=0;
  if(options.paused)w.localStorage.setItem('jp-motion','paused');
- w.matchMedia=query=>({get matches(){return query.includes('reduced-motion')?!!options.reduced:query.includes('pointer: coarse')?!!options.landscape:query.includes('740px')?!!options.phone:false},addEventListener(){},removeEventListener(){}});
+ w.matchMedia=query=>({get matches(){return query.includes('reduced-motion')?!!options.reduced:query.includes('pointer: coarse')?!!options.landscape:query.includes('900px')?!!options.phone:false},addEventListener(){},removeEventListener(){}});
  w.requestAnimationFrame=fn=>{const id=++frameId;raf.set(id,fn);return id};w.cancelAnimationFrame=id=>raf.delete(id);
  w.ResizeObserver=class{constructor(fn){this.fn=fn}observe(){this.fn()}unobserve(){}};
  w.IntersectionObserver=class{constructor(fn){this.fn=fn;observers.push(this)}observe(el){this.el=el;this.fn([{target:el,isIntersecting:true}])}unobserve(){}};

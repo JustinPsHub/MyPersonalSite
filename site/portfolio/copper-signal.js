@@ -9,8 +9,8 @@
   const nodes = figure.querySelector('.signal-nodes');
   const pulse = figure.querySelector('[data-signal-pulse]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const phone = matchMedia('(max-width: 740px)');
-  const compactLandscape = matchMedia('(pointer: coarse) and (orientation: landscape) and (max-width: 1024px)');
+  const stacked = matchMedia('(max-width: 559px), (orientation: portrait) and (max-width: 900px)');
+  const touchLandscape = matchMedia('(pointer: coarse) and (orientation: landscape)');
   const routes = paths.map(path => path.getAttribute('d').match(/-?\d+(?:\.\d+)?/g).map(Number));
   const originals = paths.map(path => path.getAttribute('d'));
   const lower = (p, min, max) => Math.min(max, Math.max(min, p));
@@ -105,10 +105,14 @@
   }
   function measure() {
     const width=window.innerWidth;
-    const small=phone.matches, landscape=compactLandscape.matches;
+    const small=stacked.matches, landscape=touchLandscape.matches;
     const mode=landscape?'landscape':small?'narrow':'wide';
     // Mobile browser chrome can change the reported height during a scroll.
     if(width!==viewWidth||mode!==viewMode||mode==='wide'){
+      if(width!==viewWidth||mode!==viewMode){
+        // Recompose at the current scroll position, never interpolate from the old orientation.
+        heroValue=signalValue=previousFrame=undefined;
+      }
       viewWidth=width;viewHeight=window.innerHeight;viewMode=mode;
     }
     const h=viewHeight, y=window.scrollY;
@@ -139,7 +143,7 @@
     previousFrame=now;
     const weight=1-Math.exp(-dt/45);
     // On touch landscape, scroll drives only the SVG pieces, with no trailing animation.
-    heroValue=compactLandscape.matches?scene.hero:toward(heroValue,scene.hero,weight,scene.heroVisible);
+    heroValue=touchLandscape.matches?scene.hero:toward(heroValue,scene.hero,weight,scene.heroVisible);
     signalValue=toward(signalValue,scene.signal,weight,scene.signalVisible);
     renderAssembly(heroValue);
     renderSignal(signalValue);
@@ -176,7 +180,7 @@
   addEventListener('scroll', queue, {passive: true});
   addEventListener('resize', queue, {passive: true});
   motion.addEventListener('change', queue);
-  phone.addEventListener('change', queue);
-  compactLandscape.addEventListener('change', queue);
+  stacked.addEventListener('change', queue);
+  touchLandscape.addEventListener('change', queue);
   queue();
 })();
