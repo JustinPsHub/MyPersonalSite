@@ -169,9 +169,10 @@
 }
 
 
-/* On touch landscape only the copper pieces move. Keep the surrounding layers
-   still to avoid the filtered 3D recompositing during a scroll. */
-@media (pointer: coarse) and (orientation: landscape) {
+/* Keep the clip and its backdrop in one paint plane on touch phones as the
+   copper leaves view. Individual SVG ribs still animate in scroll. */
+@media (pointer: coarse) and (orientation: landscape),
+       (pointer: coarse) and (orientation: portrait) and (max-width: 559px) {
   .index-edition .studio-opening::before {animation:none}
   .index-edition .studio-opening :is(.opening-depth,.opening-embers,.opening-light) {
     transform:none;
