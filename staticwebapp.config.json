@@ -99,6 +99,13 @@
       }
     },
     {
+      "route": "/answer-audit",
+      "rewrite": "/answer-audit.html",
+      "headers": {
+        "Cache-Control": "no-cache"
+      }
+    },
+    {
       "route": "/platform",
       "rewrite": "/platform.html",
       "headers": {

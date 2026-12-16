@@ -88,3 +88,37 @@
  .studio-opening h1 {font-size:clamp(3.15rem,13.4vw,5.6rem);margin:1rem 0 .95rem}
  .studio-event-copy > p:not(.section-label) {font-size:1.3125rem;line-height:1.53}
 }
+
+
+.index-edition .opening-study-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 44px;
+  margin-top: clamp(1rem, 2.5vw, 1.9rem);
+  color: color-mix(in srgb, var(--stage-type) 74%, var(--stage-background));
+  font-size: .875rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: .3em;
+}
+.index-edition .opening-study-link:hover { color: var(--stage-metal); }
+.index-edition .opening-study-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 5px;
+}
+@media (max-width: 740px) {
+  .index-edition .opening-study-link { margin-top: .8rem; }
+}
+@media (forced-colors: active) {
+  .index-edition .opening-study-link { color: LinkText; text-decoration-color: LinkText; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 741px) {
+  .index-edition .studio-opening .opening-copy {
+    align-self: start;
+    padding-top: clamp(1.5rem, 8vh, 2.75rem);
+  }
+  .index-edition .studio-opening .opening-copy h1 {
+    font-size: clamp(2.8rem, 6.75vw, 4.5rem);
+  }
+}

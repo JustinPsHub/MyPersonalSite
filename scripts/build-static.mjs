@@ -5,7 +5,7 @@ import path from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const source = path.join(root, 'site');
 const output = path.join(root, 'artifacts/static-site');
-const pages = ['index', 'visuals', 'platform', 'resume', 'contact', 'privacy'];
+const pages = ['index', 'visuals', 'platform', 'answer-audit', 'resume', 'contact', 'privacy'];
 
 await rm(output, { recursive: true, force: true });
 await mkdir(path.join(output, 'portfolio'), { recursive: true });
@@ -14,7 +14,7 @@ for (const page of pages) {
 }
 // Explicitly include the public frontend assets, never the host, configuration,
 // database, or other files outside the explicit manifest.
-for (const file of ['telemetry.js','telemetry.css','admin-session.js','observatory-admin.css','observatory-admin.js','observatory-passkey.js','preferences.js', 'engine.js', 'app.js', 'modern.js', 'contact.js', 'style.css', 'design.css', 'identity.css', 'copper-signal.css', 'copper-gallery.css', 'studio-journey.css', 'copper-signal.js', 'lab-reading.css', 'mark.svg', 'aperture.webp', 'aperture-small.webp', 'profile-share.jpg', 'studio.css', 'studio.js', 'product.css', 'lab-previews.js', 'event-lab.js', 'event-preview.js', 'atlas.css', 'journey.css', 'journey.js', 'journey-engine.js', 'atlas-engine.js', 'atlas.js', 'favicon.svg', 'fonts']) {
+for (const file of ['answer-audit.css','answer-audit.js','telemetry.js','telemetry.css','admin-session.js','observatory-admin.css','observatory-admin.js','observatory-passkey.js','preferences.js', 'engine.js', 'app.js', 'modern.js', 'contact.js', 'style.css', 'design.css', 'identity.css', 'copper-signal.css', 'copper-gallery.css', 'studio-journey.css', 'copper-signal.js', 'lab-reading.css', 'mark.svg', 'aperture.webp', 'aperture-small.webp', 'profile-share.jpg', 'studio.css', 'studio.js', 'product.css', 'lab-previews.js', 'event-lab.js', 'event-preview.js', 'atlas.css', 'journey.css', 'journey.js', 'journey-engine.js', 'atlas-engine.js', 'atlas.js', 'favicon.svg', 'fonts']) {
   await cp(path.join(source, 'portfolio', file), path.join(output, 'portfolio', file), { recursive: true });
 }
 await mkdir(path.join(output, 'resume'), { recursive: true });
@@ -23,10 +23,10 @@ await cp(path.join(root, 'staticwebapp.config.json'), path.join(output, 'staticw
 
 const site = 'https://www.justinraypalmer.com';
 await writeFile(path.join(output, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`);
-await writeFile(path.join(output, 'sitemap.xml'), `<?xml version="1.0" encoding="utf-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', '/resume', '/privacy', '/visuals', '/platform'].map(route => `  <url><loc>${site}${route}</loc></url>`).join('\n')}\n</urlset>\n`);
+await writeFile(path.join(output, 'sitemap.xml'), `<?xml version="1.0" encoding="utf-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', '/resume', '/privacy', '/visuals', '/platform', '/answer-audit'].map(route => `  <url><loc>${site}${route}</loc></url>`).join('\n')}\n</urlset>\n`);
 
 // Publishing must not silently reintroduce a harvestable recipient address.
-for (const file of [...pages.map(page => `${page}.html`), ...['telemetry', 'admin-session', 'observatory-admin','observatory-passkey', 'preferences', 'engine', 'app', 'modern', 'copper-signal', 'contact', 'atlas-engine', 'journey', 'journey-engine', 'atlas', 'studio', 'lab-previews', 'event-lab', 'event-preview'].map(name => `portfolio/${name}.js`)]) {
+for (const file of [...pages.map(page => `${page}.html`), ...['answer-audit', 'telemetry', 'admin-session', 'observatory-admin','observatory-passkey', 'preferences', 'engine', 'app', 'modern', 'copper-signal', 'contact', 'atlas-engine', 'journey', 'journey-engine', 'atlas', 'studio', 'lab-previews', 'event-lab', 'event-preview'].map(name => `portfolio/${name}.js`)]) {
   const text = await readFile(path.join(output, file), 'utf8');
   if (/[A-Za-z0-9_.+%-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(text)) throw new Error(`Email address found in public asset: ${file}`);
 }

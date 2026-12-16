@@ -139,3 +139,11 @@
  .studio-event-board[data-event-reveal] .event-primary-trace,
  .studio-event-board[data-event-reveal] .event-exception-trace {opacity:1}
 }
+
+.audit-teaser { padding: clamp(2rem,5vw,4rem) 0; }
+.audit-teaser a { display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:1.25rem 0; border-block:1px solid #776a5f; color:var(--chamber-type,#fff3e5); text-decoration:none; }
+.audit-teaser a:focus-visible { outline:2px solid var(--chamber-copper,#f3b194); outline-offset:4px; }
+.audit-teaser a:hover strong { text-decoration:underline; text-underline-offset:.22em; }
+.audit-teaser :is(small,strong) { display:block; }
+.audit-teaser small { font-size:.8rem; letter-spacing:.08em; color:var(--chamber-copper,#f3b194); }
+.audit-teaser strong { font-size:clamp(1.25rem,3vw,1.7rem); font-weight:600; margin-top:.35rem; }
