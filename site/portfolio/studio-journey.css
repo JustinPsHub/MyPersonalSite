@@ -118,14 +118,8 @@
   .index-edition .studio-opening .opening-art {width:min(100%,76svh)}
 }
 
-/* Fold inside the sculpture. */
+/* Keep the portrait copper near the headline; scrolling changes the sculpture, not the layout. */
 @media (orientation:portrait) and (max-width:559px) {
-  .index-edition .studio-opening .opening-grid {
-    grid-template-rows:minmax(calc(100svh - 7.75rem - 43vw),auto) auto;
-    gap:0;padding-block:0 .5rem;
-  }
-  .index-edition .studio-opening .opening-gallery {margin-block:.2rem 0}
-  @media(prefers-reduced-motion:reduce){
-    .index-edition .studio-opening .opening-grid {grid-template-rows:auto;gap:.6rem;padding-block-start:2rem}
-  }
+  .index-edition .studio-opening .opening-grid {gap:0;padding-block:clamp(1.75rem,7vw,3.5rem) .8rem}
+  .index-edition .studio-opening .opening-gallery {margin-block:-1.35rem 0}
 }
