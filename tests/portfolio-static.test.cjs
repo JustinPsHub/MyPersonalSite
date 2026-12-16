@@ -11,10 +11,12 @@ test('static release preserves page links, fonts, downloads, and route targets w
   execFileSync(process.execPath,[path.join(root,'scripts/build-static.mjs')]);
   const config=JSON.parse(fs.readFileSync(path.join(output,'staticwebapp.config.json'),'utf8'));
   for(const route of config.routes.filter(r=>r.rewrite)){if(route.rewrite==='/api/observatory-probe'){assert.ok(!route.allowedRoles);continue;}if(route.rewrite.startsWith('/api/')){assert.equal(route.rewrite,'/api/observatory/page');assert.ok(route.allowedRoles.includes('authenticated'));continue;}assert.ok(fs.existsSync(path.join(output,route.rewrite)),route.route);}
+  assert.equal(config.routes.find(route=>route.route==='/answer-audit')?.rewrite,'/answer-audit.html');
+  assert.match(fs.readFileSync(path.join(output,'sitemap.xml'),'utf8'),/<loc>https:\/\/www\.justinraypalmer\.com\/answer-audit<\/loc>/);
   const ownerRoute=config.routes.find(route=>route.route==='/admin/telemetry');
   assert.equal(ownerRoute?.rewrite,'/api/observatory/page');
   assert.ok(ownerRoute.allowedRoles.includes('authenticated'));
-  for(const page of ['index','visuals','platform','resume','contact','privacy']){
+  for(const page of ['index','visuals','platform','answer-audit','resume','contact','privacy']){
     const dom=new JSDOM(fs.readFileSync(path.join(output,page+'.html'),'utf8'));
     const ownerLinks=dom.window.document.querySelectorAll('a[href="/admin/telemetry"]');
     assert.equal(ownerLinks.length,0,'Owner access stays on its protected route: '+page);
@@ -37,7 +39,7 @@ test('static release preserves page links, fonts, downloads, and route targets w
   }
   assert.equal(config.navigationFallback,undefined,'Missing files must remain 404s');
   assert.ok(config.globalHeaders['Content-Security-Policy'].includes("script-src 'self'"));
-  assert.deepEqual(fs.readdirSync(output).sort(),['contact.html','index.html','platform.html','portfolio','privacy.html','resume','resume.html','robots.txt','sitemap.xml','staticwebapp.config.json','visuals.html']);
+  assert.deepEqual(fs.readdirSync(output).sort(),['answer-audit.html','contact.html','index.html','platform.html','portfolio','privacy.html','resume','resume.html','robots.txt','sitemap.xml','staticwebapp.config.json','visuals.html']);
 });
 
 test('portfolio hero leads with engineering and AI without changing the exhibits',()=>{

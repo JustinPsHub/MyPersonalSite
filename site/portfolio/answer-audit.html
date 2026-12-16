@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark"><title>Answer Audit · Justin Palmer</title>
+<meta name="description" content="Inspect the evidence behind three recorded model answers using fictional records and local checks.">
+<link rel="icon" href="/portfolio/favicon.svg" type="image/svg+xml">
+<script src="/portfolio/preferences.js?v=16"></script>
+<link rel="stylesheet" href="/portfolio/identity.css?v=20261128">
+<link rel="stylesheet" href="/portfolio/answer-audit.css?v=1">
+<script defer src="/portfolio/app.js?v=16"></script>
+<script defer src="/portfolio/modern.js?v=20261128"></script>
+<script defer src="/portfolio/answer-audit.js?v=1"></script>
+</head>
+<body class="edition audit-page">
+<a class="skip" href="#main">Skip to content</a>
+<div class="masthead public-head"><header class="header wrap">
+<a class="brand" href="/" aria-label="Justin Palmer home"><span class="brand-mark" aria-hidden="true"></span>Justin Palmer</a>
+<button class="nav-toggle js-only" id="nav-toggle" type="button" aria-expanded="false" aria-controls="main-navigation" aria-label="Open navigation"><span id="nav-toggle-label">Menu</span><span class="menu-lines" aria-hidden="true"></span></button>
+<nav id="main-navigation" aria-label="Main navigation"><a href="/#capabilities">Work</a><a href="/resume">Resume</a><a href="/contact">Contact</a></nav>
+<button class="icon-btn js-only" type="button" id="theme" aria-label="Switch color theme" title="Switch color theme">◐</button>
+</header></div>
+<main class="audit-shell wrap" id="main" tabindex="-1">
+<header class="audit-intro">
+<p class="audit-kicker">Applied AI study</p>
+<h1>Answer Audit</h1>
+<p>Would you ship this answer? Compare recorded model outputs, inspect the exact evidence, and see why some answers are held.</p>
+<p class="audit-credit">Design and engineering by Justin Palmer · Fictional policy records · No live model calls</p>
+</header>
+<div id="audit-controls" class="audit-controls" hidden>
+<fieldset><legend>Choose a case</legend><div class="audit-options">
+<button type="button" data-case="q1" aria-pressed="true">Raw export</button>
+<button type="button" data-case="q2" aria-pressed="false">Retention window</button>
+<button type="button" data-case="q3" aria-pressed="false">Dashboard approvals</button>
+</div></fieldset>
+<fieldset><legend>Compare runs</legend><div class="audit-options">
+<button type="button" data-run="baseline" aria-pressed="false">Baseline</button>
+<button type="button" data-run="gated" aria-pressed="true">Evidence-first</button>
+</div></fieldset>
+</div>
+<div class="audit-sr" id="audit-live" role="status" aria-live="polite"></div>
+<div id="audit-workbench" class="audit-layout" hidden>
+<section class="audit-card" aria-labelledby="audit-question">
+<p id="audit-mode-note" class="audit-label"></p>
+<h2 id="audit-question"></h2>
+<p class="audit-label">Recorded model answer</p><blockquote id="audit-answer"></blockquote>
+<div class="audit-decision">
+<p class="audit-label">Review decision</p><div id="audit-verdict"></div>
+<p id="audit-reason"></p><small id="audit-check"></small>
+</div>
+</section>
+<section aria-labelledby="audit-evidence-title"><h2 id="audit-evidence-title" class="audit-label">Evidence packet</h2><div id="audit-sources" class="audit-source-list"></div></section>
+</div>
+<noscript><p>This example favors direct evidence over a fluent answer. In the retention case, the current guide identifies who owns the schedule but gives no number of days, so the direct answer is held. Enable JavaScript to compare the recorded answers and sources.</p></noscript>
+<details class="audit-method"><summary>How this review works</summary>
+<p id="audit-summary"></p>
+<p>These are three selected questions about fictional reporting policies, not a benchmark. Examples were recorded from separate model runs. The baseline got only the 2024 handbook and a normal question. The evidence-first run got the full record bundle and instructions to prefer current sources, quote the supporting text, and abstain when the answer was missing. Both context and prompting changed, so any difference cannot be attributed to either alone.</p>
+<p>The browser checks whether a submitted quote occurs verbatim in a current source relevant to the selected case. A hand-reviewed reference fixes the decision for each example. Exact matching matters, but does not prove a quote supports an arbitrary claim. This page does not collect input, run a model, or set access policy.</p>
+</details>
+<nav class="audit-outro" aria-label="Other portfolio studies"><a href="/#capabilities">Selected work</a><a href="/visuals">Signal Study</a><a href="/platform#playground">Event Lab</a></nav>
+</main>
+<footer class="site-footer public-foot wrap"><div class="footer-signature"><a href="/">Justin Palmer</a><small>Views are my own.</small></div><nav aria-label="Footer"><a href="/contact">Contact</a><a href="https://github.com/JustinPsHub" rel="me">GitHub</a><a href="/privacy">Privacy &amp; analytics</a></nav></footer>
+<div id="toast" role="status"></div>
+</body></html>
