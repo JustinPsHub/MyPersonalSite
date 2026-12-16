@@ -31,9 +31,10 @@
   <link rel="stylesheet" href="/portfolio/studio-motion.css?v=1">
   <link rel="stylesheet" href="/portfolio/motion-cues.css?v=1">
   <link rel="stylesheet" href="/portfolio/audit-compare.css?v=1">
-  <link rel="stylesheet" href="/portfolio/portfolio-exit.css?v=1">
+  <link rel="stylesheet" href="/portfolio/portfolio-exit.css?v=2">
   <link rel="stylesheet" href="/portfolio/portfolio-assistant.css?v=2">
   <link rel="stylesheet" href="/portfolio/gallery-world.css?v=1">
+  <link rel="stylesheet" href="/portfolio/exhibit-index.css?v=1">
   <script defer src="/portfolio/portfolio-assistant.js?v=3"></script>
   <script defer src="/portfolio/audit-compare.js?v=1"></script>
   <script defer src="/portfolio/motion-cues.js?v=1"></script>
@@ -138,18 +139,25 @@
     <div class="studio-exhibits" id="capabilities" tabindex="-1" role="region" aria-label="Selected work">
     <div class="studio-threshold" aria-hidden="true"></div>
     <nav class="study-index wrap" aria-label="Browse the studies">
+      <p class="index-label" aria-hidden="true">Selected work <span>01–03</span></p>
       <ul>
         <li><a href="#approach">
-          <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="6" cy="16" r="2.5"/><circle cx="26" cy="16" r="2.5"/><path d="M9 16c5 0 4-7 7-7s2 7 7 7M9 16c5 0 4 7 7 7s2-7 7-7"/></svg>
+          <span class="index-number" aria-hidden="true">01</span>
           <span><strong>Signal Study</strong><small>Trace service latency</small></span>
+          <img class="index-plate" src="/portfolio/folio-signal.svg" width="660" height="220" alt="" decoding="async">
+          <span class="index-arrow" aria-hidden="true">↘</span>
         </a></li>
         <li><a href="#work">
-          <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M7 13h18m-10 0q5 0 5 7v3h5"/><rect x="4" y="10" width="6" height="6" rx="1"/><rect x="22" y="10" width="6" height="6" rx="1"/><rect x="22" y="20" width="6" height="6" rx="1"/></svg>
+          <span class="index-number" aria-hidden="true">02</span>
           <span><strong>Event Lab</strong><small>Validate an event</small></span>
+          <img class="index-plate" src="/portfolio/folio-events.svg" width="660" height="220" alt="" decoding="async">
+          <span class="index-arrow" aria-hidden="true">↘</span>
         </a></li>
         <li><a href="#audit-study">
-          <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="6" y="5" width="19" height="23" rx="1.5"/><path d="M10 11h10m-10 4h8m-8 7 3 3 5-6"/></svg>
+          <span class="index-number" aria-hidden="true">03</span>
           <span><strong>Answer Audit</strong><small>Verify AI evidence</small></span>
+          <img class="index-plate" src="/portfolio/folio-audit.svg" width="660" height="220" alt="" decoding="async">
+          <span class="index-arrow" aria-hidden="true">↘</span>
         </a></li>
       </ul>
     </nav>
@@ -440,26 +448,39 @@
     </section>
     <div class="gallery-outro" aria-hidden="true"></div>
     </div>
-    <section class="portfolio-exit wrap" id="recruiter" aria-labelledby="recruiter-title">
-      <div class="portfolio-exit-inner">
+    <section class="portfolio-exit" id="recruiter" aria-labelledby="recruiter-title">
+      <div class="portfolio-exit-inner wrap">
         <div class="portfolio-exit-copy">
           <p class="portfolio-exit-kicker">Justin Palmer</p>
-          <h2 id="recruiter-title">Let’s talk about what you’re building.</h2>
+          <h2 id="recruiter-title">What are you building?</h2>
         </div>
+        <svg class="exit-signature" viewBox="0 0 440 255" aria-hidden="true" focusable="false" data-motion-cue>
+          <defs>
+            <linearGradient id="exit-copper" gradientUnits="userSpaceOnUse" x1="80" y1="211" x2="357" y2="45">
+              <stop stop-color="#634e3e"/><stop offset=".49" stop-color="#ac7655"/><stop offset=".78" stop-color="#f3bd8c"/><stop offset="1" stop-color="#987158"/>
+            </linearGradient>
+          </defs>
+          <path class="exit-field" d="M220 12v231M20 127h400M66 50h16m-8-8v16m284 147h16m-8-8v16"/>
+          <path class="exit-field" d="M38 127a182 65 0 1 0 364 0 182 65 0 1 0-364 0Z" transform="rotate(-25 220 127)"/>
+          <path class="exit-orbit" d="M40 128c0-31 80-56 180-56s180 25 180 56-80 56-180 56S40 159 40 128Z" transform="rotate(-25 220 127)"/>
+          <path class="exit-orbit exit-orbit-secondary" d="M68 128c0-23 68-42 152-42s152 19 152 42-68 42-152 42S68 151 68 128Z" transform="rotate(-25 220 127)"/>
+          <path class="motion-current" pathLength="100" d="M40 128c0-31 80-56 180-56s180 25 180 56-80 56-180 56S40 159 40 128Z" transform="rotate(-25 220 127)"/>
+          <path class="exit-core" d="m220 111 16 16-16 16-16-16z"/><circle cx="220" cy="127" r="3" fill="#ffddb1"/>
+        </svg>
         <ul class="portfolio-exit-actions">
           <li><a href="/resume">
             <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></svg>
-            <span><strong>View resume</strong><small>Experience and PDF download</small></span>
+            <span><strong>View resume</strong><small>Experience and PDF download</small></span><span class="exit-arrow" aria-hidden="true">↗</span>
           </a></li>
           <li><a href="/contact">
             <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
-            <span><strong>Get in touch</strong><small>Start a conversation</small></span>
+            <span><strong>Get in touch</strong><small>Start a conversation</small></span><span class="exit-arrow" aria-hidden="true">↗</span>
           </a></li>
         </ul>
       </div>
     </section>
   </main>
-  <footer id="footer" class="site-footer public-foot wrap">
+  <div class="portfolio-footing"><footer id="footer" class="site-footer public-foot wrap">
     <div class="footer-signature"><a href="/">Justin Palmer</a><small>Views are my own.</small></div>
     <nav aria-label="Footer">
       <a href="#ask">Ask the portfolio</a>
@@ -467,7 +488,7 @@
       <a href="https://github.com/JustinPsHub" rel="me">GitHub</a>
       <a href="/privacy" data-privacy-link>Privacy &amp; analytics</a>
     </nav>
-  </footer>
+  </footer></div>
   <div id="toast" role="status"></div>
 </body>
 </html>

@@ -50,7 +50,7 @@ test('shared light and dark text tokens remain readable on every new surface',()
 test('the editorial homepage has a bounded responsive illustration and no workspace styles', () => {
  const doc = new JSDOM(fs.readFileSync(path.join(root, 'index.html'), 'utf8')).window.document;
  const css = [...doc.querySelectorAll('link[rel="stylesheet"]')].map(el => path.basename(el.href.split('?')[0]));
- assert.deepEqual(css, ['identity.css','copper-signal.css','copper-gallery.css','studio-journey.css','signal-scenario.css','study-index.css','event-exhibit.css','studio-finale.css','studio-arrival.css','sculpture-finish.css','studio-continuity.css','evidence-passage.css','studio-motion.css','motion-cues.css','audit-compare.css','portfolio-exit.css','portfolio-assistant.css','gallery-world.css']);
+ assert.deepEqual(css, ['identity.css','copper-signal.css','copper-gallery.css','studio-journey.css','signal-scenario.css','study-index.css','event-exhibit.css','studio-finale.css','studio-arrival.css','sculpture-finish.css','studio-continuity.css','evidence-passage.css','studio-motion.css','motion-cues.css','audit-compare.css','portfolio-exit.css','portfolio-assistant.css','gallery-world.css','exhibit-index.css']);
  assert.ok(gzipSync(fs.readFileSync(path.join(root, css[0]))).length < 8 * 1024);
  const image = doc.querySelector('.opening-art img');
  for (const item of image.getAttribute('srcset').split(',')) {
@@ -109,6 +109,15 @@ test('the lightweight selected-work index routes without scripting and has focus
  const links=[...nav.querySelectorAll('a')];
  assert.deepEqual(links.map(a=>a.getAttribute('href')),['#approach','#work','#audit-study']);
  links.forEach(a=>assert.equal(window.document.querySelector(a.getAttribute('href')).tabIndex,-1));
+ assert.deepEqual(links.map(a=>a.querySelector('img[alt=""]').getAttribute('src')),[
+    '/portfolio/folio-signal.svg','/portfolio/folio-events.svg','/portfolio/folio-audit.svg'
+ ]);
+ assert.equal(nav.querySelectorAll('button,[tabindex],input').length,0);
+ const exhibitCss=fs.readFileSync(path.join(root,'exhibit-index.css'),'utf8');
+ assert.match(exhibitCss,/focus-visible/);
+ assert.match(exhibitCss,/prefers-reduced-motion:no-preference/);
+ assert.match(exhibitCss,/forced-colors:active/);
+ assert.ok(gzipSync(exhibitCss).length<1750);
  assert.ok(gzipSync(fs.readFileSync(path.join(root,'study-index.css'))).length<1000);
  for(const page of ['visuals','platform','answer-audit','resume','contact','privacy'])
   assert.doesNotMatch(fs.readFileSync(path.join(root,page+'.html'),'utf8'),/study-index\.css/);
@@ -188,7 +197,7 @@ test('homepage-wide motion animates decorative accents only and preserves the na
 test('mobile stage transitions are progressive, decorative and never take control of scrolling',()=>{
  const {window}=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8'));
  const cues=[...window.document.querySelectorAll('[data-motion-cue]')];
- assert.equal(cues.length,5);
+ assert.equal(cues.length,6);
  assert.ok(cues.every(el => el.querySelector('path.motion-current[pathLength="100"]')));
  assert.equal(window.document.querySelectorAll('[data-current]').length,0);
  const css=fs.readFileSync(path.join(root,'motion-cues.css'),'utf8');
@@ -207,7 +216,7 @@ test('the portfolio closing links provide a native path to résumé and contact'
  assert.deepEqual([...close.querySelectorAll('a')].map(a=>[a.getAttribute('href'),a.querySelector('strong').textContent]),[
    ['/resume','View resume'],['/contact','Get in touch']
  ]);
- assert.ok(gzipSync(fs.readFileSync(path.join(root,'portfolio-exit.css'))).length<1200);
+ assert.ok(gzipSync(fs.readFileSync(path.join(root,'portfolio-exit.css'))).length<1800);
  const resume=fs.readFileSync(path.join(root,'resume.html'),'utf8');
  assert.match(resume,/IT Specialist \(Business Intelligence Architect\)/);
  assert.match(resume,/href="\/resume\/justin-palmer-resume\.pdf" download/);
@@ -227,5 +236,21 @@ test('the gallery joins the evidence exhibit and assistant with a lightweight de
  const css=fs.readFileSync(path.join(root,'gallery-world.css'),'utf8');
  assert.ok(gzipSync(css).length<1700);
  assert.doesNotMatch(css,/scroll-snap|position:fixed|will-change|background-attachment/);
+ window.close();
+});
+
+
+test('the closing signature is decorative and the next steps stay native',()=>{
+ const {window}=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8'));
+ const doc=window.document, mark=doc.querySelector('.exit-signature');
+ assert.equal(mark.getAttribute('aria-hidden'),'true');
+ assert.equal(mark.getAttribute('focusable'),'false');
+ assert.ok(mark.matches('[data-motion-cue]') && mark.querySelector('.motion-current'));
+ assert.ok(doc.querySelector('.portfolio-footing footer nav a[href="/contact"]'));
+ const css=fs.readFileSync(path.join(root,'portfolio-exit.css'),'utf8');
+ assert.match(css,/grid-template-areas:"copy" "actions" "mark"/);
+ assert.match(css,/prefers-reduced-motion:no-preference/);
+ assert.match(css,/forced-colors:active/);
+ assert.doesNotMatch(css,/scroll-snap|position:fixed|animation:.*infinite/);
  window.close();
 });
