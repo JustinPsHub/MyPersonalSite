@@ -121,12 +121,11 @@
 /* Fold inside the sculpture. */
 @media (orientation:portrait) and (max-width:559px) {
   .index-edition .studio-opening .opening-grid {
-    grid-template-rows:minmax(calc(100svh - 6.5rem - 43vw),auto) auto;
-    gap:0;padding-block-start:0;
+    grid-template-rows:minmax(calc(100svh - 7.75rem - 43vw),auto) auto;
+    gap:0;padding-block:0 .5rem;
   }
-  @media (prefers-reduced-motion:reduce) {
-    .index-edition .studio-opening .opening-grid {
-      grid-template-rows:minmax(calc(100svh - 6.5rem - 48vw),auto) auto;
-    }
+  .index-edition .studio-opening .opening-gallery {margin-block:.2rem 0}
+  @media(prefers-reduced-motion:reduce){
+    .index-edition .studio-opening .opening-grid {grid-template-rows:auto;gap:.6rem;padding-block-start:2rem}
   }
 }
