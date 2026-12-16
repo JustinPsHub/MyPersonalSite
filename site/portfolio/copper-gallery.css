@@ -180,3 +180,12 @@
   .index-edition .studio-opening .opening-scale::before {transform:none}
   .index-edition .studio-opening .opening-gallery .copper-assembly {transform:none;filter:none}
 }
+
+.opening-scroll-cue {visibility:hidden;position:absolute;right:4%;top:5%;color:#edc4ac;white-space:nowrap;font-size:.75rem;letter-spacing:.07em;pointer-events:none}
+[data-assembly-mode="drawn"] .opening-scroll-cue {visibility:visible;opacity:clamp(0,calc(1 - var(--assembly)*2.5),1)}
+.opening-scroll-cue span {margin-left:.3em}
+.copper-piece .copper-edge {fill:url(#copper-edge);stroke:#703b27;stroke-width:.65}
+.copper-piece .copper-face {fill:url(#copper-face);stroke:#e8ac8a;stroke-width:.72}
+.copper-piece .copper-brush {fill:url(#copper-brush);opacity:.25}
+.copper-piece .copper-seam {fill:none;stroke:#ffe6c5;stroke-width:1.27;stroke-linecap:round;opacity:.78}
+[data-theme="dark"] .copper-assembly {filter:drop-shadow(9px 14px 13px #0804037a)}

@@ -323,17 +323,24 @@ test('the hero builds individual copper parts and seats them through normal, rev
   assert.equal(art.dataset.assemblyMode,'drawn');
   assert.equal(assembly.querySelectorAll('.copper-piece .copper-brush').length,14);
   const part=assembly.querySelector('.copper-piece'),apart=part.getAttribute('transform');
+  const layers=()=>[...assembly.querySelectorAll('.copper-piece')].map(node=>Number(node.getAttribute('opacity')));
+  const initial=layers();
+  assert.equal(initial[0],0,'deepest rib is not revealed at first paint');
+  assert.equal(initial.at(-1),1,'the nearest copper already invites you into the scene');
   scroll(100,25);assert.equal(art.dataset.assemblyStage,'assembling');const half=part.getAttribute('transform');
   assert.notEqual(half,apart);
+  assert.ok(layers().some((alpha,i)=>alpha>initial[i]),'scroll brings new copper into view');
   assert.ok(Number(art.style.getPropertyValue('--assembly'))>0);
   assert.ok(Number(art.style.getPropertyValue('--assembly'))<1);
   if(phone){w.innerHeight=720;w.dispatchEvent(new w.Event('resize'));ui.frame(now+=16);assert.equal(part.getAttribute('transform'),half,'Mobile chrome must not shift the animation frame')}
   scroll(340);assert.equal(art.dataset.assemblyStage,'assembling','Fast scroll does not teleport to the endpoint');
   const reverse=part.getAttribute('transform');assert.notEqual(reverse,half);
   scroll(0,25);assert.equal(part.getAttribute('transform'),apart,'Reversal returns to the exact start');
+  assert.deepEqual(layers(),initial,'reversing restores the same partial reveal');
   scroll(300,25);assert.equal(art.dataset.assemblyStage,'assembled');
   assert.equal(art.dataset.assemblyMode,'drawn','Do not swap the drawing for the photo at the endpoint');
   assert.equal(art.style.getPropertyValue('--assembly'),'1.000');
+  assert.ok(layers().every(alpha=>alpha===1),'all 14 ribs are visible after scrolling');
   assert.equal(image.style.opacity,'');
   assert.equal(ui.raf.size,0,'Motion loop idles when it has settled');
   ui.close();

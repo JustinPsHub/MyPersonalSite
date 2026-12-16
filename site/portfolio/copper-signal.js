@@ -10,6 +10,7 @@
   const pulse = figure.querySelector('[data-signal-pulse]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const stacked = matchMedia('(max-width: 559px), (orientation: portrait) and (max-width: 900px)');
+  const touch = matchMedia('(pointer: coarse)');
   const touchLandscape = matchMedia('(pointer: coarse) and (orientation: landscape)');
   const routes = paths.map(path => path.getAttribute('d').match(/-?\d+(?:\.\d+)?/g).map(Number));
   const originals = paths.map(path => path.getAttribute('d'));
@@ -18,7 +19,7 @@
   let request = 0;
   let last = -1;
   let lastAssembly = -1;
-  let viewWidth, viewHeight, viewMode, previousFrame, scene;
+  let viewWidth, viewHeight, viewMode, previousFrame, scene, heroRoom;
   let heroValue, signalValue;
   let needsMeasure = true;
   const pieces = [];
@@ -64,9 +65,11 @@
       const depth=(i-6.5)/6.5;
       const t=smooth(lower((p-i*.014)/.73,0,1));
       const spread=1-t;
+      const recess=lower((i-4)/6,0,1)*(1-smooth(lower((p-i*.025)/.58,0,1)));
       const dx=depth*77*spread;
-      const dy=(-depth*29+Math.sin(i*1.27)*19)*spread;
+      const dy=(-depth*29+Math.sin(i*1.27)*19)*spread+38*recess;
       const tilt=depth*5*spread;
+      part.setAttribute('opacity',(1-recess).toFixed(3));
       part.setAttribute('transform',`translate(${dx.toFixed(2)} ${dy.toFixed(2)}) rotate(${tilt.toFixed(2)} 284 234)`);
     });
     origin.dataset.assemblyStage=p===0?'rest':p===1?'assembled':'assembling';
@@ -107,23 +110,24 @@
     const width=window.innerWidth;
     const small=stacked.matches, landscape=touchLandscape.matches;
     const mode=landscape?'landscape':small?'narrow':'wide';
+    const artwork=origin?.getBoundingClientRect(), y=window.scrollY;
     // Mobile browser chrome can change the reported height during a scroll.
-    if(width!==viewWidth||mode!==viewMode||mode==='wide'){
+    if(width!==viewWidth||mode!==viewMode||(!touch.matches&&mode==='wide'&&viewHeight!==window.innerHeight)){
       if(width!==viewWidth||mode!==viewMode){
         // Recompose at the current scroll position, never interpolate from the old orientation.
         heroValue=signalValue=previousFrame=undefined;
       }
       viewWidth=width;viewHeight=window.innerHeight;viewMode=mode;
+      heroRoom=artwork?.height ? artwork.top+y+artwork.height*.15 : Infinity;
     }
-    const h=viewHeight, y=window.scrollY;
-    const artwork=origin?.getBoundingClientRect();
+    const h=viewHeight;
     const frame=plate.getBoundingClientRect();
     const heroTravel=landscape?lower(h*.42,140,200):small?lower(h*.30,150,228):lower(h*.30,188,275);
     const signalTravel=small?lower(h*.23,128,178):lower(h*.29,185,263);
-    const heroStart=small&&artwork?Math.max(0,artwork.top+y-h*.65):0;
+    const heroStart=small&&artwork?Math.max(0,artwork.top+y-h*.72):0;
     const visible=rect=>!!rect&&rect.top<h&&(rect.bottom??(rect.top+400))>0;
     return {
-      hero:lower((y-heroStart)/heroTravel,0,1),
+      hero:lower((y-heroStart)/lower(heroRoom-heroStart,92,heroTravel),0,1),
       signal:lower((h*(small?.86:.80)-frame.top)/signalTravel,0,1),
       heroVisible:visible(artwork),signalVisible:visible(frame)
     };
