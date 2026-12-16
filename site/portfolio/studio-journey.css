@@ -90,49 +90,30 @@
 .index-edition .studio-opening .opening-reticle {opacity:.32}
 .index-edition .studio-opening .opening-scale {opacity:.68}
 .index-edition .studio-opening .opening-light {inset:-10% -8%;opacity:.74}
-@media(max-width:740px) {
+@media (max-width: 559px), (orientation: portrait) and (max-width: 900px) {
   .index-edition .studio-opening .opening-grid {
     min-height:0;grid-template-columns:minmax(0,1fr);
-    gap:clamp(.65rem,4vw,1.8rem);
-    padding-block:clamp(2.7rem,12vw,4.75rem) 1.65rem;
+    gap:clamp(.6rem,2vw,1.3rem);
+    padding-block:clamp(2rem,8vw,4.75rem) clamp(1.4rem,4vw,2.5rem);
   }
   .index-edition .studio-opening h1 {
-    font-size:clamp(2.85rem,13.25vw,5.6rem);
+    font-size:clamp(3.1rem,14.35vw,6.95rem);
   }
-  .index-edition .studio-opening .opening-art {width:min(100%,30rem)}
+  /* Let the study reach the edges without widening the text column or page. */
+  .index-edition .studio-opening .opening-gallery {display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}
+  .index-edition .studio-opening .opening-art {width:min(100vw,42rem);margin:0;justify-self:center}
+  .index-edition .studio-opening .opening-art img {width:100%;margin:0}
+  .index-edition .studio-opening .copper-assembly {left:0;width:100%}
   .index-edition .studio-opening::before {
     background:radial-gradient(ellipse at 58% 70%,#9457427d,transparent 62%);
   }
 }
-@supports (animation-timeline: view()) {
-  @media(prefers-reduced-motion:no-preference) {
-    .index-edition .studio-opening {view-timeline:--studio-arrival block}
-    .index-edition .studio-opening::before {
-      animation:studio-lantern 1s linear both;
-      animation-timeline:--studio-arrival;
-      animation-range:exit 5% exit 90%;
-    }
-    @keyframes studio-lantern {
-      from {opacity:1;transform:translateY(0) scale(1)}
-      to {opacity:.36;transform:translateY(8%) scale(1.12)}
-    }
+/* Short screens keep the wordmark and study beside each other, not stacked. */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
+  .index-edition .studio-opening .opening-grid {
+    min-height:0;padding-block:1.15rem;gap:1rem;grid-template-columns:minmax(0,1fr) minmax(0,1fr)
   }
-}
-@media(forced-colors:active){
-  .index-edition .studio-opening {background:Canvas;color:CanvasText}
-  .index-edition .studio-opening h1,.index-edition .studio-opening h1 em {color:CanvasText}
-  .index-edition .studio-opening::before {display:none}
-}
-
-
-/* On touch landscape only the copper pieces move. Keep the surrounding layers
-   still to avoid the filtered 3D recompositing during a scroll. */
-@media (pointer: coarse) and (orientation: landscape) and (max-width: 1024px) {
-  .index-edition .studio-opening::before {animation:none}
-  .index-edition .studio-opening :is(.opening-depth,.opening-embers,.opening-light) {
-    transform:none;
-  }
-  .index-edition .studio-opening .opening-embers {opacity:.62}
-  .index-edition .studio-opening .opening-scale::before {transform:none}
-  .index-edition .studio-opening .opening-gallery .copper-assembly {transform:none;filter:none}
+  .index-edition .studio-opening .opening-copy {align-self:center;padding-top:0}
+  .index-edition .studio-opening .opening-copy h1 {font-size:clamp(2.1rem,6vw,4.25rem)}
+  .index-edition .studio-opening .opening-art {width:min(100%,76svh)}
 }
