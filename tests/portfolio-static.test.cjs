@@ -50,7 +50,7 @@ test('portfolio hero leads with engineering and AI without changing the exhibits
   assert.ok(doc.querySelector('.opening-art img[srcset]'));
   assert.equal(doc.querySelectorAll('#capabilities a.text-link').length,2);
   assert.equal(doc.querySelectorAll('.studio-opening :is(button,a)').length,1);
-  assert.equal(doc.querySelector('.opening-study-link').getAttribute('href'),'/platform#playground');
+  assert.equal(doc.querySelector('.opening-study-link').getAttribute('href'),'#capabilities');
   dom.window.close();
 });
 

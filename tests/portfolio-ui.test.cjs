@@ -35,11 +35,11 @@ test('the profile, contact, resume, and focused reliability example are linked w
  assert.ok(doc.querySelector('nav[aria-label="Main navigation"] a[href="/contact"]'));
  assert.ok(doc.querySelector('footer a[href="/privacy"]'));
  const examples = doc.querySelectorAll('main a[href^="/visuals"], main a[href^="/platform"]');
- assert.equal(examples.length, 3);
- assert.equal(examples[2].getAttribute('href'),'/platform#playground');
+ assert.equal(examples.length, 2);
+ assert.equal(examples[1].getAttribute('href'),'/platform#playground');
  assert.match(doc.querySelector('.studio-event-plate figcaption').textContent,/Valid order\s+Delivered\s+Invalid amount\s+Set aside/);
- assert.equal(doc.querySelector('.opening-copy a').getAttribute('href'),'/platform#playground');
- const example = new URL(examples[1].getAttribute('href'), 'https://example.test');
+ assert.equal(doc.querySelector('.opening-copy a').getAttribute('href'),'#capabilities');
+ const example = new URL(examples[0].getAttribute('href'), 'https://example.test');
  assert.equal(example.pathname, '/visuals');
  assert.equal(example.hash, '#dependencies');
  const simulation = setup('visuals', {query: example.search});
@@ -276,7 +276,7 @@ test('minimal homepage stays usable with reduced motion without loading the lab 
  assert.equal(doc.querySelectorAll('#capabilities section').length,2);
  assert.ok(doc.querySelector('.opening-art img[width][height][srcset]'));
  assert.equal(doc.querySelector('.opening-copy').children.length,2);
- assert.equal(doc.querySelector('.opening-study-link').getAttribute('href'),'/platform#playground');
+ assert.equal(doc.querySelector('.opening-study-link').getAttribute('href'),'#capabilities');
  assert.equal(doc.querySelector('.opening-copy > h1 em').textContent,'Applied AI.');
  assert.equal(doc.querySelector('nav a[href="#capabilities"]').textContent,'Work');
  assert.equal(doc.querySelector('#capabilities').getAttribute('aria-label'),'Selected work');

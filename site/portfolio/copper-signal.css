@@ -93,15 +93,14 @@
 .index-edition .opening-study-link {
   display: inline-flex;
   align-items: center;
-  gap: .65rem;
+  gap: .55rem;
   min-height: 44px;
   margin-top: clamp(1rem, 2.5vw, 1.9rem);
-  color: var(--stage-type);
-  font-size: .95rem;
-  font-weight: 650;
+  color: color-mix(in srgb, var(--stage-type) 74%, var(--stage-background));
+  font-size: .875rem;
+  font-weight: 500;
   text-decoration: underline;
   text-underline-offset: .3em;
-  text-decoration-color: var(--stage-metal);
 }
 .index-edition .opening-study-link:hover { color: var(--stage-metal); }
 .index-edition .opening-study-link:focus-visible {
