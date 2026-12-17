@@ -10,7 +10,6 @@
   const $ = s => target.querySelector(s);
   const form = $('[data-ask-form]'), input = $('#portfolio-question'), submit = form.querySelector('[type="submit"]');
   const mode = $('[data-ask-mode]'), body = $('[data-ask-text]'), answer = $('[data-ask-answer]'), list = $('[data-ask-sources]');
-  const note = $('[data-ask-note]');
   const stop = new Set('a about an and are as at be can could did do does does for from get got had has have he her here his how i in is it its justin me of on or palmer please see show should site tell than that the their them then there they this to us use used was were what when where which who why will with would you your'.split(' '));
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/c\s*#/g,'csharp').replace(/\.net/g,'dotnet').replace(/[^a-z0-9]+/g,' ').trim();
   const tokens = s => norm(s).split(' ').filter(t=>t.length>1 && !stop.has(t)).map(t=>t.length>4?t.replace(/s$/,''):t);
@@ -128,6 +127,10 @@
     const context=previous;
     const local=lookup(q,context);
     const renderLocal=()=>render(local.picks,local.picks.length?'Portfolio match':'No clear match',local.partial);
+    const renderUnavailable=(notice)=>{
+      render(local.picks,notice,local.partial);
+      if(!local.picks.length) body.textContent='';
+    };
     if(restricted.test(q)||knowledge.sensitive(q)||knowledge.offTopic(q)) {
       const permitted=knowledge.offTopic(q)?[]:local.picks;
       render(permitted,permitted.length?'Portfolio match':'Not in the portfolio',local.partial);
@@ -144,7 +147,18 @@
         }),cache:'no-store',credentials:'same-origin',signal:controller.signal}),
         new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(new Error('timeout'));},5200);})
       ]);
-      if(!reply.ok) throw new Error('unavailable');
+      if(!reply.ok) {
+        const error=await reply.json().catch(()=>null);
+        if(reply.status===429&&error?.error==='quota') {
+          renderUnavailable('The answer service has reached its daily limit. Try again later.');
+          return;
+        }
+        if(reply.status===429&&error?.error==='rate') {
+          renderUnavailable('Too many questions in a short time. Try again in a minute.');
+          return;
+        }
+        throw new Error('unavailable');
+      }
       const result=await reply.json();
       if(!['matched','not-covered'].includes(result?.status)||!Array.isArray(result.ids)||result.ids.length>3) throw new Error('unexpected response');
       const fromAI=[...new Set(result.ids)].map(id=>byId.get(id));
@@ -156,13 +170,13 @@
         // Keep an explicit correct title from being replaced by a neighboring study.
         const named=mention.find(([pattern])=>pattern.test(norm(q)));
         const picks=named&&!merged.some(e=>e.group===named[1])&&local.picks.length?local.picks:merged;
-        render(picks,'Grounded in the portfolio',local.partial&&picks.length<=local.picks.length);
+        render(picks,'',local.partial&&picks.length<=local.picks.length);
       }
-    } catch { renderLocal(); }
+    } catch { renderUnavailable('The answer service is temporarily unavailable.'); }
     finally {clearTimeout(timer);busy=false;submit.disabled=false;}
   }
   form.addEventListener('submit',e=>{e.preventDefault();void ask(input.value);});
   target.dataset.askState='idle';mode.textContent='';body.textContent='';list.replaceChildren();
-  form.hidden=false;note.hidden=false;
+  form.hidden=false;
   if (privatePreview) $('[data-ask-preview]').hidden=false;
 })();

@@ -25,6 +25,16 @@ test('malformed, cross-origin, oversize and quota failure do not expose input or
  assert.deepEqual(await got.json(),{error:'unavailable'});
  assert.equal((await askApi(req('x',{origin:'https://example.org'}),env)).status,403);
  assert.equal((await askApi(req('x'.repeat(440)),env)).status,400);
- env.AI.run=async()=>{throw new Error('quota exhausted');};
- assert.deepEqual(await (await askApi(req('What is Event Lab?'),env)).json(),{error:'unavailable'});
+ for (const error of [Object.assign(new Error('provider details'),{code:3036}),new Error('4006: you have used up your daily free allocation of 10,000 neurons')]){
+  env.AI.run=async()=>{throw error;};
+  const res=await askApi(req('What is Event Lab?'),env);
+  assert.equal(res.status,429);
+  assert.deepEqual(await res.json(),{error:'quota'});
+ }
+ for (const error of [new Error('3040: capacity temporarily exceeded'),new Error('4006: service temporarily unavailable')]){
+  env.AI.run=async()=>{throw error;};
+  const res=await askApi(req('What is Event Lab?'),env);
+  assert.equal(res.status,503);
+  assert.deepEqual(await res.json(),{error:'unavailable'});
+ }
 });

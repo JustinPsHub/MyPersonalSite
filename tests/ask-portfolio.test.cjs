@@ -32,10 +32,10 @@ test('phone-compatible matches find actual sources, admit misses, and never rend
   ]) {
    ask(q);
    assert.equal($('[data-ask-sources] a').getAttribute('href'),p,q);
-   assert.equal($('[data-ask-mode]').textContent,'Portfolio match',q);
+   assert.equal($('[data-ask-mode]').textContent,'The answer service is temporarily unavailable.',q);
   }
   for(const q of ['What is the weather tomorrow?','What is his salary?','Does he run a cattle farm?', '<img src=x onerror=alert(1)>']) {
-   ask(q);assert.match($('[data-ask-text]').textContent,/couldn’t find/);assert.equal($('[data-ask-answer] img'),null);
+   ask(q);assert.match($('[data-ask-mode]').textContent,/unavailable|Not in the portfolio/);assert.equal($('[data-ask-answer] img'),null);
   }
  } finally {close();}
 });
@@ -51,7 +51,7 @@ test('uses the Workers AI endpoint but only renders known public passages',async
   ask('What is Answer Audit?'); await settle();
   assert.equal(count,1);
   assert.equal($('[data-ask-sources] a').getAttribute('href'),'/answer-audit');
-  assert.equal($('[data-ask-mode]').textContent,'Grounded in the portfolio');
+  assert.equal($('[data-ask-mode]').textContent,'');
   result={status:'matched',ids:['javascript:alert(1)']};
   ask('Where does he work?'); await settle();
   assert.match($('[data-ask-text]').textContent,/Department of the Treasury/);
@@ -62,11 +62,11 @@ test('uses the Workers AI endpoint but only renders known public passages',async
  } finally{close();}
 });
 test('AI unavailable still returns a local source-linked answer',async()=>{
- const {$,ask,close}=app(async()=>({ok:false,status:503}));
+ const {$,ask,close}=app(async()=>({ok:false,status:503,json:async()=>({error:'unavailable'})}));
  try{
   ask('What does Justin build?');await settle();
   assert.match($('[data-ask-text]').textContent,/U.S. Department of the Treasury/);
-  assert.equal($('[data-ask-mode]').textContent,'Portfolio match');
+  assert.equal($('[data-ask-mode]').textContent,'The answer service is temporarily unavailable.');
  }finally{close();}
 });
 test('covers background, site operation, and technical follow-ups without inventing missing facts',()=>{
@@ -84,7 +84,7 @@ test('covers background, site operation, and technical follow-ups without invent
    ['Can I reset the Signal Study?', /zero/, '/signal-study'],
    ['How much does the gateway rise?', /104 ms/, '/signal-study'],
    ['What does it do with invalid amounts?', /dead-letter/, '/platform#dead-letter-title'],
-   ['Is the assistant private?', /stay in the browser/, '/#ask'],
+   ['Is the assistant private?', /goes to Cloudflare Workers AI/, '/#ask'],
    ['Can I turn off the copper animation?', /Reduce Motion/, '/#main'],
    ['Where is his GitHub?', /GitHub/, '/#footer'],
   ];
@@ -122,6 +122,7 @@ test('the initial assistant is empty, with no sample questions or injected follo
  const {$,ask,close}=app();
  try {
   assert.equal($('#ask').dataset.askState,'idle');
+  assert.equal($('[data-ask-note]'),null);
   assert.equal($('#portfolio-question').hasAttribute('placeholder'),false);
   assert.equal($('[data-ask-text]').textContent,'');
   assert.equal($('[data-ask-sources] a'),null);
@@ -152,7 +153,7 @@ test('responds to a coworker’s natural questions with the source that answers 
    ['What is UK Blue?', /switch to the Kentucky theme/, '/#theme'],
    ['How does the contact form send an email?', /does not send/, '/contact'],
    ['What can I ask this assistant?', /short follow-ups/i, '/#ask'],
-   ['Is the chatbot sending what I type to a server?', /stay in the browser/, '/#ask'],
+   ['Is the chatbot sending what I type to a server?', /goes to Cloudflare Workers AI/, '/#ask'],
    ['Where does this website run?', /Cloudflare serves/, '/privacy#retention'],
    ['Does Justin use SQL and Power BI?', /SQL and R/, '/resume#technical-range'],
    ['Where does he work and which demo should I try first?', /Treasury.*start with Signal Study/, '/resume#experience-title'],
@@ -167,6 +168,29 @@ test('responds to a coworker’s natural questions with the source that answers 
   ask('And if I send the same ID twice?');
   assert.match($('[data-ask-text]').textContent,/marked as duplicates/);
   ask('How many lines of code are there in Event Lab?');
+  assert.equal($('[data-ask-sources] a'),null);
+ } finally {close();}
+});
+
+test('daily limit appears only after a true quota response, and known local answers are still usable',async()=>{
+ const {$,ask,close}=app(async()=>({ok:false,status:429,json:async()=>({error:'quota'})}));
+ try {
+  assert.equal($('[data-ask-mode]').textContent,'');
+  ask('Where does Justin work?'); await settle();
+  assert.match($('[data-ask-mode]').textContent,/reached its daily limit/);
+  assert.match($('[data-ask-text]').textContent,/Department of the Treasury/);
+  ask('What about nebula classifications?'); await settle();
+  assert.match($('[data-ask-mode]').textContent,/reached its daily limit/);
+  assert.equal($('[data-ask-text]').textContent,'');
+  assert.equal($('[data-ask-sources] a'),null);
+ } finally {close();}
+});
+
+test('working service without evidence gives a grounded no-answer rather than an outage',async()=>{
+ const {$,ask,close}=app(async()=>({ok:true,json:async()=>({status:'not-covered',ids:[]})}));
+ try {
+  ask('How many lines of code are there in Event Lab?'); await settle();
   assert.match($('[data-ask-text]').textContent,/couldn’t find/);
+  assert.equal($('[data-ask-sources] a'),null);
  } finally {close();}
 });

@@ -14,6 +14,13 @@ function allow(key,now){
   current.count++;windows.set(key,current);
   return current.count<=18;
 }
+function dailyQuota(error){
+  const code=String(error?.code??'');
+  const message=typeof error?.message==='string'?error.message.slice(0,500):'';
+  // The binding may supply the Cloudflare code in the message rather than as a property.
+  return code==='3036'||/^(?:AiError:\s*)?3036\s*:/.test(message)||
+    /(?:daily free allocation|daily (?:free )?(?:usage )?(?:limit|quota)).*(?:used up|exhausted|exceeded)|(?:used up|exhausted|exceeded).*(?:daily free allocation|daily (?:free )?(?:usage )?(?:limit|quota))/i.test(message);
+}
 async function jsonBody(req){
   const length=Number(req.headers.get('content-length')||0);
   if(length>2300||!req.body)return null;
@@ -54,7 +61,8 @@ export async function askApi(req,env,{now=Date.now}={}){
     if(!data||Object.keys(data).some(k=>k!=='ids')||!Array.isArray(data.ids)||data.ids.length>3||data.ids.some(id=>!idMap.has(id)))return reply(503,{error:'unavailable'});
     const ids=idList(data.ids);
     return reply(200,{status:ids.length?'matched':'not-covered',ids});
-  } catch {
+  } catch (error) {
+    if(dailyQuota(error))return reply(429,{error:'quota'});
     // Never save or log a question, provider error body, or returned text.
     return reply(503,{error:'unavailable'});
   }
