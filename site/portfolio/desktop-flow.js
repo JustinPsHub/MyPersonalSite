@@ -11,12 +11,22 @@
  function render(){
   frame=0;
   if(!active()||document.hidden)return;
-  const h=window.innerHeight,g=gallery.getBoundingClientRect();
+  const h=window.innerHeight,y=window.scrollY,g=gallery.getBoundingClientRect();
+  const last=Math.max(0,document.documentElement.scrollHeight-h);
+  // Fit each reveal into the scroll range this viewport can actually reach.
+  // Above-the-fold cards should still start quiet; the last scene must finish at the bottom.
+  function progress(top,entry,travel){
+   if(!last)return 1;
+   const distance=h*travel;
+   const start=clamp(top+y-h*entry,Math.max(0,last-Math.min(last,distance)*.24));
+   const end=Math.min(last,start+distance);
+   return clamp((y-start)/Math.max(.001,end-start));
+  }
   const boxes=rows.map(r=>r.getBoundingClientRect());
-  const positions=boxes.map(r=>clamp((h*.92-r.top)/(h*.44)));
+  const positions=boxes.map(r=>progress(r.top,.92,.44));
   const plate=boxes.reduce((selected,r,i)=>r.top<h*.53?i:selected,0);
-  const relay=clamp((h*.93-ask.getBoundingClientRect().top)/(h*.65));
-  const closing=clamp((h-close.getBoundingClientRect().top)/(h*.46));
+  const relay=progress(ask.getBoundingClientRect().top,.93,.65);
+  const closing=progress(close.getBoundingClientRect().top,1,.46);
   gallery.style.setProperty('--gallery-sweep',clamp(h*.62-g.top,g.height).toFixed(1)+'px');
   rows.forEach((r,i)=>{r.style.setProperty('--row-signal',positions[i].toFixed(3));r.toggleAttribute('data-scroll-plate',i===plate)});
   ask.style.setProperty('--ask-signal',relay.toFixed(3));
