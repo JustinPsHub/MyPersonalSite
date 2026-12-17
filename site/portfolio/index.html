@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/portfolio/studio-journey.css?v=9">
   <link rel="stylesheet" href="/portfolio/signal-scenario.css?v=4">
   <link rel="stylesheet" href="/portfolio/study-index.css?v=1">
-  <link rel="stylesheet" href="/portfolio/event-exhibit.css?v=1">
+  <link rel="stylesheet" href="/portfolio/event-exhibit.css?v=2">
   <link rel="stylesheet" href="/portfolio/studio-finale.css?v=1">
   <link rel="stylesheet" href="/portfolio/studio-arrival.css?v=1">
   <link rel="stylesheet" href="/portfolio/sculpture-finish.css?v=1">
@@ -30,17 +30,17 @@
   <link rel="stylesheet" href="/portfolio/evidence-passage.css?v=1">
   <link rel="stylesheet" href="/portfolio/studio-motion.css?v=1">
   <link rel="stylesheet" href="/portfolio/motion-cues.css?v=1">
-  <link rel="stylesheet" href="/portfolio/audit-compare.css?v=1">
+  <link rel="stylesheet" href="/portfolio/audit-compare.css?v=2">
   <link rel="stylesheet" href="/portfolio/portfolio-exit.css?v=2">
-  <link rel="stylesheet" href="/portfolio/portfolio-assistant.css?v=2">
+  <link rel="stylesheet" href="/portfolio/portfolio-assistant.css?v=4">
   <link rel="stylesheet" href="/portfolio/gallery-world.css?v=1">
   <link rel="stylesheet" href="/portfolio/exhibit-index.css?v=1">
-  <script defer src="/portfolio/portfolio-assistant.js?v=3"></script>
+  <script defer src="/portfolio/portfolio-assistant.js?v=4"></script>
   <script defer src="/portfolio/audit-compare.js?v=1"></script>
   <script defer src="/portfolio/motion-cues.js?v=1"></script>
   <script defer src="/portfolio/app.js?v=16"></script>
   <script defer src="/portfolio/copper-signal.js?v=10"></script>
-  <script defer src="/portfolio/signal-scenario.js?v=3"></script>
+  <script defer src="/portfolio/signal-scenario.js?v=4"></script>
   <script defer src="/portfolio/event-preview.js?v=3"></script>
   <script defer src="/portfolio/modern.js?v=20261128"></script>
   <script defer src="/portfolio/telemetry.js?v=20261128"></script>
@@ -364,7 +364,7 @@
             <path class="motion-current" pathLength="100" d="M13 211h43q10 0 10-10v-68q0-10 10-10h323q15 0 15 16v55q0 12 12 12h29"/>
             <circle cx="67" cy="158" r="4.6" fill="#f6c698"/><circle cx="414" cy="169" r="4.6" fill="#f6c698"/>
             <rect x="316" y="112" width="33" height="20" rx="3" fill="#e8b386"/>
-            <path class="sample-yes" d="m328 122 3 3 6-7" stroke="#302418" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path class="sample-yes" pathLength="1" d="m328 122 3 3 6-7" stroke="#302418" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
             <path class="sample-hold" d="M331 118v5m0 2v1" stroke="#302418" stroke-width="1.6" stroke-linecap="round"/>
           </svg></div>
           <div class="finale-sample" id="home-audit-evidence"><span data-sample-source>Sample access policy</span><q data-sample-quote>Contractors may not download raw monthly exports.</q></div>
@@ -372,7 +372,7 @@
       </a>
       <div class="audit-compare" data-audit-compare hidden>
         <p role="status" aria-atomic="true" data-sample-verdict><strong>Supports an answer.</strong> The current policy says no.</p>
-        <button type="button" aria-pressed="false" aria-controls="home-audit-evidence" data-sample-toggle>Show older handbook</button>
+        <button type="button" aria-pressed="false" aria-controls="home-audit-evidence" data-sample-toggle><span class="audit-switch-track" aria-hidden="true"></span>Show older handbook</button>
       </div>
     </div>
     </div>
@@ -424,21 +424,13 @@
           <form data-ask-form hidden>
             <label for="portfolio-question">Your question</label>
             <div class="ask-input-row">
-              <input id="portfolio-question" name="question" maxlength="420" autocomplete="off" placeholder="What does Justin build?" required>
+              <input id="portfolio-question" name="question" maxlength="420" autocomplete="off" required>
               <button class="ask-submit" type="submit">Ask</button>
-            </div>
-            <div class="ask-prompts" aria-label="Suggested questions">
-              <button type="button" data-ask-prompt="What does Justin build?">Experience</button>
-              <button type="button" data-ask-prompt="How does Answer Audit verify AI answers?">AI demo</button>
-              <button type="button" data-ask-prompt="How do I download the resume?">Resume</button>
             </div>
           </form>
           <div class="ask-answer" data-ask-answer aria-live="polite" aria-atomic="true">
             <p data-ask-mode>From the portfolio</p><p data-ask-text>Answers cite the page they came from.</p>
             <ul data-ask-sources><li><a href="/resume">Professional background</a></li><li><a href="/answer-audit">Answer Audit</a></li></ul>
-          </div>
-          <div class="ask-next" data-ask-next hidden>
-            <p>Ask next</p><div data-ask-next-items></div>
           </div>
           <p class="ask-privacy" data-ask-note hidden>Questions stay on this device. Use short questions about the site.</p>
           <p class="ask-privacy" data-ask-preview hidden>Private preview. The link alone does not grant access.</p>
