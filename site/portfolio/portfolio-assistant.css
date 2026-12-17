@@ -17,8 +17,7 @@
 .ask-input-row input::placeholder {color:#c7af9d;opacity:1}
 .ask-console button {font:inherit;min-height:44px;cursor:pointer}
 .ask-submit {padding:.55rem .95rem;border-radius:.5rem;background:#f1ac82;color:#21180e;border:1px solid #ffd1b3;font-weight:700}
-.ask-prompts {display:flex;flex-wrap:wrap;gap:.35rem;margin:.45rem 0 .6rem}
-.ask-prompts button,.ask-enable {color:var(--ask-copper);background:transparent;border:1px solid var(--ask-rail);border-radius:.35rem;padding:.35rem .6rem}
+.ask-enable {color:var(--ask-copper);background:transparent;border:1px solid var(--ask-rail);border-radius:.35rem;padding:.35rem .6rem}
 .ask-console button:hover:not(:disabled),.ask-console a:hover {filter:brightness(1.16)}
 .ask-console :is(button,input,a):focus-visible {outline:2px solid #ffd1a5;outline-offset:2px}
 .ask-console button:disabled {cursor:wait;opacity:.65}
@@ -82,13 +81,6 @@
 .ask-answer summary {cursor:pointer;min-height:44px;display:list-item;padding:.65rem .1rem;box-sizing:border-box}
 .ask-answer summary:focus-visible {outline:2px solid #ffd1a5;outline-offset:2px}
 .ask-answer blockquote {border-left:2px solid #d5946c;margin:.1rem 0 .7rem;padding:.25rem .55rem;color:var(--ask-ink)}
-.ask-next {border-top:1px solid #8c6c5454;margin-top:.7rem;padding-top:.55rem}
-.ask-next p {font-size:.875rem;color:var(--ask-muted);margin:0 0 .2rem}
-.ask-next div {display:flex;flex-wrap:wrap;column-gap:.75rem}
-.ask-next button {
-  color:var(--ask-copper);border:0;background:none;text-decoration:underline;text-underline-offset:.2em;
-  padding:.3rem 0;text-align:start;line-height:1.3;font-size:.875rem;max-width:100%
-}
 @media(max-width:690px) {
   .ask-desk {gap:1rem}
   .ask-relay {max-width:16.25rem;margin-block-start:.65rem}
@@ -102,3 +94,63 @@
 @media(forced-colors:active) {
   .edition .ask-console .ask-submit,.edition .ask-console .ask-submit:hover:not(:disabled) {color:ButtonText;background:ButtonFace}
 }
+
+/* The focus rail leads into the real submit button, without moving either target. */
+.ask-input-row {position:relative;isolation:isolate}
+.ask-input-row::after {
+  content:"";position:absolute;inset:auto .45rem 0;height:1px;
+  background:linear-gradient(90deg,#9c6f53,#ffd6ad 84%,#f1ac82);
+  opacity:0;transform:scaleX(.07);transform-origin:left;pointer-events:none;
+}
+.ask-input-row:focus-within::after {opacity:1;transform:scaleX(1)}
+.ask-input-row input:focus {background:#1c2018;border-color:#e5af87}
+.edition .ask-console .ask-submit:active:not(:disabled) {
+  background:#e09a72;box-shadow:inset 0 2px 4px #63381670;
+}
+
+/* The source opens from its own disclosure, not a detached modal. */
+.ask-answer details {border-top:1px solid #a98d7363}
+.ask-answer summary {
+  display:flex;align-items:center;gap:.5rem;padding-block:.5rem;list-style:none;
+}
+.ask-answer summary::-webkit-details-marker {display:none}
+.ask-answer summary::before {
+  content:"";width:.39rem;height:.39rem;flex:none;margin-inline:.2rem;
+  border:solid #f0b587;border-width:0 1px 1px 0;transform:rotate(-45deg);
+}
+.ask-answer details[open] summary {color:var(--ask-copper)}
+.ask-answer details[open] summary::before {transform:translateY(-.1rem) rotate(45deg)}
+.ask-answer blockquote {
+  margin-block:0 .65rem;padding:.5rem .58rem .55rem .7rem;
+  border-left:2px solid #dc9c72;border-radius:0 .25rem .25rem 0;
+  background:linear-gradient(105deg,#9a65482a,transparent);
+}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none) {
+ .ask-input-row::after {transition:transform .32s cubic-bezier(.19,.74,.28,1),opacity .2s ease-out}
+ .ask-answer summary::before {transition:transform .24s cubic-bezier(.23,.78,.27,1)}
+ .ask-answer details[open] blockquote {
+   transform-origin:left top;animation:source-unfold .26s cubic-bezier(.18,.79,.27,1) both;
+ }
+ @keyframes source-unfold {
+   from{opacity:0;transform:translateY(-.22rem) scaleY(.94)}
+   to{opacity:1;transform:none}
+ }
+ @supports selector(details::details-content) {
+   .ask-answer details {interpolate-size:allow-keywords}
+   .ask-answer details::details-content {
+     block-size:0;overflow:clip;
+     transition:block-size .25s cubic-bezier(.24,.75,.28,1),content-visibility .25s allow-discrete;
+   }
+   .ask-answer details[open]::details-content {block-size:auto}
+ }
+}
+@media(forced-colors:active) {
+ .ask-input-row::after {display:none}
+ .ask-input-row input:focus {background:Field;color:FieldText;border-color:Highlight}
+ .ask-answer details[open] summary {color:CanvasText}
+ .ask-answer summary::before,.ask-answer blockquote {border-color:CanvasText}
+}
+
+[data-ask-state="idle"] .ask-answer {min-height:0;padding:0;margin:0;border:0}
+[data-ask-state="idle"] .ask-answer p {margin:0}
+[data-ask-state]:not([data-ask-state="idle"]) .ask-answer {margin-top:.9rem}

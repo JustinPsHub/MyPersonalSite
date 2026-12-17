@@ -4,7 +4,7 @@
   const privatePreview=location.hostname==='justin-portfolio-review.justinraypalmer.chatgpt.site';
   const entries = [
     ['experience','Experience','/resume#experience-title','Justin Palmer is an IT Specialist (Business Intelligence Architect) at the U.S. Department of the Treasury. His work spans applications, APIs, and cloud data services.',
-      'what does justin build | who is justin palmer | what does he do | where does he work | current role career experience background employer treasury government job | do you have enterprise experience | professional history'],
+      'what does justin build | who is justin palmer | what does he do | where does he work | where does justin work | where does justin palmer work | current role career experience background employer treasury government job | do you have enterprise experience | professional history'],
     ['skills','Technical expertise','/resume#technical-range','Justin works across application engineering, data and analytics, and cloud delivery. The resume lists C#/.NET and React, SQL and Power BI, plus cloud integration and monitoring.',
       'what languages does he use | technical expertise tech stack skills programming csharp dotnet sql azure react python blazor power bi tools | which technologies do you work with | is he a data architect | how does he build software'],
     ['signal','Signal Study','/visuals#dependencies','Signal Study shows how a simulated storage delay spreads through dependent services to an API gateway. Try changing the delay and watch the effect on each path.',
@@ -127,34 +127,13 @@
     'audit-live':'These are three selected questions about fictional reporting policies, not a benchmark.',
     analytics:'Optional analytics starts only after you opt in.',
   };
-  const suggestions={
-    career:['What did Justin study in college?','What certifications does he have?','Where did he work before Treasury?'],
-    signal:['How much does the gateway rise?','How do I reset it?'],
-    event:['What happens in the burst?','What happens to duplicate orders?'],
-    audit:['When would Answer Audit hold an answer?','Can contractors download the raw monthly exports?'],
-    privacy:['How long does it keep it?','What happens to my question?'],
-    site:['Where should an architect start?','Where should an AI recruiter start?'],
-    ask:['What model does this use?','Where does my question go?'],
-    resume:['How do I download the resume?','How can I get in touch?'],
-  };
-  function renderNext(items) {
-    const next=$('[data-ask-next]'), options=$('[data-ask-next-items]');
-    const questions=items.length ? [...new Set(items.flatMap(e=>suggestions[e.group]||[]))].filter(q=>!items.some(e=>rank(q,items)?.id===e.id)).slice(0,2)
-       : ['What does Justin build?','How does Answer Audit verify AI answers?'];
-    options.replaceChildren(...questions.map(question=>{
-      const b=document.createElement('button');b.type='button';b.textContent=question;
-      b.addEventListener('click',()=>{if(busy)return;input.value=question;input.focus({preventScroll:true});void ask(question);});
-      return b;
-    }));
-    next.hidden=questions.length===0;
-  }
   function render(found, label, partial=false) {
     previous=found;
     target.dataset.askState=found.length?'found':'unmatched';
     mode.textContent = label;
     body.textContent = found.length ? found.map(e=>e.answer).join(' ') + (partial ? ' I couldn’t find a source for the other part.' : '') :
-      'I couldn’t find that in the portfolio. Try a question about Justin’s experience, one of the three demos, or how to get in touch.';
-    const links = found.length ? [...new Map(found.map(e=>[e.href,e])).values()] : entries.filter(e=>e.id==='demos'||e.id==='resume');
+      'I couldn’t find that in the portfolio.';
+    const links = found.length ? [...new Map(found.map(e=>[e.href,e])).values()] : [];
     list.replaceChildren(...links.map(e=>{
       const li=document.createElement('li'), a=document.createElement('a');
       a.href=e.href; a.textContent=e.label; li.append(a);
@@ -164,7 +143,6 @@
       }
       return li;
     }));
-    renderNext(found);
     answer.classList.remove('is-fresh');target.classList.remove('ask-replaying');
     if (window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(()=>requestAnimationFrame(()=>{answer.classList.add('is-fresh');target.classList.add('ask-replaying');}));
   }
@@ -207,7 +185,7 @@
     const found=lookup(q,context);
     const renderLookup=()=>render(found.picks,found.picks.length?'Portfolio match':'No clear match',found.partial);
     if(!session) {renderLookup();return;}
-    busy=true;submit.disabled=true;target.dataset.askState='thinking';$('[data-ask-next]').hidden=true;
+    busy=true;submit.disabled=true;target.dataset.askState='thinking';
     mode.textContent='Looking for a source…';body.textContent='';list.replaceChildren();
     const controller=new AbortController();
     let timer, isolated;
@@ -234,10 +212,7 @@
     } finally {clearTimeout(timer);if(isolated && isolated!==session) isolated.destroy();busy=false;submit.disabled=false;}
   }
   form.addEventListener('submit',e=>{e.preventDefault();void ask(input.value);});
-  target.querySelectorAll('[data-ask-prompt]').forEach(b=>b.addEventListener('click',()=>{
-    if(busy) return;
-    input.value=b.dataset.askPrompt;void ask(input.value);
-  }));
+  target.dataset.askState='idle';mode.textContent='';body.textContent='';list.replaceChildren();
   form.hidden=false;note.hidden=false;
   if (privatePreview) $('[data-ask-preview]').hidden=false;
 })();

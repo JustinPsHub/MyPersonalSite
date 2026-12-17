@@ -14,7 +14,8 @@
   const link = card.querySelector('.signal-scenario-actions a');
   const full = new URL(link.href);
   const ms = n => n ? '+' + n : '0';
-  function apply(n, announce) {
+  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  function apply(n, announce, roll = false) {
     const active = n > 0;
     const [data, identity, gateway] = [.8, .5, .65*.8 + .35*.5].map(weight => Math.round(n * weight));
     card.toggleAttribute('data-active', active);
@@ -22,7 +23,15 @@
     run.setAttribute('aria-disabled', String(active));
     reset.setAttribute('aria-disabled', String(!active));
     adjust.hidden = !active;
-    [n, gateway].forEach((value, i) => { metrics[i].textContent = ms(value); });
+    [n, gateway].forEach((value, i) => {
+      const number = metrics[i];
+      number.textContent = ms(value);
+      for (const animation of number.getAnimations?.() || []) animation.cancel();
+      if (roll && reducedMotion && !reducedMotion.matches) number.animate?.(
+        [{ transform: 'translateY(.46em)', opacity: .28 }, { transform: 'translateY(0)', opacity: 1 }],
+        { duration: 260, delay: i * 35, easing: 'cubic-bezier(.18,.76,.24,1)' }
+      );
+    });
     ['Data ' + ms(data) + ' ms', 'Identity ' + ms(identity) + ' ms'].forEach((value, i) => { branches[i].textContent = value; });
     slider.setAttribute('aria-valuetext', (n || 150) + ' milliseconds');
     display.textContent = (n || 150) + ' ms';
@@ -35,9 +44,9 @@
   run.addEventListener('click', () => {
     if (card.hasAttribute('data-active')) return;
     slider.value = '150';
-    apply(150, true);
+    apply(150, true, true);
   });
-  reset.addEventListener('click', () => { if (card.hasAttribute('data-active')) apply(0, true); });
+  reset.addEventListener('click', () => { if (card.hasAttribute('data-active')) apply(0, true, true); });
   slider.addEventListener('input', () => apply(slider.valueAsNumber, false));
   slider.addEventListener('change', () => apply(slider.valueAsNumber, true));
   controls.hidden = false;

@@ -22,6 +22,7 @@ test('phone-compatible matches find actual sources, admit misses, and never rend
  const {$,ask,close}=app();
  try {
   for(const [q,p] of [
+    ["Where does Justin work?","/resume#experience-title"],
     ['Where does he work?','/resume#experience-title'],
     ['What is the tech stack?','/resume#technical-range'],
     ['What happens when storage is slow?','/visuals#dependencies'],
@@ -62,7 +63,7 @@ test('model failure leaves the no-cost fallback available',async()=>{
   await settle(); assert.match($('[data-ask-enable]').textContent,/Download/);
   $('[data-ask-enable]').click(); await settle();
   assert.match($('[data-ask-note]').textContent,/isn’t ready/);
-  $('[data-ask-prompt]').click(); await settle();
+  ask('What does Justin build?'); await settle();
   assert.match($('[data-ask-text]').textContent,/U.S. Department of the Treasury/);
  } finally {close();}
 });
@@ -97,13 +98,12 @@ test('covers background, site operation, and technical follow-ups without invent
   assert.match($('[data-ask-text]').textContent,/couldn’t find/);
  } finally {close();}
 });
-test('follow-up chips resolve to real answers and evidence excerpts match their pages',()=>{
+test('typed follow-ups resolve to real answers and evidence excerpts match their pages',()=>{
  const {$,ask,close}=app();
  try {
   ask('What kind of applied AI work sample should I start with?');
   assert.equal($('[data-ask-sources] a').getAttribute('href'),'/answer-audit');
-  const b=[...$('[data-ask-next-items]').children].find(b=>b.textContent.includes('contractors'));
-  assert.ok(b); b.click();
+  ask('Can contractors download the raw monthly exports?');
   assert.match($('[data-ask-text]').textContent,/managed archive/);
   assert.equal($('#ask').dataset.askState,'found');
   assert.equal($('[data-ask-sources] a').getAttribute('href'),'/#audit-study');
@@ -113,5 +113,19 @@ test('follow-up chips resolve to real answers and evidence excerpts match their 
   ask('What is the weather tomorrow?');
   assert.equal($('#ask').dataset.askState,'unmatched');
   assert.equal($('[data-ask-sources] blockquote'),null);
+ } finally {close();}
+});
+
+test('the initial assistant is empty, with no sample questions or injected follow-up buttons',()=>{
+ const {$,ask,close}=app();
+ try {
+  assert.equal($('#ask').dataset.askState,'idle');
+  assert.equal($('#portfolio-question').hasAttribute('placeholder'),false);
+  assert.equal($('[data-ask-text]').textContent,'');
+  assert.equal($('[data-ask-sources] a'),null);
+  assert.equal($('[data-ask-prompt], [data-ask-next]'),null);
+  ask('Where does he work?');
+  assert.match($('[data-ask-text]').textContent,/Department of the Treasury/);
+  assert.equal($('[data-ask-prompt], [data-ask-next]'),null);
  } finally {close();}
 });

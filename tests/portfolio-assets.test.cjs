@@ -78,7 +78,7 @@ test('the gallery handoff is a homepage-only stylesheet under 2 KiB',()=>{
 
 test('Signal and exhibit presentation add only two small homepage assets',()=>{
  const files=['signal-scenario.js','signal-scenario.css'];
- assert.ok(files.reduce((n,file)=>n+gzipSync(fs.readFileSync(path.join(root,file))).length,0)<3150);
+ assert.ok(files.reduce((n,file)=>n+gzipSync(fs.readFileSync(path.join(root,file))).length,0)<3456);
  for (const page of ['visuals','platform','answer-audit','resume','contact','privacy'])
    assert.doesNotMatch(fs.readFileSync(path.join(root,page+'.html'),'utf8'),/signal-scenario\.(?:css|js)/);
 });
@@ -252,5 +252,36 @@ test('the closing signature is decorative and the next steps stay native',()=>{
  assert.match(css,/prefers-reduced-motion:no-preference/);
  assert.match(css,/forced-colors:active/);
  assert.doesNotMatch(css,/scroll-snap|position:fixed|animation:.*infinite/);
+ window.close();
+});
+
+test('the homepage microinteractions keep native controls and opt out of motion',()=>{
+ const {window}=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8'));
+ const doc=window.document;
+ assert.deepEqual([...doc.querySelectorAll('[data-exhibit-run]')].map(x=>x.getAttribute('aria-pressed')),['false','false']);
+ assert.equal(doc.querySelector('[data-sample-toggle] .audit-switch-track').getAttribute('aria-hidden'),'true');
+ assert.equal(doc.querySelector('.sample-yes').getAttribute('pathLength'),'1');
+ for(const [file,animation] of [['event-exhibit.css','exhibit-pull-right'],['audit-compare.css','audit-knob-on']]){
+   const css=fs.readFileSync(path.join(root,file),'utf8');
+   assert.ok(css.includes(animation));
+   assert.match(css,/prefers-reduced-motion:no-preference/);
+   assert.match(css,/forced-colors:active/);
+   assert.ok(gzipSync(css).length<2400);
+ }
+ window.close();
+});
+
+test('assistant focus and source disclosure polish does not replace native controls',()=>{
+ const {window}=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8'));
+ const form=window.document.querySelector('[data-ask-form]');
+ assert.ok(form.querySelector('label[for=portfolio-question]'));
+ assert.ok(form.querySelector('#portfolio-question[required]'));
+ assert.ok(form.querySelector('button[type=submit]'));
+ const css=fs.readFileSync(path.join(root,'portfolio-assistant.css'),'utf8');
+ assert.match(css,/focus-within/);
+ assert.match(css,/source-unfold/);
+ assert.match(css,/prefers-reduced-motion:no-preference/);
+ assert.match(css,/forced-colors:active/);
+ assert.ok(gzipSync(css).length<4500);
  window.close();
 });

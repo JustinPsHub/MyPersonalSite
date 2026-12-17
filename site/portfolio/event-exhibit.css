@@ -30,3 +30,37 @@
  .event-exhibit-controls button[aria-pressed=true] {background:Highlight;color:HighlightText}
  .event-exhibit-readout {color:CanvasText}
 }
+
+/* One moving selection surface; the two actual hit targets stay stationary. */
+.event-exhibit-controls:not([hidden]) {
+  position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0;max-width:100%;padding:2px;border:1px solid #a98e77;border-radius:.65rem;background:#191f19;
+}
+.event-exhibit-controls::before {
+  content:"";position:absolute;z-index:-1;inset:2px auto 2px 2px;width:calc(50% - 2px);
+  border-radius:.5rem;opacity:0;pointer-events:none;background:linear-gradient(120deg,#fad3b4,#dba682);
+  box-shadow:inset 0 1px #ffeedb80;
+}
+:is([data-exhibit-route=deliver],[data-exhibit-route=reject]) .event-exhibit-controls::before {opacity:1}
+[data-exhibit-route=reject] .event-exhibit-controls::before {translate:100% 0}
+.event-exhibit-controls button {
+  justify-content:center;min-width:0;text-align:center;border:0;border-radius:.48rem;
+  background:none;padding:.35rem clamp(.42rem,1.3vw,.83rem);
+}
+.event-exhibit-controls button:is(:hover,[aria-pressed=true]) {background:none}
+.event-exhibit-controls button:hover:not([aria-pressed=true]) {color:#ffd4b4;text-decoration:underline;text-underline-offset:.2em}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .event-exhibit-controls::before {
+    transition:translate .34s cubic-bezier(.22,.75,.2,1),opacity .14s ease;
+  }
+  [data-exhibit-route=deliver] .event-exhibit-controls::before {animation:exhibit-pull-left .32s ease-out both}
+  [data-exhibit-route=reject] .event-exhibit-controls::before {animation:exhibit-pull-right .32s ease-out both}
+  @keyframes exhibit-pull-left {0%,100%{scale:1 1}42%{scale:1.07 .94}}
+  @keyframes exhibit-pull-right {0%,100%{scale:1 1}42%{scale:1.07 .94}}
+}
+@media(forced-colors:active) {
+ .event-exhibit-controls:not([hidden]) {background:Canvas;border-color:CanvasText}
+ .event-exhibit-controls::before {display:none}
+ .event-exhibit-controls button {color:ButtonText}
+ .event-exhibit-controls button[aria-pressed=true] {background:Highlight;color:HighlightText}
+}
