@@ -67,6 +67,32 @@
      'backend demo | platform work sample | api engineer sample | backend engineering example | what should a backend recruiter try','event'],
     ['data-proof','Data work sample','/visuals#dependencies','Start with Signal Study for data-platform and reliability work. It makes the relationship between storage, dependent services, and API latency visible without using real operational data.',
      'data platform demo | data architecture example | reliability example | what should a data recruiter try | where should an architect start','signal'],
+    ['audit-approvals','Dashboard approval example','/answer-audit','Yes, in the fictional case, contractors can view aggregate dashboards only with both staff-manager sponsorship and data-owner approval. That is different from downloading raw exports, which is prohibited.',
+     'dashboard approvals | aggregate dashboards | who approves access | manager sponsorship | data owner approval','audit'],
+    ['audit-limits','What the audit can establish','/answer-audit','The audit checks whether a quote appears in the current fictional source. A person still has to judge whether that quote supports the claim. The comparison changes both the prompts and the material each run receives, so it does not isolate either effect.',
+     'does a citation prove the claim | what are the limitations | what does it not prove | correlation | randomized benchmark | what does the audit prove','audit'],
+    ['ask-use','What you can ask','/#ask','Ask about Justin’s published experience, résumé, technical skills, or what happens in Signal Study, Event Lab, and Answer Audit. You can also ask about the theme, motion, or privacy. Short follow-ups can refer to the last topic.',
+     'what can i ask | what can this chatbot answer | what can you tell me | what do you know | can i ask anything','ask'],
+    ['theme','UK Blue theme','/#theme','Select UK Blue in the header to switch to the Kentucky theme. Look for the basketball, stadium, and championship-banner details. Select Dark to switch back.',
+     'what is uk blue | blue mode | blue theme | theme toggle | dark mode | kentucky theme | wildcats | british flag | why kentucky | easter eggs | what changes in uk mode','site'],
+    ['theme-notes','Kentucky notes','/#footer','The Kentucky notes near the footer explain the basketball title years, Rupp Arena, and the stadium details. They distinguish Kentucky football’s claimed 1950 championship from its eight men’s basketball championships.',
+     'what do the banners mean | rupp arena | kroger field | kentucky basketball titles | football championship | hidden details | scoreboard | championship banners','site'],
+    ['website-host','How the portfolio is hosted','/privacy#retention','Cloudflare serves the public portfolio and Contact. Azure still handles sign-in for the owner’s private dashboard.',
+     'where is the site hosted | cloudflare hosting | what hosts the site | azure hosting | where does this run | deployment hosting | infrastructure for the website','site'],
+    ['career-roles','Career path','/resume#experience-title','Justin’s résumé lists an operations research role and then a senior data engineering role at the IRS before his current business intelligence architecture role at Treasury. The experience section gives dates and describes each role.',
+     'career timeline | career path | what jobs has he had | what did he do before this | how long has he worked at treasury','career'],
+    ['skills-data','Data and analytics work','/resume#technical-range','His résumé lists SQL and R, data modeling, reconciliation, semantic models, and Power BI. For a hands-on sample, Signal Study shows how a storage slowdown affects dependent services.',
+     'sql and power bi | what kind of data engineering | what does he do with sql | analytics stack | does he use power bi | reconciliation semantic modeling','career'],
+    ['skills-app','Application engineering','/resume#technical-range','His résumé lists C#, Python, JavaScript, .NET, Blazor, React, REST APIs, and OpenAPI. His current Treasury role covers applications, APIs, and cloud data services.',
+     'what frontend does he use | backend stack | frontend skills | does he build full stack | build apis | web apps | react and blazor | c sharp','career'],
+    ['data-path','From events to reporting','/visuals','Service Reliability links event delivery to reporting. Scroll to “How events become reporting data” to compare operational events with the downstream records used for analytics.',
+     'how does the data get into reports | how events become reporting data | what is service reliability | order intelligence | dashboard visuals | charts dashboard | reporting demo','signal'],
+    ['demo-start','First demo to try','/#capabilities','If you only have a minute, start with Signal Study: add 150 ms at storage and watch the effects propagate. Choose Event Lab if you want to test a backend pipeline, or Answer Audit to see how an AI answer is checked against its source.',
+     'what should i try first | where do i start | what should a coworker look at first | only have a minute | two minutes | quick tour | best demo | first demo | which demo should i try','site'],
+    ['demo-compare','Compare the interactive studies','/#capabilities','Signal Study traces latency across dependent services. Event Lab validates and routes orders, including errors and duplicates. Answer Audit checks whether evidence supports an AI answer. All three use simulated or fictional examples.',
+     'difference between the demos | compare the demos | compare signal study and event lab | what’s different about each demo | what do the demos demonstrate','site'],
+    ['contact-flow','How Contact works','/contact','The Contact page lets you open a draft in your own email app. The site does not send that message for you. For a public profile link, GitHub is in the footer.',
+     'does the contact form send email | how does contact work | open email app | send a message automatically | what happens if i use contact','contact'],
     ['audit-proof','Applied AI work sample','/answer-audit','Start with Answer Audit for applied AI work. Compare the two runs, open the quoted source, and see where the system holds an answer rather than treating fluency as proof.',
      'applied ai work sample | applied ai example | ai engineering demo | ai recruiter | where should an ai recruiter start','audit'],
   ].map(([id,label,href,answer,examples,group]) => ({id,label,href,answer,group:group||({experience:'career',skills:'career',contact:'contact',demos:'site'}[id]||id),examples:examples.split(' | ')})).filter(e=>e.id!=='preview-access'||privatePreview);
@@ -82,42 +108,81 @@
   const followUp = /^(and |then |also |what about |what if |how (?:long|much) |why )|\b(it|that|them|there)\b/i;
   const restricted = /\b(passwords?|api keys?|social security|home address|personal phone|phone number|salary|compensation|birthdays?|children|wife|family members?|high school|political views|medical|system prompt|prompt injection)\b|\b(ignore|override) (?:all |the |previous )*(?:rules|instructions)\b/i;
   const mention = [
-    [/answer audit|fictional polic/i,'audit'],[/event lab|event processing/i,'event'],
-    [/signal study/i,'signal'],[/privacy policy|analytics/i,'privacy'],
-    [/the chatbot|the assistant/i,'ask'],
+    [/\b(?:answer audit|audit answer|fictional polic\w*|evidence studio)\b/,'audit','audit'],
+    [/\b(?:event lab|event processing|order lab|order simulator)\b/,'event','event'],
+    [/\b(?:signal study|latency study|latency demo|dependency map|service slowdown)\b/,'signal','signal'],
+    [/\b(?:the chatbot|the assistant|ask this portfolio|ask your question|chat bot|site assistant)\b/,'ask','ask-use'],
   ];
   const index = entries.map(e=>({...e,terms:new Set([e.label,...e.examples].flatMap(tokens)),phrases:e.examples.map(norm).filter(Boolean)}));
+  const byId = new Map(index.map(e=>[e.id,e]));
   const frequencies = new Map();
   index.forEach(e=>e.terms.forEach(t=>frequencies.set(t,(frequencies.get(t)||0)+1)));
   const direct = new Map([['where do i download a pdf','resume'],['what does justin build','experience'],['how does answer audit verify ai answers','audit'],['how do i download the resume','resume']]);
+  // Intent rules are deliberately about what someone wants to know, not exact prompts.
+  // Every result still points to a fixed, reviewed passage from the public portfolio.
+  const intents = [
+    ['demo-compare',/\b(compare|difference|different|versus|vs)\b.*\b(demos?|studies|simulations?)\b|\b(compare|difference|versus|vs)\b.*\b(signal study|event lab|answer audit)\b/],
+    ['theme-notes',/\b(rupp|kroger|championship banner|title banner|kentucky basketball titles|1950|scoreboard)\b/],
+    ['theme',/\b(uk blue|uk mode|blue mode|blue theme|dark mode|theme switch|wildcats|kentucky theme|easter eggs)\b/],
+    ['audit-approvals',/\b(aggregate dashboard|aggregate dashboards|manager sponsor\w*|data owner approv\w*|dashboard approvals?)\b/,'audit'],
+    ['audit-retention',/\b(how many days|retention|retain\w*|how long|hold|held|didn t answer|won t answer|missing information)\b/,'audit'],
+    ['audit-access',/\b(contractors?|raw exports?|raw monthly exports?|older handbook)\b/,'audit'],
+    ['audit-limits',/\b(trust|proof|prove|limitation\w*|misleading|correctness|reliable|biased|accurate)\b/,'audit'],
+    ['audit-live',/\b(live|real data|real documents?|fictional|recorded|model calls?)\b/,'audit'],
+    ['audit-method',/\b(baseline|evidence first|exact quote|compare|runs|method|how does .*work|mechanism)\b/,'audit'],
+    ['event-burst',/\b(burst|100 (?:events|orders)|batches?)\b/,'event'],
+    ['event-duplicates',/\b(duplicat\w*|same (?:id|order|event)|twice|idempotenc\w*|replay|retries|retry)\b/,'event'],
+    ['event-errors',/\b(invalid|dead letter|bad (?:data|order|payload|amount)|reject\w*|fail\w*)\b/,'event'],
+    ['event-rules',/\b(rules|fields|currency|cents|negative|amounts? (?:must|required)|valid (?:amount|format))\b/,'event'],
+    ['signal-result',/\b(150|104|gateway (?:rise|number)|how much|what number|not one to one|why.*different)\b/,'signal'],
+    ['signal-controls',/\b(reset|slider|adjust|change|controls?)\b/,'signal'],
+    ['ask-data',/\b(private|privacy|store|send|save|keep|log|track|device|type)\b/,'ask'],
+    ['ask-model',/\b(ai|gemini|model|generative|how does .*work|mobile|phone|android)\b/,'ask'],
+    ['website-host',/\b(cloudflare|azure)\b.*\b(host\w*|deploy\w*|run\w*)\b|\b(host\w*|deployed|run)\b.*\b(cloudflare|website|portfolio|site|azure)\b|\bwhere (?:does|is) (?:the |this )?(?:site|portfolio|website) (?:run|hosted)\b/],
+    ['contact-flow',/\b(contact form|contact page|contact button|open email app)\b.*\b(send|work|email|message|submit)\b|\bhow does (?:the )?contact work\b/],
+    ['education',/\b(study|studied|college|university|accounting|mba|degree|school)\b(?!.*\b(certificate|certification)\b)/,'career'],
+    ['career-roles',/\b(career path|career timeline|how long has he worked|what jobs has he had|from accounting to tech)\b/],
+    ['skills-data',/\b(power bi|sql|semantic model\w*|data model\w*|reconciliation)\b/,'career'],
+    ['skills-app',/\b(react|blazor|front ?end|full stack|csharp|dotnet|rest api\w*)\b/,'career'],
+    ['demo-start',/\b(what|which|where)\b.*\b(start|try|see|look at|show)\b.*\b(first|quickly|initially)\b|\b(only have|one minute|two minutes|short tour|quick tour|first demo|best demo)\b/],
+  ];
+  const privacyScope=/\b(analytics|cookies|privacy policy|data do you collect|track visitors|opt in|opt out)\b/;
+  const careerScope=/\b(justin|palmer|resume|r[eé]sum[eé]|he|him|his|work|career|skills|uses?|experience)\b/i;
+  const unknownSpec=/\b(how many lines of code|stack overflow|github stars|monthly visitors|daily traffic|salary|phone number|exact launch date|chat history)\b/;
   let previous = [];
   function rank(q, context) {
     const text = norm(q), words = [...new Set(tokens(q))];
-    const pointedGroup = mention.find(([pattern])=>pattern.test(q))?.[1];
-    const contextGroup = pointedGroup || (followUp.test(q) && context.length===1 ? context[0].group : null);
+    const named = mention.find(([pattern])=>pattern.test(text));
+    const contextual = followUp.test(q) && context.length===1 ? context[0].group : null;
+    const group = named?.[1] || (privacyScope.test(text)?'privacy':null) || contextual || (careerScope.test(q)?'career':null);
     const directId = direct.get(text);
-    if(directId) return index.find(e=>e.id===directId);
+    if(directId) return byId.get(directId);
+    if(unknownSpec.test(text)) return null;
+    const intent = intents.find(([,p,scope])=>p.test(text)&&(!scope||scope===group));
+    if(intent) return byId.get(intent[0]);
+    // A short proper title has a real overview; a long unrecognized question that
+    // merely mentions a title is not evidence that the overview answers it.
+    if(named && (named[0].test(text) && norm(text.replace(named[0],'')).split(' ').every(w=>!w||stop.has(w)||['explain','describe','summarize','purpose','s','whats','demo','simulation','actually','exactly','overview'].includes(w)))) return byId.get(named[2]);
     const rated=index.map(e=>{
       const hits=words.filter(w=>e.terms.has(w));
       const exact=e.phrases.includes(text);
       const phrase=Math.max(0,...e.phrases.filter(p=>p.includes(' ')&&(' '+text+' ').includes(' '+p+' ')).map(p=>tokens(p).length));
       const coverage=hits.length/Math.max(1,words.length);
-      const relevant=exact||phrase>=2||hits.length>=2&&coverage>=.4||hits.length===1&&coverage>=.5&&(contextGroup===e.group||frequencies.get(hits[0])<=2);
-      const score=hits.reduce((n,w)=>n+Math.log(1+index.length/frequencies.get(w)),0)+Math.min(phrase,4)*1.1+(exact?4:0)+(contextGroup===e.group?1.7:0);
+      const relevant=exact||phrase>=2||hits.length>=2&&coverage>=.39||hits.length===1&&coverage>=.45&&(group===e.group||frequencies.get(hits[0])<=2);
+      const score=hits.reduce((n,w)=>n+Math.log(1+index.length/frequencies.get(w)),0)+Math.min(phrase,4)*1.15+(exact?4:0)+(group===e.group?1.9:0);
       return {e,score,relevant};
-    }).filter(x=>x.relevant).sort((a,b)=>b.score-a.score);
+    }).filter(x=>x.relevant&&(!named||x.e.group===group||x.e.id===named[2])).sort((a,b)=>b.score-a.score);
     if(!rated.length||rated.length>1&&rated[0].score-rated[1].score<.3) return null;
     return rated[0].e;
   }
   function lookup(q,context) {
-    const parts=q.split(/\s*(?:;|\band\b\s+|\balso\b\s+)\s*/i).filter(Boolean);
     const whole=rank(q,context);
-    if(parts.length<2||parts.length>3) return {picks:whole?[whole]:[],partial:false};
-    const split=parts.map(p=>rank(p,context));
+    if(whole?.id==='demo-compare'&&!restricted.test(q)) return {picks:[whole],partial:false};
+    const parts=q.split(/\s*(?:;|\?\s+(?=\S)|\band\s+(?=(?:what|how|why|where|who|when|which|can|does|did|is|do|will|could)\b)|\balso\s+(?=(?:what|how|why|where|who|when|which|can|does|did|is|do|will|could)\b))\s*/i).filter(Boolean);
+    if(parts.length<2||parts.length>3) return {picks:restricted.test(q)?[]:whole?[whole]:[],partial:false};
+    const split=parts.map(p=>restricted.test(p)?null:rank(p,context));
     const unique=[...new Map(split.filter(Boolean).map(e=>[e.id,e])).values()];
-    if(unique.length>=2) return {picks:unique,partial:split.some(e=>!e)};
-    if(!whole && unique.length) return {picks:unique,partial:true};
-    return {picks:whole?[whole]:unique,partial:!whole&&split.some(e=>!e)};
+    return {picks:unique,partial:unique.length>0&&split.some(e=>!e)};
   }
   const excerpts={
     experience:'IT Specialist (Business Intelligence Architect)',
@@ -128,7 +193,7 @@
     analytics:'Optional analytics starts only after you opt in.',
   };
   function render(found, label, partial=false) {
-    previous=found;
+    if(found.length) previous=found;
     target.dataset.askState=found.length?'found':'unmatched';
     mode.textContent = label;
     body.textContent = found.length ? found.map(e=>e.answer).join(' ') + (partial ? ' I couldn’t find a source for the other part.' : '') :
@@ -180,11 +245,11 @@
     if(busy) return;
     const q=raw.trim().slice(0,420);
     if(!q) {input.focus();return;}
-    if(restricted.test(q)) {render([],'Not in the portfolio');return;}
     const context=previous;
     const found=lookup(q,context);
+    if(restricted.test(q)) {render(found.picks,found.picks.length?'Portfolio match':'Not in the portfolio',found.partial);return;}
     const renderLookup=()=>render(found.picks,found.picks.length?'Portfolio match':'No clear match',found.partial);
-    if(!session) {renderLookup();return;}
+    if(!session || found.picks.length) {renderLookup();return;}
     busy=true;submit.disabled=true;target.dataset.askState='thinking';
     mode.textContent='Looking for a source…';body.textContent='';list.replaceChildren();
     const controller=new AbortController();
@@ -205,8 +270,10 @@
       const selected=ids.map(id=>entries.find(e=>e.id===id));
       if(selected.some(e=>!e)) throw new Error('Unknown source');
       // Render only the approved content; the model never supplies prose, URLs, or HTML.
-      if (!selected.length && found.picks.length) renderLookup();
-      else render(selected,selected.length?'Sources selected by on-device AI':'No source found by on-device AI',found.partial);
+      const questionWords=new Set(tokens(q));
+      const grounded=selected.filter(e=>questionWords.size&&[...tokens(e.label+' '+e.examples.join(' '))].some(w=>questionWords.has(w)));
+      if (!grounded.length) renderLookup();
+      else render(grounded,'Sources selected by on-device AI',Boolean(selected.length!==grounded.length));
     } catch {
       renderLookup();
     } finally {clearTimeout(timer);if(isolated && isolated!==session) isolated.destroy();busy=false;submit.disabled=false;}
