@@ -1,0 +1,1 @@
+{"name":"jp-portfolio-edge","private":true,"dependencies":{"@simplewebauthn/server":"13.3.0","jose":"6.3.1"}}
