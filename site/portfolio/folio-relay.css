@@ -1,0 +1,215 @@
+/* Copper joins mark changes in pace, without adding a new content section. */
+.linked-edition .folio-seam{height:clamp(.9rem,2.65vw,2rem);overflow:hidden;pointer-events:none}
+.linked-edition .folio-seam-open{position:absolute;inset:0 0 auto}
+.linked-edition .folio-seam-ask{margin-top:calc(-1 * clamp(.35rem,1vw,.85rem))}
+.linked-edition .folio-seam-close{background:none}
+.folio-seam svg{display:block;width:100%;height:100%;overflow:hidden}
+.folio-seam path{fill:none;vector-effect:non-scaling-stroke}
+.seam-etch{stroke:#c78e6661;stroke-width:1}
+.seam-pulse{stroke:#ffd09f;stroke-width:1.5;stroke-dasharray:14 86;stroke-dashoffset:100;opacity:0}
+.ask-relay{position:relative;isolation:isolate;overflow:clip}
+.ask-relay-wave{position:absolute;z-index:1;inset:7% 5% 22%;border-radius:1rem;pointer-events:none;opacity:0;
+ background:linear-gradient(102deg,transparent 29%,#e5ac6c45 48%,#fff0b675 52%,#e5ac6c36 58%,transparent 74%);
+ mix-blend-mode:screen;transform:translateX(-85%)}
+.ask-desk .ask-console{position:relative}
+.ask-desk .ask-console::after{content:"";position:absolute;pointer-events:none;inset:0;border-radius:inherit;opacity:0;
+ box-shadow:inset 0 0 0 1px #f2ae7c,0 0 1.3rem #dc986a50}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+ .folio-seam[data-current] .seam-pulse{animation:folio-seam-travel 1.22s cubic-bezier(.19,.68,.24,1) both}
+ .folio-seam-close[data-current] .seam-pulse{animation-direction:reverse}
+ .ask-desk[data-current] .ask-relay-wave{animation:folio-relay-light 1.65s .12s cubic-bezier(.21,.73,.25,1) both}
+ .ask-desk[data-current] .ask-wafer{animation:folio-wafer-light 1.32s .37s ease-out both}
+ #ask.ask-replaying .ask-relay-wave{animation:folio-answer-light 1.22s cubic-bezier(.19,.72,.28,1) both}
+ #ask[data-ask-state="found"].ask-replaying .ask-console::after{animation:folio-console-arrival .92s .18s ease-out both}
+ @keyframes folio-seam-travel{0%{stroke-dashoffset:100;opacity:0}22%{opacity:.86}76%{opacity:.69}100%{stroke-dashoffset:0;opacity:0}}
+ @keyframes folio-relay-light{0%{opacity:0;transform:translateX(-85%)}28%,63%{opacity:.84}100%{opacity:0;transform:translateX(85%)}}
+ @keyframes folio-answer-light{0%{opacity:0;transform:translateX(-85%)}32%,65%{opacity:1}100%{opacity:0;transform:translateX(85%)}}
+ @keyframes folio-wafer-light{40%{fill:#955d3c;stroke:#ffe2a8}70%{fill:#5f3f2b}100%{fill:#3b2a20}}
+ @keyframes folio-console-arrival{24%{opacity:.73}100%{opacity:0}}
+}
+@media(forced-colors:active){.folio-seam,.ask-relay-wave{display:none}}
+
+/* A single light passes through the homepage as the visitor moves. In browsers
+   without view timelines the intersection-based copper pulses above still work. */
+@supports (animation-timeline:view()) and (animation-range:cover 10% cover 90%) {
+ @media(prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .linked-edition .folio-seam{view-timeline:--folio-join block}
+  .linked-edition .folio-seam .seam-pulse{
+   stroke-width:2;stroke-dasharray:23 77;
+   animation:folio-scroll-join linear both;
+   animation-timeline:--folio-join;animation-range:cover 13% cover 81%;
+  }
+  .linked-edition .folio-seam-ask .seam-pulse{
+   animation-name:folio-scroll-join-return;
+  }
+  .linked-edition .folio-seam .seam-etch{
+   animation:folio-edge-luster linear both;
+   animation-timeline:--folio-join;animation-range:cover 18% cover 78%;
+  }
+  @keyframes folio-scroll-join{
+   0%{stroke-dashoffset:125;opacity:0}
+   20%{opacity:.95}
+   78%{opacity:.87}
+   100%{stroke-dashoffset:0;opacity:0}
+  }
+  @keyframes folio-scroll-join-return{
+   0%{stroke-dashoffset:0;opacity:0}
+   20%{opacity:.95}
+   78%{opacity:.87}
+   100%{stroke-dashoffset:125;opacity:0}
+  }
+  @keyframes folio-edge-luster{
+   0%,100%{stroke:#c78e6661}
+   45%{stroke:#f9be8cb5}
+  }
+
+  /* Light and etched artwork move; links, form fields, and text stay put. */
+  .linked-edition .opening-gallery{view-timeline:--folio-aperture block}
+  .linked-edition .opening-gallery .opening-reticle{
+   animation:folio-aperture-exit linear both;
+   animation-timeline:--folio-aperture;animation-range:exit 1% exit 83%;
+  }
+  @keyframes folio-aperture-exit{
+   0%{translate:0 0}
+   100%{translate:0 -20px;opacity:0}
+  }
+  .linked-edition .study-index li{view-timeline:--folio-row block}
+  .linked-edition .study-index[data-flow-cue] li::after{
+   animation:folio-row-travel linear both;
+   animation-timeline:--folio-row;animation-range:cover 4% cover 54%;
+   animation-delay:0s;transform-origin:right;
+  }
+  @keyframes folio-row-travel{
+   0%{transform:scaleX(.05);opacity:0}
+   45%{transform:scaleX(.63);opacity:.86}
+   100%{transform:scaleX(1);opacity:0}
+  }
+  .linked-edition #ask{view-timeline:--folio-relay block}
+  .linked-edition .ask-desk .ask-relay-wave{
+   animation:folio-relay-light linear both;
+   animation-timeline:--folio-relay;animation-range:cover 8% cover 70%;
+  }
+  .linked-edition #ask:not(.ask-replaying) .ask-engraving{
+   transform-origin:center;
+   animation:folio-relay-depth linear both;
+   animation-timeline:--folio-relay;animation-range:cover 6% cover 86%;
+  }
+  #ask.ask-replaying .ask-relay-wave{animation:folio-answer-light 1.22s cubic-bezier(.19,.72,.28,1) both}
+  @keyframes folio-relay-depth{
+   0%{transform:perspective(46rem) rotateX(11deg) scale(.955)}
+   55%{transform:perspective(46rem) rotateX(0) scale(1)}
+   100%{transform:perspective(46rem) rotateX(-8deg) scale(.98)}
+  }
+  .linked-edition .portfolio-exit-actions li{view-timeline:--folio-exit-link block}
+  .linked-edition [data-flow-cue="close"] .portfolio-exit-actions li::after{
+   animation:folio-row-travel linear both;
+   animation-timeline:--folio-exit-link;animation-range:cover 4% cover 57%;
+  }
+ }
+}
+
+/* The conductor is laid over the exact gap between the artwork and the index.
+   No loading screen, pinned scroll, additional controls or third-party assets. */
+.folio-crossing{display:none}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+ .linked-edition #main{position:relative;isolation:isolate}
+ .folio-crossing[data-ready]{
+  display:block;position:absolute;inset:0 auto auto 0;width:100%;height:var(--crossing-height,0px);
+  z-index:3;overflow:hidden;pointer-events:none;
+ }
+ .folio-crossing path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+ .crossing-etch{stroke:#b587675e;stroke-width:1;opacity:calc(var(--crossing,0) * .8)}
+ .crossing-ink{
+  stroke:#dba177;stroke-width:1.35;stroke-dasharray:100 100;
+  stroke-dashoffset:calc(100 * (1 - var(--crossing,0)));opacity:.82;
+ }
+ .crossing-head{
+  stroke:#ffe5bd;stroke-width:2.4;stroke-dasharray:9 100;
+  stroke-dashoffset:calc(9 - 100 * var(--crossing,0));opacity:var(--crossing-head,0);
+ }
+ .crossing-port{fill:#211e1c;stroke:#f3ba8e;stroke-width:1.25;opacity:var(--crossing-port,0)}
+ .folio-seam-open[data-conducting] .seam-etch{stroke:#e7b18a}
+}
+
+/* Desktop plates share a single gallery recess beside the three link rows.
+   The row underlight stays in flow so it cannot relocate that recess. */
+@media(min-width:900px) and (hover:hover) and (pointer:fine){
+ .linked-edition .gallery-world .study-index li{position:static}
+ .linked-edition .gallery-world .study-index li::after{
+  display:block;position:relative;inset:auto;margin-block-start:-1px;
+ }
+}
+
+/* Align the index title, assistant introduction and closing invitation on the
+   same editorial rail. Keep the interactive surfaces distinct from the wall. */
+.linked-edition {
+ --folio-h2: clamp(2.45rem,4.9vw,5.3rem);
+ --folio-chapter-space:clamp(2.5rem,5.6vw,5.6rem);
+}
+.linked-edition .gallery-world .studio-exhibits{padding-block:var(--folio-chapter-space)}
+.linked-edition .study-index h2.index-label,
+.linked-edition .ask-intro h2,
+.linked-edition .portfolio-exit h2{
+ color:#fff1df;font:400 var(--folio-h2)/.98 var(--serif);
+ letter-spacing:-.043em;text-wrap:balance;text-transform:none;
+}
+.linked-edition .study-index h2.index-label{
+ display:block;padding:0 0 clamp(.9rem,2vw,1.7rem);
+ border-color:#c397715e;
+}
+.linked-edition .study-index strong{
+ font-size:clamp(1.02rem,1.5vw,1.24rem);
+ letter-spacing:-.016em;
+}
+.linked-edition .study-index small{color:#dfcebb}
+.linked-edition .study-index .index-plate{border-color:#b187655e}
+.linked-edition .gallery-world .ask-portfolio{
+ padding-block:var(--folio-chapter-space);
+}
+.linked-edition .gallery-world .ask-desk{
+ padding:0;overflow:visible;align-items:center;
+ border:0;border-radius:0;background:none;box-shadow:none;
+}
+.linked-edition .gallery-world .ask-desk::before{display:none}
+.linked-edition .gallery-world .ask-desk::after{
+ inset:0 0 auto auto;width:52%;height:1px;
+ opacity:.55;
+}
+.linked-edition .ask-intro h2{max-width:13ch;margin:.55rem 0 .85rem}
+.linked-edition .ask-intro > p:not(.ask-kicker){max-width:33ch;line-height:1.55}
+.linked-edition .ask-intro .ask-kicker,
+.linked-edition .portfolio-exit-kicker{
+ color:#eac09e;font:640 .875rem/1.45 var(--sans);letter-spacing:.08em;
+ text-transform:none;
+}
+.linked-edition .ask-console{
+ padding:clamp(.9rem,2.15vw,1.65rem);
+ border-color:#c19a766c;border-radius:.8rem;
+ background:linear-gradient(154deg,#24302a,#171f1a 70%);
+ box-shadow:inset 0 1px #ffe1bf21,0 16px 32px -18px #050c09;
+}
+.linked-edition .ask-input-row input{min-height:3rem}
+.linked-edition .ask-console:focus-within{border-color:#dfad859c}
+.linked-edition .portfolio-exit-inner{padding-block:var(--folio-chapter-space)}
+.linked-edition .portfolio-exit-actions{max-width:none}
+.linked-edition .portfolio-exit-actions a{
+ min-height:3.8rem;padding-inline:.65rem;
+}
+.linked-edition .portfolio-exit h2{max-width:13ch}
+@media(min-width:900px){
+ .linked-edition .gallery-world .ask-desk,
+ .linked-edition .portfolio-exit-inner{grid-template-columns:minmax(0,45fr) minmax(0,52fr);column-gap:3%}
+}
+@media(max-width:690px){
+ .linked-edition .gallery-world .ask-desk{gap:1.2rem}
+ .linked-edition .gallery-world .ask-desk::after{display:none}
+ .linked-edition .ask-relay{margin-block-start:.9rem}
+ .linked-edition .portfolio-exit-actions{margin-top:.35rem}
+}
+@media(forced-colors:active){
+ .linked-edition .study-index h2.index-label,
+ .linked-edition .ask-intro h2,.linked-edition .portfolio-exit h2,
+ .linked-edition .ask-intro .ask-kicker,.linked-edition .portfolio-exit-kicker,
+ .linked-edition .study-index small{color:CanvasText}
+ .linked-edition .ask-console{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none}
+}

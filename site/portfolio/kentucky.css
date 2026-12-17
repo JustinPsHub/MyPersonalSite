@@ -1,0 +1,499 @@
+/* Two clear choices; the button names the choice it opens. */
+.enhanced .public-head .header #theme{
+ --theme-swatch:#3264ed;
+ display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:.36rem;
+ width:auto;min-width:44px;min-height:44px;padding:0 .8rem;border-radius:999px;
+ font:650 .875rem/1 var(--sans);white-space:nowrap;
+}
+.enhanced[data-palette=uk] .public-head .header #theme{--theme-swatch:#d5916e}
+.enhanced .public-head .header #theme::before{
+ width:.55rem;height:.55rem;flex:none;border:0;background:var(--theme-swatch);
+ outline:1px solid currentColor;outline-offset:1px;transform:none;
+}
+.enhanced .public-head .header #theme:hover{border-color:var(--brand);background:#ffffff0a}
+@media(max-width:360px){.enhanced .public-head .header #theme{padding-inline:.55rem;font-size:.8125rem}}
+
+@media(forced-colors:none) {
+ :root[data-theme=dark][data-palette=uk]{
+  --uk-blue:#0033a0;--uk-ice:#e7efff;--uk-silver:#a5c3ff;
+  --paper:#080f2a;--panel:#14244e;--type:#f8faff;--subtype:#cad8f2;
+  --rule:#4a608e;--brand:#aac6ff;--brand-hover:#e4efff;--inverse:#09122d;
+  --bg:#080f2a;--surface:#14244e;--ink:#f8faff;--muted:#cad8f2;
+  --line:#4a608e;--soft:#182f63;--accent:#adc7ff;
+  --node:#14244e;
+ }
+ [data-palette=uk] .edition ::selection{color:white;background:var(--uk-blue)}
+ [data-palette=uk] .index-edition .public-head.masthead{
+  --arrival-ink:#fff;--arrival-muted:#dbe7ff;--arrival-copper:#adc7ff;--arrival-seam:#39568f;
+  background:linear-gradient(100deg,#09173a,#081127 66%,#142d69);
+ }
+ [data-palette=uk] .index-edition .public-head .brand-mark{
+  background:linear-gradient(145deg,#fff,#c5d8ff 42%,#6598ff);
+ }
+ [data-palette=uk] .public-head .header #theme{border-color:#627eb6}
+ [data-palette=uk] .index-edition .studio-opening{
+  --stage-background:#091736;--stage-type:#fff;--stage-metal:#c7dbff;
+  background:linear-gradient(112deg,#0a1739,#0b2050 53%,var(--uk-blue) 145%);
+  border-color:#4771be;
+ }
+ [data-palette=uk] .index-edition .studio-opening::before{
+  background:radial-gradient(ellipse at 75% 51%,#2467ff79 0%,#245eff35 43%,transparent 72%);
+ }
+ [data-palette=uk] .index-edition .studio-opening .opening-gallery{color:#dbe8ff}
+ [data-palette=uk] .opening-light{background:radial-gradient(ellipse at center,#386bfc68,transparent 66%)}
+ [data-palette=uk] .opening-art :is(.opening-depth,.opening-embers,.opening-reticle,.opening-scale){
+  filter:grayscale(1) sepia(.23) hue-rotate(177deg) saturate(2.8);
+ }
+ [data-palette=uk] .opening-art>img{
+  filter:grayscale(1) sepia(.25) hue-rotate(179deg) saturate(3.8);
+ }
+ [data-palette=uk] #copper-face stop:nth-child(1){stop-color:#122044}
+ [data-palette=uk] #copper-face stop:nth-child(2){stop-color:#2350ad}
+ [data-palette=uk] #copper-face stop:nth-child(3){stop-color:#4f7ad9}
+ [data-palette=uk] #copper-face stop:nth-child(4){stop-color:#91b5ff}
+ [data-palette=uk] #copper-face stop:nth-child(5){stop-color:#f7fbff}
+ [data-palette=uk] #copper-face stop:nth-child(6){stop-color:#adcaff}
+ [data-palette=uk] #copper-face stop:nth-child(7){stop-color:#3b66bc}
+ [data-palette=uk] #copper-edge stop:nth-child(1){stop-color:#edf6ff}
+ [data-palette=uk] #copper-edge stop:nth-child(2){stop-color:#94bbff}
+ [data-palette=uk] #copper-edge stop:nth-child(3){stop-color:#456cc9}
+ [data-palette=uk] #copper-edge stop:nth-child(4){stop-color:#1b356a}
+ [data-palette=uk] #copper-edge stop:nth-child(5){stop-color:#2d4d89}
+ [data-palette=uk] .index-edition .opening-art .copper-face{stroke:#b8d3ff}
+ [data-palette=uk] .index-edition .opening-art .copper-edge{stroke:#4d70bc}
+ [data-palette=uk] .index-edition .opening-art .copper-seam{stroke:#eff6ff}
+ [data-palette=uk] .index-edition .opening-art :is(.copper-specular,.copper-ground,.copper-brush){
+  filter:grayscale(1) sepia(.2) hue-rotate(174deg) saturate(3);
+ }
+ [data-palette=uk] .index-edition .gallery-world{
+  background:radial-gradient(ellipse at 94% 20%,#284a9c55,transparent 42%),
+   linear-gradient(#101e42,#0d1b3e 52%,#0a1531);
+ }
+ [data-palette=uk] .index-edition .gallery-world::before{
+  background:radial-gradient(ellipse 72% 28% at 58% 18%,#5985fa35,transparent),
+   radial-gradient(ellipse 54% 23% at 48% 53%,#739aff20,transparent);
+ }
+ [data-palette=uk] .folio-crossing :is(.crossing-ink,.crossing-port){stroke:#9ebbff}
+ [data-palette=uk] .folio-crossing .crossing-port{fill:#0a1738}
+ [data-palette=uk] .folio-crossing .crossing-head{stroke:#ebf5ff}
+ [data-palette=uk] .folio-crossing .crossing-etch{stroke:#6b8dce90}
+ [data-palette=uk] :is(.folio-seam,.folio-current,.index-plate,.ask-relay){
+  filter:grayscale(1) sepia(.25) hue-rotate(179deg) saturate(3.4);
+ }
+ [data-palette=uk] .linked-edition :is(.study-index h2.index-label,.ask-intro h2,.portfolio-exit h2){color:#fff}
+ [data-palette=uk] .linked-edition .study-index{
+  --index-rule:#7994c06c;--index-light:#c2d7ff;
+ }
+ [data-palette=uk] .linked-edition :is(.index-label,.index-plate,.portfolio-exit-actions,.portfolio-exit-actions li){border-color:#7897cc66}
+ [data-palette=uk] .linked-edition :is(.study-index small,.index-number,.portfolio-exit-actions small){color:#cad9f5}
+ [data-palette=uk] .linked-edition :is(.ask-intro .ask-kicker,.portfolio-exit-kicker,.exit-arrow){color:#b8ceff}
+ [data-palette=uk] .linked-edition .ask-desk{
+  --ask-ink:#f8faff;--ask-muted:#ccdaf4;--ask-copper:#c4d9ff;--ask-rail:#6384c6;
+ }
+ [data-palette=uk] .linked-edition .ask-console{
+  border-color:#6c91d890;background:linear-gradient(150deg,#1b3268,#101e43 72%);
+  box-shadow:inset 0 1px #c6d9ff3b,0 16px 32px -18px #030916;
+ }
+ [data-palette=uk] .linked-edition .ask-console:focus-within{border-color:#abc9ff}
+ [data-palette=uk] .ask-input-row input{color:#fff;background:#0a1531;border-color:#83a4e5}
+ [data-palette=uk] .ask-input-row input:focus{background:#101f44;border-color:#d6e5ff}
+ [data-palette=uk] .edition .ask-console .ask-submit{
+  color:#fff;background:var(--uk-blue);border-color:#739cff;
+ }
+ [data-palette=uk] .edition .ask-console .ask-submit:hover:not(:disabled){
+  color:#fff;background:#1645b8;border-color:#b8d2ff;
+ }
+ [data-palette=uk] .ask-console :is(button,input,a,summary):focus-visible{outline-color:#e1edff}
+ [data-palette=uk] .ask-answer :is(li,blockquote){border-color:#7095dc80;background:#8fb6ff12}
+ [data-palette=uk] .ask-answer summary::before{border-color:#acc6fa}
+ [data-palette=uk] .ask-input-row::after{background:linear-gradient(90deg,#4c74cb,#dcedff)}
+ [data-palette=uk] .portfolio-exit{
+  background:radial-gradient(ellipse at 32% 47%,#21448155,transparent 60%),#0a1531;color:#f5f9ff
+ }
+ [data-palette=uk] .portfolio-footing{background:#09132a;color:#f5f9ff}
+ [data-palette=uk] .portfolio-footing .public-foot a{color:#dce8ff}
+ [data-palette=uk] .portfolio-exit-actions svg{stroke:#aecaff}
+ [data-palette=uk] .portfolio-exit-actions a:is(:hover,:focus-visible){color:#f3f7ff;background:#8bb2ff14}
+ [data-palette=uk] .linked-edition :is(.portfolio-exit,.ask-desk)::after,
+ [data-palette=uk] .linked-edition :is(.portfolio-exit-actions,.study-index) li::after{
+  filter:grayscale(1) sepia(.26) hue-rotate(179deg) saturate(3.2);
+ }
+}
+@media(forced-colors:active){
+ .enhanced .public-head .header #theme::before{background:ButtonText;outline-color:ButtonText}
+}
+
+/* Quiet, original fan details. Each motion track is paused and sampled at
+   the current scroll position by uk-scroll.js; time alone never advances it. */
+.uk-moment{display:none}
+@media(forced-colors:none){
+ [data-palette=uk] .linked-edition :is(.study-index,.portfolio-exit-inner){position:relative}
+ [data-palette=uk] .uk-moment{
+  display:block;position:absolute;pointer-events:none;color:#c7ddff;
+  width:clamp(5rem,11vw,10rem);height:auto;
+ }
+ [data-palette=uk] .uk-swish{inset:0 1rem auto auto;opacity:.83}
+ [data-palette=uk] .uk-stadium{
+  inset:.4rem .5rem auto auto;opacity:.78;width:clamp(5.5rem,12vw,11rem);
+ }
+ .uk-moment :is(path,ellipse){fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+ .uk-moment .uk-ghost{opacity:.65}
+ .uk-moment .uk-shot-arc{stroke-dasharray:2 5;opacity:.26}
+ .uk-net{opacity:.69;transform-origin:110px 41px}
+ .uk-moment .uk-rim{stroke:#e3efff;stroke-width:1.6}
+ .uk-basketball{transform:translate(110px,59px)}
+ .uk-basketball circle,.uk-football path:first-child{fill:#bad9ff;stroke:#ecf6ff;stroke-width:1}
+ .uk-moment :is(.uk-basketball,.uk-football) path:last-child{stroke:#173369;stroke-width:.95}
+ .uk-rim-glow,.uk-cheer{opacity:0}
+ .uk-moment .uk-field{stroke:#8fb5f8}
+ .uk-moment .uk-crowd{stroke:#e1efff;stroke-width:2;opacity:.48}
+ .uk-football{transform:translate(139px,57px) rotate(-19deg)}
+ @media(max-width:690px){
+  [data-palette=uk] .uk-swish{inset:.14rem .14rem auto auto;width:4.85rem;opacity:.92}
+  [data-palette=uk] .linked-edition .study-index h2.index-label{padding-inline-end:5.2rem}
+  [data-palette=uk] .uk-stadium{inset:.14rem .15rem auto auto;width:5.7rem}
+ }
+ @media(prefers-reduced-motion:no-preference){
+  [data-palette=uk][data-uk-scroll] .uk-swish .uk-basketball{animation:uk-swish 1.48s calc(.18s - var(--uk-time,0s)) linear both paused}
+  [data-palette=uk][data-uk-scroll] .uk-swish .uk-net{animation:uk-net 1.48s calc(.18s - var(--uk-time,0s)) both paused}
+  [data-palette=uk][data-uk-scroll] .uk-swish .uk-rim-glow{animation:uk-rim 1.48s calc(.18s - var(--uk-time,0s)) both paused}
+  [data-palette=uk][data-uk-scroll] .uk-stadium .uk-football{animation:uk-touchdown 1.64s calc(.12s - var(--uk-time,0s)) both paused}
+  [data-palette=uk][data-uk-scroll] .uk-stadium .uk-crowd{animation:uk-crowd 1.64s calc(.12s - var(--uk-time,0s)) both paused}
+  [data-palette=uk][data-uk-scroll] .uk-stadium .uk-crowd-middle{animation-delay:calc(.20s - var(--uk-time,0s))}
+  [data-palette=uk][data-uk-scroll] .uk-stadium .uk-crowd-right{animation-delay:calc(.28s - var(--uk-time,0s))}
+  [data-palette=uk][data-uk-scroll] .uk-stadium .uk-cheer{animation:uk-cheer 1.64s calc(.12s - var(--uk-time,0s)) both paused;transform-origin:95px 49px}
+  @keyframes uk-swish {
+   0%{transform:translate(18.00px,52.00px) rotate(0.0deg);opacity:0}
+   5.75%{transform:translate(27.25px,38.76px) rotate(26.0deg);opacity:1}
+   11.5%{transform:translate(36.34px,27.67px) rotate(52.0deg)}
+   17.25%{transform:translate(45.39px,18.90px) rotate(78.0deg)}
+   23%{transform:translate(54.50px,12.62px) rotate(104.0deg)}
+   28.75%{transform:translate(63.80px,9.02px) rotate(130.0deg)}
+   34.5%{transform:translate(73.41px,8.27px) rotate(156.0deg)}
+   40.25%{transform:translate(83.43px,10.53px) rotate(182.0deg)}
+   46%{transform:translate(94.00px,16.00px) rotate(208.0deg)}
+   49.25%{transform:translate(99.12px,20.06px) rotate(219.5deg)}
+   52.5%{transform:translate(103.50px,25.25px) rotate(231.0deg)}
+   55.75%{transform:translate(107.12px,31.56px) rotate(242.5deg)}
+   59%{transform:translate(110.00px,39.00px) rotate(254.0deg)}
+   67%{transform:translate(110px,48px) rotate(275deg)}
+   77%{transform:translate(109.3px,58px) rotate(302deg)}
+   91%,100%{transform:translate(110px,59px) rotate(309deg)}
+  }
+  @keyframes uk-net {0%,56%,100%{transform:scale(1)}67%{transform:scale(.84,1.18)}79%{transform:scale(1.05,.95)}}
+  @keyframes uk-rim {0%,57%,91%,100%{opacity:0}64%{opacity:.82}}
+  @keyframes uk-touchdown{
+   0%{transform:translate(49px,58px) rotate(4deg);opacity:0}
+   14%{transform:translate(68px,56px) rotate(-7deg);opacity:1}
+   47%{transform:translate(125px,51px) rotate(-22deg)}
+   58%,100%{transform:translate(139px,57px) rotate(-19deg);opacity:1}
+  }
+  @keyframes uk-crowd {0%,48%,100%{opacity:.48;transform:translateY(0)}58%{opacity:1;transform:translateY(-2px)}69%{opacity:.72;transform:translateY(0)}79%{opacity:.94;transform:translateY(-1px)}}
+  @keyframes uk-cheer {0%,49%,100%{opacity:0;transform:scale(.68)}65%{opacity:.8;transform:scale(1)}83%{opacity:.28;transform:scale(1.06)}}
+ }
+
+ /* Reuse the chosen theme in workspaces without repainting meaning-bearing
+    success/failure colors in their interactive demonstrations. */
+ :root[data-theme=dark][data-palette=uk] body:is(.atlas-page,.event-page){
+  --bg:#080f2a;--surface:#14244e;--ink:#f8faff;--muted:#cad8f2;
+  --line:#4a608e;--soft:#182f63;--accent:#adc7ff;
+  --node:#14244e;
+  color:var(--ink);background:var(--bg);
+ }
+ [data-palette=uk] .audit-page{
+  --audit-ink:#f6f9ff;--audit-paper:#080f2a;--audit-panel:#14244e;
+  --audit-line:#617ead;--audit-accent:#adc7ff;--audit-muted:#d0def8;
+  background:var(--audit-paper);color:var(--audit-ink);
+ }
+ [data-palette=uk] .folio-close{
+  --folio-type:#f6f9ff;--folio-muted:#cedbf8;--folio-copper:#acc7fb;
+  background:radial-gradient(ellipse at 4% 0%,#253f82,#14244e 50%,#0c1837);
+  border-color:#5874a6;
+ }
+ [data-palette=uk] .folio-close a{border-color:#6380b5;background:#0d1a3ab0}
+ [data-palette=uk] .folio-close a:hover{background:#203c78}
+}
+
+/* Details that reward a second look, not new features to navigate around. */
+.uk-footnote{display:none}
+[data-palette=uk] .uk-footnote{
+ display:block;position:relative;
+ color:#c7d8f5;font:500 .875rem/1.5 var(--sans);
+}
+[data-palette=uk] .uk-footnote summary{
+ cursor:pointer;min-height:44px;display:flex;align-items:center;gap:.55rem;
+}
+.uk-footnote summary::-webkit-details-marker{display:none}
+.uk-footnote summary::before{
+ content:"+";font-size:1rem;color:#b6ceff;line-height:1;
+}
+.uk-footnote[open] summary::before{content:"−"}
+.uk-footnote summary:focus-visible{outline:2px solid #d7e6ff;outline-offset:2px}
+.uk-footnote p{
+ margin:.1rem 0 .8rem;padding:.7rem .85rem;max-width:38ch;
+ border-inline-start:1px solid #6786bf;background:#a4c3ff10;border-radius:0 .32rem .32rem 0;
+}
+.public-foot .uk-footnote p a{display:inline;min-height:0;text-decoration:underline;text-underline-offset:.2em}
+@media(min-width:720px){
+ .linked-edition .portfolio-footing .uk-footnote[open]{flex-basis:100%}
+}
+@media(forced-colors:none){
+ .uk-moment .uk-rafters{opacity:.52}
+ .uk-moment .uk-scoreboard{opacity:.66}
+ .uk-scoreboard rect{fill:#0b1738;stroke:#a8c6fa;stroke-width:.8}
+ .uk-scoreboard text{fill:#dfebff;font:620 8px/1 var(--sans);letter-spacing:.035em}
+ @media(prefers-reduced-motion:no-preference){
+  [data-palette=uk][data-uk-scroll] .uk-swish .uk-rafters{animation:uk-pennants 1.48s calc(.18s - var(--uk-time,0s)) both paused}
+  @keyframes uk-pennants {0%,58%,100%{opacity:.52}70%{opacity:.9}}
+ }
+}
+@media(forced-colors:active){
+ .uk-footnote,.uk-footnote summary::before{color:CanvasText}
+ .uk-footnote p{border-color:CanvasText;background:Canvas}
+ .uk-footnote p a{color:LinkText}
+}
+
+/* Reflections are deliberately brief; no extra animation loops. */
+.uk-title-banner{opacity:.83;transform-box:fill-box;transform-origin:50% 0}
+.uk-title-banner .uk-banner-rod{stroke:#abc6f5;stroke-width:1.05}
+.uk-title-banner .uk-banner-cloth{fill:#1243a1;stroke:#96bcff;stroke-width:1.1}
+.uk-title-banner .uk-banner-hem{stroke:#dce9ff;stroke-width:.58;opacity:.63}
+.uk-title-banner text{fill:#f2f7ff;font:700 8.7px/1 var(--sans);font-variant-numeric:tabular-nums}
+.uk-title-banner .uk-banner-caption{font-size:4.7px;letter-spacing:.1em}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+ [data-palette=uk][data-uk-scroll] .uk-swish .uk-title-banner{
+  animation:uk-banner-settle 1.05s calc(1.15s - var(--uk-time,0s)) ease-in-out both paused;
+ }
+ [data-palette=uk][data-uk-scroll] .uk-stadium .uk-scoreboard .uk-score-year{
+  animation:uk-score-wake .76s calc(1.10s - var(--uk-time,0s)) ease-out both paused;
+ }
+ [data-palette=uk][data-uk-scroll] .uk-footnote[open] summary::before{
+  animation:uk-footnote-mark .38s calc(0s - var(--uk-time,0s)) ease-out both paused;
+ }
+ @keyframes uk-banner-settle{
+  0%,100%{transform:rotate(0);opacity:.83}
+  30%{transform:rotate(-3.5deg);opacity:1}
+  65%{transform:rotate(1.45deg);opacity:.89}
+ }
+ @keyframes uk-score-wake{0%,100%{opacity:1}24%,66%{opacity:0}}
+ @keyframes uk-footnote-mark{0%{transform:translateX(-2px);opacity:.5}100%{transform:none;opacity:1}}
+}
+
+/* The tiny court and field remain drawings. All years are readable in the
+   optional footer display, including the different standing of the 1950 claim. */
+.uk-backboard-label,.uk-field-banner text{fill:#d7e8ff;font:660 6px/1 var(--sans);letter-spacing:.08em}
+.uk-field-banner .uk-field-banner-cloth{fill:#123774;stroke:#9ebeff;stroke-width:.9}
+.uk-field-banner{transform-box:fill-box;transform-origin:50% 0;opacity:.8}
+.uk-trophy-case{width:min(100%,38rem);padding:clamp(.72rem,2.1vw,1.35rem);border:1px solid #86a7dd56;border-radius:.7rem;background:#101f43}
+.uk-trophy-case section{margin-block:.85rem 0}
+.uk-trophy-case section h3{margin:0 0 .55rem;color:#e4edff;font:650 .875rem/1.4 var(--sans)}
+.uk-arena-marquee{display:flex;align-items:center;gap:.7rem;padding-bottom:.65rem;border-bottom:1px solid #89a7dc51}
+.uk-arena-marquee svg{display:block;width:clamp(4.5rem,12vw,7.3rem);flex:none;fill:none;stroke:#b1caff;stroke-width:1.05;stroke-linejoin:round}
+.uk-entry-light{stroke:#e0efff}
+.uk-arena-marquee small{display:block;color:#c2d5f5;font-size:.8rem}
+.public-foot .uk-arena-marquee a{min-height:2rem;font:400 1.45rem/1 var(--serif)}
+.uk-trophy-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(.3rem,1vw,.65rem)}
+.uk-gridiron-title{display:grid;grid-template-columns:3.2rem minmax(0,1fr);align-items:center;column-gap:.7rem}
+.uk-gridiron-title .uk-trophy-row{display:block}
+.uk-trophy-case p{background:none;border:0;margin:0;padding:0}
+.uk-trophy-case .uk-case-history{margin-top:.85rem;padding-top:.75rem;border-top:1px solid #89a7dc51}
+.public-foot .uk-case-source{font-size:.81rem;text-decoration:underline;text-underline-offset:.19em}
+@media(max-width:540px){.uk-trophy-row{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+ [data-palette=uk][data-uk-scroll] .uk-stadium .uk-field-banner{animation:uk-banner-settle 1.05s calc(1.10s - var(--uk-time,0s)) ease-in-out both paused}
+ [data-palette=uk][data-uk-scroll] .uk-footnote[open] .uk-entry-light{animation:uk-marquee .63s calc(0s - var(--uk-time,0s)) ease-out both paused}
+ @keyframes uk-marquee{0%,100%{opacity:.6}42%{opacity:1;stroke:#fff}}
+}
+@media(forced-colors:active){
+ .uk-trophy-case,.uk-trophy-row li{background:Canvas;color:CanvasText;border:1px solid CanvasText}
+ .uk-trophy-case section h3,.uk-arena-marquee small{color:CanvasText}
+ .uk-arena-marquee svg,.uk-entry-light{stroke:CanvasText}
+}
+
+/* Woven banners sit on the same rail; the inner edge reads as stitched
+   binding rather than a button. The cloth catches light once when opened. */
+.uk-trophy-row li{
+ --banner-delay:0ms;
+ --cloth-light:linear-gradient(115deg,transparent 36%,#dbe9ff24 48%,transparent 63%);
+ --cloth-stitch:repeating-linear-gradient(90deg,#d9e9ffb0 0 2px,#98bdfc40 2px 4px);
+ --cloth-fold:linear-gradient(90deg,#102660 0%,#184089 10%,#0033a0 48%,#214fa3 73%,#10265b 100%);
+ --cloth-grain:repeating-linear-gradient(0deg,transparent 0 2px,#c1d6ff16 2px 3px);
+ display:grid;place-items:center;position:relative;min-height:clamp(3.15rem,7.5vw,4.3rem);
+ padding:.45rem .12rem .72rem;border-radius:.12rem .12rem 0 0;
+ background:var(--cloth-light) 100% 0/240% 100% no-repeat,
+            var(--cloth-stitch) center .35rem/calc(100% - .65rem) 1px no-repeat,
+            var(--cloth-grain),var(--cloth-fold);
+ color:#fff;font:680 clamp(.82rem,1.42vw,1.07rem)/1 var(--sans);
+ font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #041335;
+ clip-path:polygon(0 0,100% 0,100% 81%,50% 100%,0 81%);
+ transform-origin:center top;
+}
+.uk-trophy-row li::after{
+ content:"";position:absolute;inset:.54rem .2rem .42rem;pointer-events:none;
+ border-inline:1px dashed #c7dcff44;
+}
+.uk-trophy-row li:nth-child(2){--banner-delay:52ms}
+.uk-trophy-row li:nth-child(3){--banner-delay:104ms}
+.uk-trophy-row li:nth-child(4){--banner-delay:156ms}
+.uk-trophy-row li:nth-child(5){--banner-delay:208ms}
+.uk-trophy-row li:nth-child(6){--banner-delay:260ms}
+.uk-trophy-row li:nth-child(7){--banner-delay:312ms}
+.uk-trophy-row li:nth-child(8){--banner-delay:364ms}
+.uk-gridiron-title li{--banner-delay:210ms}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+ [data-palette=uk][data-uk-scroll] .uk-footnote[open] .uk-trophy-row li{
+  animation:uk-fabric-light .72s calc(var(--banner-delay) - var(--uk-time,0s)) cubic-bezier(.24,.65,.29,1) both paused;
+ }
+ @keyframes uk-fabric-light{
+  0%{transform:perspective(18rem) rotateX(19deg);opacity:.7;background-position:100% 0,center .35rem,0 0,0 0}
+  43%{transform:perspective(18rem) rotateX(-4deg);opacity:1}
+  70%{transform:perspective(18rem) rotateX(1.5deg);background-position:15% 0,center .35rem,0 0,0 0}
+  100%{transform:none;opacity:1;background-position:0 0,center .35rem,0 0,0 0}
+ }
+}
+@media(forced-colors:active){
+ .uk-trophy-row li{background:Canvas;color:CanvasText;border:1px solid CanvasText;text-shadow:none;clip-path:none}
+ .uk-trophy-row li::after{display:none}
+}
+
+/* The arena gets a legible name in the Work section, outside the hidden
+   trophy case. The footer seal is the real outline, not an extra CTA. */
+.uk-work-detail,.uk-state-etch{display:none}
+[data-palette=uk] .uk-work-detail{
+ display:flex;align-items:center;gap:clamp(.55rem,2vw,1.5rem);
+ position:absolute;inset:-.45rem 0 auto auto;max-width:49%;
+}
+[data-palette=uk] .uk-work-detail .uk-swish{
+ position:static;inset:auto;width:clamp(5rem,8vw,8.2rem);flex:none;
+}
+.uk-rupp-etching{
+ margin:0;display:flex;min-width:0;align-items:center;gap:clamp(.45rem,1vw,.8rem);
+ color:#cbdfff;
+}
+.uk-rupp-etching svg{
+ display:block;width:clamp(4.15rem,8.5vw,8.4rem);flex:none;
+ stroke:#aac8ff;fill:none;stroke-width:1;stroke-linejoin:round;
+}
+.uk-rupp-etching figcaption{white-space:nowrap;font:640 .85rem/1.2 var(--sans)}
+.uk-rupp-foundation{opacity:.67}
+.uk-rupp-etching .uk-rupp-glass{fill:#3968d846;stroke:#a0beff;opacity:.88}
+.uk-rupp-frame{opacity:.65}
+.uk-rupp-entry{fill:#bcd3ff44;stroke:#e7f1ff;opacity:.79}
+.uk-rupp-sheen{opacity:0;stroke:#ecf6ff;stroke-width:1.65;stroke-dasharray:19 81;stroke-dashoffset:100}
+[data-palette=uk] .uk-footnote summary .uk-state-etch{
+ display:block;flex:none;width:2.55rem;height:auto;color:#bad3ff;
+}
+.uk-state-etch path{fill:#6a8ee123;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round}
+.uk-state-etch circle{fill:#e8f4ff;stroke:#102c66;stroke-width:.7}
+[data-palette=uk] .uk-footnote summary::before{display:none}
+@media(max-width:850px){
+ [data-palette=uk] .uk-work-detail{
+  position:static;inset:auto;max-width:none;justify-content:space-between;margin:.45rem 0 .48rem;
+ }
+ [data-palette=uk] .linked-edition .study-index h2.index-label{padding-inline-end:0}
+ [data-palette=uk] .uk-work-detail .uk-swish{width:clamp(5rem,21vw,7rem)}
+ .uk-rupp-etching svg{width:clamp(4.15rem,17vw,6.2rem)}
+}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+ [data-palette=uk][data-uk-scroll] .study-index .uk-rupp-sheen{animation:uk-rupp-light 1.4s calc(.30s - var(--uk-time,0s)) ease-out both paused}
+ [data-palette=uk][data-uk-scroll] .uk-footnote[open] .uk-state-line{animation:uk-outline-reveal .57s calc(0s - var(--uk-time,0s)) ease-out both paused}
+ @keyframes uk-rupp-light{
+  0%{stroke-dashoffset:100;opacity:0}
+  25%,64%{opacity:.8}
+  100%{stroke-dashoffset:0;opacity:0}
+ }
+ @keyframes uk-outline-reveal{
+  from{stroke-dasharray:100;stroke-dashoffset:100}
+  to{stroke-dasharray:100;stroke-dashoffset:0}
+ }
+}
+@media(forced-colors:active){
+ [data-palette=uk] .uk-rupp-etching{color:CanvasText}
+ .uk-rupp-etching :is(svg,path){stroke:CanvasText;fill:none}
+ [data-palette=uk] .uk-footnote summary .uk-state-etch{color:CanvasText}
+}
+
+/* Unlettered architecture and short motion cues carry the references. */
+.uk-rupp-etching svg{width:clamp(5.3rem,11.5vw,10.25rem)}
+.uk-rupp-etching .uk-rupp-glass{fill:url(#arena-window-tone);stroke:#a0beff}
+.uk-rupp-etching .uk-rupp-wing{fill:#284d983b;stroke:#9ab7f065}
+.uk-rupp-etching .uk-rupp-plaza{stroke:#a2bff07a;stroke-dasharray:1 3}
+.uk-rupp-etching .uk-rupp-reflection{fill:url(#arena-glass-light);stroke:none;opacity:0}
+.uk-moment :is(.uk-shot-light,.uk-stadium-wake){
+ stroke:#c9e0ff;stroke-width:1.45;opacity:0;
+ stroke-dasharray:19 81;stroke-dashoffset:100;
+}
+.uk-state-etch .uk-lexington-ping{
+ fill:none;stroke:#cee5ff;stroke-width:.95;opacity:0;
+ transform-box:fill-box;transform-origin:center;
+}
+@media(max-width:850px){
+ .uk-rupp-etching svg{width:clamp(5.3rem,22vw,8.6rem)}
+}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+ [data-palette=uk][data-uk-scroll] .study-index .uk-rupp-reflection{animation:uk-window-scan 1.18s calc(.42s - var(--uk-time,0s)) linear both paused}
+ [data-palette=uk][data-uk-scroll] .uk-swish .uk-shot-light{animation:uk-flight-trace .84s calc(.25s - var(--uk-time,0s)) linear both paused}
+ [data-palette=uk][data-uk-scroll] .uk-stadium .uk-stadium-wake{animation:uk-flight-trace .78s calc(.94s - var(--uk-time,0s)) linear both paused}
+ [data-palette=uk][data-uk-scroll] .uk-footnote[open] .uk-lexington-ping{animation:uk-lexington-mark .58s calc(.32s - var(--uk-time,0s)) ease-out both paused}
+ @keyframes uk-window-scan{
+  0%{transform:translateX(-45px);opacity:0}
+  28%,60%{opacity:.56}
+  100%{transform:translateX(126px);opacity:0}
+ }
+ @keyframes uk-flight-trace{
+  0%{stroke-dashoffset:100;opacity:0}
+  22%,70%{opacity:.67}
+  100%{stroke-dashoffset:0;opacity:0}
+ }
+ @keyframes uk-lexington-mark{
+  from{transform:scale(.6);opacity:.8}
+  to{transform:scale(2.35);opacity:0}
+ }
+}
+@media(forced-colors:active){
+ .uk-rupp-etching :is(.uk-rupp-glass,.uk-rupp-wing){fill:none;stroke:CanvasText}
+ .uk-rupp-etching .uk-rupp-reflection{display:none}
+}
+
+/* Keep the scoring payoff in the drawings, not in the page's reading order. */
+.uk-score-six,.uk-moment .uk-rim-catch{opacity:0}
+.uk-scoreboard .uk-score-six{fill:#fff;font-weight:750;letter-spacing:.06em}
+.uk-moment .uk-rim-catch{stroke:#edf7ff;stroke-width:1.55}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+ [data-palette=uk][data-uk-scroll] .uk-stadium .uk-score-six{
+  animation:uk-score-six .76s calc(1.10s - var(--uk-time,0s)) ease-out both paused;
+ }
+ [data-palette=uk][data-uk-scroll] .uk-swish .uk-rim-catch{
+  animation:uk-rim-catch .55s calc(.96s - var(--uk-time,0s)) ease-out both paused;
+ }
+ @keyframes uk-score-six{0%,100%{opacity:0}24%,65%{opacity:1}}
+ @keyframes uk-rim-catch{0%,78%,100%{opacity:0}23%{opacity:.88}50%{opacity:.32}}
+}
+
+/* Door lights lead into the shot. The touchdown briefly reveals a historic
+   box-score clue without displacing the scoreboard or the 1950 banner. */
+.uk-arena-doors path{fill:#d4e7ff;stroke:none;opacity:.12}
+.uk-arena-doors path:nth-child(1){--uk-door-beat:.36s}
+.uk-arena-doors path:nth-child(2){--uk-door-beat:.49s}
+.uk-arena-doors path:nth-child(3){--uk-door-beat:.62s}
+.uk-stadium-lamps{opacity:.18}
+.uk-stadium-lamps path:first-child{stroke:#eaf3ff;stroke-width:2.1}
+.uk-stadium-lamps path+path{fill:#a3c4ff32;stroke:none}
+.uk-bowl-etch{
+ fill:#dceaff;opacity:.48;font:640 7.6px/1 var(--sans);letter-spacing:.10em;
+ font-variant-numeric:tabular-nums;
+}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+ [data-palette=uk][data-uk-scroll] .uk-arena-doors path{
+  animation:uk-door-light .54s calc(var(--uk-door-beat) - var(--uk-time,0s)) ease-out both paused;
+ }
+ [data-palette=uk][data-uk-scroll] .uk-stadium-lamps{
+  animation:uk-stadium-lights .8s calc(.98s - var(--uk-time,0s)) ease-out both paused;
+ }
+ [data-palette=uk][data-uk-scroll] .uk-bowl-etch{
+  animation:uk-box-score .58s calc(1.52s - var(--uk-time,0s)) ease-out both paused;
+ }
+ @keyframes uk-door-light{0%,100%{opacity:.12}33%{opacity:.75}}
+ @keyframes uk-stadium-lights{0%,100%{opacity:.18}38%{opacity:.79}66%{opacity:.47}}
+ @keyframes uk-box-score{0%{opacity:0;transform:translateY(1.5px)}62%{opacity:.86;transform:none}100%{opacity:.48;transform:none}}
+}

@@ -1,2 +1,8 @@
-// Apply saved preferences before the stylesheet paints; storage may be unavailable.
-(()=>{try{const t=localStorage.getItem('jp-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch{}})();
+// Apply the palette before paint. Legacy light or unknown values become Dark.
+(() => {
+  const root=document.documentElement;
+  root.dataset.theme='dark';
+  try {
+    if (localStorage.getItem('jp-theme')==='uk') root.dataset.palette='uk';
+  } catch {}
+})();

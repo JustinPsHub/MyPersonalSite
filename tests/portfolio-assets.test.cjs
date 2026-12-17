@@ -50,7 +50,7 @@ test('shared light and dark text tokens remain readable on every new surface',()
 test('the editorial homepage has a bounded responsive illustration and no workspace styles', () => {
  const doc = new JSDOM(fs.readFileSync(path.join(root, 'index.html'), 'utf8')).window.document;
  const css = [...doc.querySelectorAll('link[rel="stylesheet"]')].map(el => path.basename(el.href.split('?')[0]));
- assert.deepEqual(css, ['identity.css','copper-gallery.css','studio-journey.css','study-index.css','studio-arrival.css','sculpture-finish.css','studio-continuity.css','studio-motion.css','motion-cues.css','portfolio-exit.css','portfolio-assistant.css','gallery-world.css','home-flow.css','exhibit-index.css']);
+ assert.deepEqual(css, ['identity.css','copper-gallery.css','studio-journey.css','study-index.css','studio-arrival.css','sculpture-finish.css','studio-continuity.css','studio-motion.css','motion-cues.css','portfolio-exit.css','portfolio-assistant.css','gallery-world.css','home-flow.css','exhibit-index.css','desktop-flow.css','folio-relay.css','kentucky.css']);
  assert.ok(gzipSync(fs.readFileSync(path.join(root, css[0]))).length < 8 * 1024);
  const image = doc.querySelector('.opening-art img');
  for (const item of image.getAttribute('srcset').split(',')) {
@@ -204,7 +204,7 @@ test('the portfolio closing links provide a native path to résumé and contact'
 
 test('one sculpture switches from poster to SVG and the work handoff stays decorative',()=>{
  const {window}=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8'));
- const doc=window.document, mark=doc.querySelector('.studio-threshold');
+ const doc=window.document, mark=doc.querySelector('.folio-seam-open');
  const hero=doc.querySelector('[data-copper-origin]');
  assert.equal(doc.querySelectorAll('[data-copper-assembly]').length,1);
  assert.ok(hero.querySelector(':scope > img'));
@@ -213,8 +213,8 @@ test('one sculpture switches from poster to SVG and the work handoff stays decor
  assert.match(finish,/assembly-mode="drawn"\] > img \{visibility:hidden\}/);
  assert.match(finish,/prefers-reduced-motion:reduce/);
  assert.equal(mark.getAttribute('aria-hidden'),'true');
- assert.equal(mark.getAttribute('focusable'),'false');
- assert.ok(mark.matches('[data-motion-cue]') && mark.querySelector('.motion-current'));
+ assert.equal(mark.querySelector('svg').getAttribute('focusable'),'false');
+ assert.ok(mark.matches('[data-motion-cue]') && mark.querySelector('.seam-pulse'));
  assert.ok(doc.querySelector('.portfolio-footing footer nav a[href="/contact"]'));
  const css=fs.readFileSync(path.join(root,'portfolio-exit.css'),'utf8');
  assert.match(css,/grid-template-areas:"copy" "actions"/);
@@ -269,10 +269,112 @@ test('the Selected Work deep-link focus ring stays inside the section on phones'
  const ask=window.document.querySelector('#ask');
  assert.equal(target.getAttribute('tabindex'),'-1');
  assert.ok(target.querySelector('.study-index'));
- assert.equal(target.nextElementSibling,ask);
+ assert.equal(target.nextElementSibling.nextElementSibling,ask);
+ assert.ok(target.nextElementSibling.matches('.folio-seam-ask[aria-hidden=true]'));
  const css=fs.readFileSync(path.join(root,'exhibit-index.css'),'utf8');
  assert.match(css,/#capabilities:focus-visible \{outline:none\}/);
  assert.match(css,/#capabilities:focus-visible \.study-index\s*\{[^}]+outline:2px solid/);
  assert.match(css,/@media \(max-width: 690px\) \{\s+\.linked-edition \.gallery-world \.ask-portfolio \{\s+padding-block-start:/);
  window.close();
+});
+
+test('desktop flow stays light and leaves reduced-motion and phone layouts alone',()=>{
+ const css=fs.readFileSync(path.join(root,'desktop-flow.css'),'utf8');
+ assert.match(css,/min-width:960px.*prefers-reduced-motion:no-preference.*forced-colors:none/);
+ assert.doesNotMatch(css,/position:\s*fixed|scroll-snap/);
+ assert.ok(gzipSync(css).length<1400);
+ const doc=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8')).window.document;
+ assert.equal(doc.querySelector('.opening-scroll-cue'),null);
+ assert.equal(doc.querySelector('.folio-current').getAttribute('aria-hidden'),'true');
+});
+
+test('portfolio handoffs are decorative, and the header retains the Work link',()=>{
+ const doc=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8')).window.document;
+ assert.equal(doc.querySelectorAll('.folio-seam[aria-hidden=true][data-motion-cue]').length,3);
+ assert.equal(doc.querySelector('#main-navigation a[href="#capabilities"]').textContent,'Work');
+ assert.ok(doc.querySelector('#ask .ask-relay-wave'));
+ const css=fs.readFileSync(path.join(root,'folio-relay.css'),'utf8');
+ assert.match(css,/prefers-reduced-motion:no-preference.*forced-colors:none/);
+ assert.doesNotMatch(css,/scroll-snap|position:\s*fixed/);
+});
+
+test('homepage joins and illustrations scrub with the viewport without moving controls',()=>{
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ const css=fs.readFileSync(path.join(root,'folio-relay.css'),'utf8');
+ assert.match(html,/folio-relay\.css\?v=4/);
+ assert.match(css,/@supports \(animation-timeline:view\(\)\)/);
+ for(const timeline of ['join','aperture','row','relay','exit-link']){
+  assert.ok(css.includes('animation-timeline:--folio-'+timeline),timeline);
+ }
+ assert.match(css,/#ask\.ask-replaying \.ask-relay-wave\{animation:folio-answer-light/);
+ assert.doesNotMatch(css,/scroll-snap|position:\s*fixed/);
+});
+
+test('the homepage has one decorative conductor and no new navigation control',()=>{
+ const doc=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8')).window.document;
+ assert.equal(doc.querySelectorAll('#main > svg[data-folio-crossing][aria-hidden=true][focusable=false]').length,1);
+ assert.equal(doc.querySelectorAll('[data-copper-assembly]').length,1);
+ assert.equal(doc.querySelector('[data-folio-crossing]').querySelectorAll('a,button,input').length,0);
+ assert.ok(doc.querySelector('script[src="/portfolio/folio-crossing.js?v=1"]'));
+});
+
+test('Selected work is a readable heading before the three distinct studies',()=>{
+ const doc=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8')).window.document;
+ const heading=doc.querySelector('.study-index h2#work-title');
+ assert.equal(heading.textContent,'Selected work');
+ assert.deepEqual([...heading.parentElement.querySelectorAll('li a')].map(a=>a.getAttribute('href')),
+  ['/signal-study','/platform#playground','/answer-audit']);
+ assert.equal(doc.querySelector('.opening a.opening-study-link'),null);
+});
+
+test('every portfolio page opts into the same palette and only the homepage mounts sports ornaments',()=>{
+ for(const page of ['index','signal-study','visuals','platform','answer-audit','resume','contact','privacy']){
+  const dom=new JSDOM(fs.readFileSync(path.join(root,page+'.html'),'utf8'));
+  const doc=dom.window.document;
+  assert.ok(doc.querySelector('link[href="/portfolio/kentucky.css?v=10"]'),page);
+  assert.ok(doc.querySelector('script[src="/portfolio/preferences.js?v=18"]'),page);
+  assert.ok(doc.querySelector('button#theme'),page);
+  const moments=[...doc.querySelectorAll('.uk-moment')];
+  assert.equal(moments.length,page==='index'?2:0,page);
+  moments.forEach(e=>{assert.equal(e.getAttribute('aria-hidden'),'true');assert.ok(e.hasAttribute('data-motion-cue'));});
+  dom.window.close();
+ }
+ const css=fs.readFileSync(path.join(root,'kentucky.css'),'utf8');
+ assert.match(css,/@media\(prefers-reduced-motion:no-preference\)/);
+ assert.doesNotMatch(css,/animation:[^{};]*infinite/);
+});
+
+test('Kentucky fan notes are optional, native and sourced',()=>{
+ const doc=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8')).window.document;
+ const note=doc.querySelector('footer details.uk-footnote');
+ assert.equal(note.open,false);
+ assert.equal(note.querySelector('summary').textContent.trim(),'From the Bluegrass');
+ assert.ok(note.querySelector('.uk-state-etch .uk-state-line'));
+ assert.ok(doc.querySelector('#capabilities .uk-rupp-etching[aria-hidden=true] .uk-rupp-reflection'));
+ assert.doesNotMatch(doc.querySelector('#capabilities .uk-work-detail').textContent,/rupp/i);
+ assert.ok(doc.querySelector('.uk-swish .uk-shot-light'));
+ assert.ok(doc.querySelector('.uk-stadium .uk-stadium-wake'));
+ assert.equal(note.querySelectorAll('a[href^="https://ukathletics.com/"]').length,4);
+ assert.deepEqual([...note.querySelectorAll('#uk-hoops-titles + ul li')].map(e=>e.textContent),['1948','1949','1951','1958','1978','1996','1998','2012']);
+ assert.equal(note.querySelector('.uk-gridiron-title li').textContent,'1950');
+ assert.match(note.querySelector('.uk-gridiron-title').textContent,/Claimed national title/);
+ assert.equal(note.querySelector('.uk-arena-marquee a').textContent,'Rupp Arena');
+ assert.equal(doc.querySelector('.opening-art .uk-color-date'),null);
+ assert.doesNotMatch(note.textContent,/1892/);
+ assert.ok(doc.querySelector('.uk-swish .uk-rafters'));
+ assert.equal(doc.querySelector('.uk-title-banner text').textContent,'2012');
+ assert.equal(doc.querySelector('.uk-stadium .uk-score-year').textContent,'’73');
+ assert.equal(doc.querySelector('.uk-stadium .uk-score-six').textContent,'+6');
+ assert.ok(doc.querySelector('.uk-swish .uk-rim-catch'));
+ assert.equal(doc.querySelector('.uk-stadium .uk-bowl-etch').textContent,'13–7');
+ assert.equal(doc.querySelectorAll('.uk-arena-doors path').length,3);
+});
+
+test('Kentucky details are sampled from scroll, not running on a timer',()=>{
+ const css=fs.readFileSync(path.join(root,'kentucky.css'),'utf8');
+ const uk=[...css.matchAll(/animation:(uk-[^;}\n]+)/g)].map(m=>m[1]);
+ assert.ok(uk.length>=12);
+ for(const rule of uk){assert.match(rule,/var\(--uk-time,0s\)/);assert.match(rule,/paused$/);}
+ const script=fs.readFileSync(path.join(root,'uk-scroll.js'),'utf8');
+ assert.doesNotMatch(script,/setTimeout|setInterval|preventDefault/);
 });

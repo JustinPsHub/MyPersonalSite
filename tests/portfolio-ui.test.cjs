@@ -9,6 +9,7 @@ function setup(page='index',options={}){
  const errors=[],virtualConsole=new VirtualConsole();virtualConsole.on('jsdomError',e=>errors.push(e));
  const dom=new JSDOM(fs.readFileSync(path.join(root,page+'.html'),'utf8'),{url:'https://www.justinraypalmer.com/'+page+'.html'+(options.query||''),runScripts:'outside-only',pretendToBeVisual:true,virtualConsole});
  const w=dom.window,raf=new Map(),observers=[];let frameId=0,drawCalls=0;
+ if(options.theme)w.localStorage.setItem('jp-theme',options.theme);
  if(options.paused)w.localStorage.setItem('jp-motion','paused');
  w.matchMedia=query=>({get matches(){return query.includes('reduced-motion')?!!options.reduced:query.includes('pointer: coarse')?!!options.landscape:query.includes('900px')?!!options.phone:false},addEventListener(){},removeEventListener(){}});
  w.requestAnimationFrame=fn=>{const id=++frameId;raf.set(id,fn);return id};w.cancelAnimationFrame=id=>raf.delete(id);
@@ -54,7 +55,27 @@ test('the public profile generalizes assignments and keeps verifiable career con
   dom.window.close();
  }
 });
-test('theme changes persist and dashboard colors update without losing filters',()=>{const ui=setup('visuals',{query:'?service=Identity&days=7'}),{doc,w}=ui;doc.querySelector('#theme').click();assert.equal(doc.documentElement.dataset.theme,'dark');assert.equal(w.localStorage.getItem('jp-theme'),'dark');assert.equal(doc.querySelector('#service').value,'Identity');assert.equal(doc.querySelector('#requests').title,'470,013 service requests');doc.querySelector('#theme').click();assert.equal(w.localStorage.getItem('jp-theme'),'light');ui.close()});
+test('Dark and UK Blue persist without resetting the dashboard',()=>{
+ const ui=setup('visuals',{query:'?service=Identity&days=7',theme:'light'}),{doc,w}=ui;
+ const c=doc.querySelector('#theme');
+ assert.equal(doc.documentElement.dataset.theme,'dark');
+ assert.equal(doc.documentElement.dataset.palette,undefined);
+ assert.equal(c.textContent,'UK Blue');
+ c.click();
+ assert.equal(doc.documentElement.dataset.palette,'uk');
+ assert.equal(w.localStorage.getItem('jp-theme'),'uk');
+ assert.equal(c.textContent,'Dark');
+ assert.equal(doc.querySelector('#service').value,'Identity');
+ assert.equal(doc.querySelector('#requests').title,'470,013 service requests');
+ c.click();
+ assert.equal(w.localStorage.getItem('jp-theme'),'dark');
+ assert.equal(doc.documentElement.dataset.palette,undefined);
+ ui.close();
+ const page=setup('resume',{theme:'uk'});
+ assert.equal(page.doc.documentElement.dataset.palette,'uk');
+ assert.equal(page.doc.querySelector('#theme').getAttribute('aria-label'),'Switch to Dark theme');
+ page.close();
+});
 test('resume printing uses the browser and retains printable contact identity',()=>{const ui=setup('resume');let called=false;ui.w.print=()=>{called=true};ui.doc.querySelector('#print-resume').click();assert.equal(called,true);assert.match(ui.doc.querySelector('.print-contact').textContent,/Justin Palmer.*justinraypalmer\.com\/contact/);assert.ok(ui.doc.querySelector('a[href="/resume/jrp_resume_20260128.docx"]'));ui.close()});
 
 
@@ -263,8 +284,8 @@ test('minimal homepage stays usable with reduced motion without loading the lab 
  assert.equal(doc.querySelector('script[src*="atlas-engine"],script[src*="lab-previews"],script[src*="studio.js"]'),null);
  assert.equal(doc.querySelectorAll('#capabilities section').length,0);
  assert.ok(doc.querySelector('.opening-art img[width][height][srcset]'));
- assert.equal(doc.querySelector('.opening-copy').children.length,2);
- assert.equal(doc.querySelector('.opening-study-link').getAttribute('href'),'#capabilities');
+ assert.equal(doc.querySelector('.opening-copy').children.length,1);
+ assert.equal(doc.querySelector('.opening-study-link'),null);
  assert.equal(doc.querySelector('.opening-copy > h1 em').textContent,'Applied AI.');
  assert.equal(doc.querySelector('nav a[href="#capabilities"]').textContent,'Work');
  assert.equal(doc.querySelector('#capabilities').getAttribute('aria-label'),'Selected work');
@@ -473,8 +494,9 @@ test('copper pulses begin once a cue becomes visible, replay after leaving, and 
  w.matchMedia=()=>motion;
  w.IntersectionObserver=class {constructor(cb){entries=cb}observe(el){tracked.push(el)}disconnect(){tracked=[]}};
  w.eval(fs.readFileSync(path.join(root,'motion-cues.js'),'utf8'));
- assert.equal(tracked.length,4);
- const target=doc.querySelector('.studio-threshold');const at=n=>entries([{target,intersectionRatio:n}]);
+ assert.equal(tracked.length,8);
+ for(const selector of [".uk-swish",".uk-stadium"])assert.ok(tracked.includes(doc.querySelector(selector)));
+ const target=doc.querySelector('.folio-seam-open');const at=n=>entries([{target,intersectionRatio:n}]);
  at(.07);assert.equal(target.hasAttribute('data-current'),false);
  at(.7);assert.equal(target.hasAttribute('data-current'),true);
  at(0);assert.equal(target.hasAttribute('data-current'),false);
