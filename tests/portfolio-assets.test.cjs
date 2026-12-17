@@ -6,7 +6,7 @@ const {gzipSync}=require('node:zlib');
 const {JSDOM}=require('jsdom');
 const root=path.resolve(__dirname,'../site/portfolio');
 test('runtime remains self-hosted and inside the compressed asset budget',()=>{const scripts=['preferences.js','engine.js','app.js','modern.js','contact.js'];const scriptBytes=scripts.reduce((sum,file)=>sum+gzipSync(fs.readFileSync(path.join(root,file))).length,0);assert.ok(scriptBytes<8*1024,`${scriptBytes} compressed script bytes`);const styleBytes=gzipSync(fs.readFileSync(path.join(root,'style.css'))).length;assert.ok(styleBytes<7*1024,`${styleBytes} compressed stylesheet bytes`);for(const page of ['index','visuals','platform','resume']){const dom=new JSDOM(fs.readFileSync(path.join(root,page+'.html'),'utf8'));for(const el of dom.window.document.querySelectorAll('script[src],link[rel="stylesheet"]')){const url=new URL(el.getAttribute('src')||el.getAttribute('href'),'https://www.justinraypalmer.com');assert.equal(url.origin,'https://www.justinraypalmer.com');assert.ok(fs.existsSync(path.join(root,path.basename(url.pathname))))}dom.window.close()}});
-test('the main content and navigation do not depend on JavaScript',()=>{for(const page of ['index','visuals','platform','resume']){const dom=new JSDOM(fs.readFileSync(path.join(root,page+'.html'),'utf8'));const doc=dom.window.document;assert.equal(doc.querySelectorAll('nav[aria-label="Main navigation"] a').length,3);assert.ok(doc.querySelector('h1').textContent.trim());assert.ok(doc.querySelector('main p').textContent.trim());if(page==='index')assert.equal(doc.querySelectorAll('#capabilities section').length,2);dom.window.close()}});
+test('the main content and navigation do not depend on JavaScript',()=>{for(const page of ['index','visuals','platform','resume']){const dom=new JSDOM(fs.readFileSync(path.join(root,page+'.html'),'utf8'));const doc=dom.window.document;assert.equal(doc.querySelectorAll('nav[aria-label="Main navigation"] a').length,3);assert.ok(doc.querySelector('h1').textContent.trim());assert.ok(doc.querySelector('main p').textContent.trim());if(page==='index')assert.equal(doc.querySelectorAll('#capabilities section').length,0);dom.window.close()}});
 
 test('Atlas workspace assets remain isolated to the dedicated study',()=>{
  const scripts=['atlas.js','atlas-engine.js'];const bytes=scripts.reduce((sum,file)=>sum+gzipSync(fs.readFileSync(path.join(root,file))).length,0);assert.ok(bytes<12*1024,`${bytes} compressed Atlas script bytes`);const styles=gzipSync(fs.readFileSync(path.join(root,'atlas.css'))).length;assert.ok(styles<9*1024,`${styles} compressed Atlas stylesheet bytes`);
@@ -50,7 +50,7 @@ test('shared light and dark text tokens remain readable on every new surface',()
 test('the editorial homepage has a bounded responsive illustration and no workspace styles', () => {
  const doc = new JSDOM(fs.readFileSync(path.join(root, 'index.html'), 'utf8')).window.document;
  const css = [...doc.querySelectorAll('link[rel="stylesheet"]')].map(el => path.basename(el.href.split('?')[0]));
- assert.deepEqual(css, ['identity.css','copper-signal.css','copper-gallery.css','studio-journey.css','signal-scenario.css','study-index.css','event-exhibit.css','studio-finale.css','studio-arrival.css','sculpture-finish.css','studio-continuity.css','evidence-passage.css','studio-motion.css','motion-cues.css','audit-compare.css','portfolio-exit.css','portfolio-assistant.css','gallery-world.css','exhibit-index.css']);
+ assert.deepEqual(css, ['identity.css','copper-gallery.css','studio-journey.css','study-index.css','studio-arrival.css','sculpture-finish.css','studio-continuity.css','studio-motion.css','motion-cues.css','portfolio-exit.css','portfolio-assistant.css','gallery-world.css','home-flow.css','exhibit-index.css']);
  assert.ok(gzipSync(fs.readFileSync(path.join(root, css[0]))).length < 8 * 1024);
  const image = doc.querySelector('.opening-art img');
  for (const item of image.getAttribute('srcset').split(',')) {
@@ -107,8 +107,8 @@ test('the lightweight selected-work index routes without scripting and has focus
  const {window}=new JSDOM(src);
  const nav=window.document.querySelector('nav[aria-label="Browse the studies"]');
  const links=[...nav.querySelectorAll('a')];
- assert.deepEqual(links.map(a=>a.getAttribute('href')),['#approach','#work','#audit-study']);
- links.forEach(a=>assert.equal(window.document.querySelector(a.getAttribute('href')).tabIndex,-1));
+ assert.deepEqual(links.map(a=>a.getAttribute('href')),['/signal-study','/platform#playground','/answer-audit']);
+ links.forEach(a=>assert.equal(a.tabIndex,0));
  assert.deepEqual(links.map(a=>a.querySelector('img[alt=""]').getAttribute('src')),[
     '/portfolio/folio-signal.svg','/portfolio/folio-events.svg','/portfolio/folio-audit.svg'
  ]);
@@ -124,16 +124,6 @@ test('the lightweight selected-work index routes without scripting and has focus
  window.close();
 });
 
-test('the homepage finale links directly to the audit and quotes its current example',()=>{
- const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
- const {window}=new JSDOM(html);
- const link=window.document.querySelector('#audit-study a');
- assert.equal(link.getAttribute('href'),'/answer-audit');
- assert.equal(link.querySelectorAll('a,button,input').length,0);
- assert.ok(fs.readFileSync(path.join(root,'answer-audit.js'),'utf8').includes(link.querySelector('q').textContent));
- assert.ok(gzipSync(fs.readFileSync(path.join(root,'studio-finale.css'))).length<1600);
- window.close();
-});
 
 test('the homepage arrival skin is lightweight, keeps all controls, and is not loaded on study pages',()=>{
  const style=fs.readFileSync(path.join(root,'studio-arrival.css'),'utf8');
@@ -156,8 +146,8 @@ test('the sculpture’s floor stays decorative and has no animated layer on touc
  window.close();
 });
 
-test('the first-study inlay is decorative and does not add another homepage action',()=>{
- const {window}=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8'));
+test('the Signal Study inlay is decorative and adds no action',()=>{
+ const {window}=new JSDOM(fs.readFileSync(path.join(root,'signal-study.html'),'utf8'));
  const landing=window.document.querySelector('#approach .signal-landing');
  assert.equal(landing.getAttribute('aria-hidden'),'true');
  assert.equal(landing.getAttribute('focusable'),'false');
@@ -174,7 +164,7 @@ test('the evidence passage pairs one decorative drawing per page and respects re
  const css=fs.readFileSync(path.join(root,'evidence-passage.css'),'utf8');
  assert.match(css,/@media \(prefers-reduced-motion:no-preference\)/);
  assert.match(css,/@view-transition \{navigation:auto\}/);
- for(const page of ['index','answer-audit']){
+ for(const page of ['answer-audit']){
   const {window}=new JSDOM(fs.readFileSync(path.join(root,page+'.html'),'utf8'));
   assert.equal(window.document.querySelectorAll('.evidence-passage-art').length,1);
   assert.ok(window.document.querySelector('link[href^="/portfolio/evidence-passage.css"]'));
@@ -194,18 +184,6 @@ test('homepage-wide motion animates decorative accents only and preserves the na
  assert.ok(gzipSync(css).length<1200);
 });
 
-test('mobile stage transitions are progressive, decorative and never take control of scrolling',()=>{
- const {window}=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8'));
- const cues=[...window.document.querySelectorAll('[data-motion-cue]')];
- assert.equal(cues.length,6);
- assert.ok(cues.every(el => el.querySelector('path.motion-current[pathLength="100"]')));
- assert.equal(window.document.querySelectorAll('[data-current]').length,0);
- const css=fs.readFileSync(path.join(root,'motion-cues.css'),'utf8');
- assert.match(css,/max-width:840px/);
- assert.match(css,/prefers-reduced-motion:no-preference/);
- assert.doesNotMatch(css,/scroll-snap|scroll-behavior|position:fixed|will-change/);
- window.close();
-});
 
 test('the portfolio closing links provide a native path to résumé and contact',()=>{
  const {window}=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8'));
@@ -223,53 +201,29 @@ test('the portfolio closing links provide a native path to résumé and contact'
  window.close();
 });
 
-test('the gallery joins the evidence exhibit and assistant with a lightweight decorative inlay',()=>{
- const {window}=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8'));
- const doc=window.document, gallery=doc.querySelector('.gallery-world');
- assert.ok(gallery.contains(doc.getElementById('capabilities')));
- assert.ok(gallery.contains(doc.getElementById('ask')));
- assert.equal(gallery.contains(doc.getElementById('recruiter')),false);
- const bridge=gallery.querySelector('.gallery-crossing');
- assert.equal(bridge.getAttribute('aria-hidden'),'true');
- assert.equal(bridge.querySelectorAll('a,button,input,[tabindex]').length,0);
- assert.ok(bridge.querySelector('[data-motion-cue] .motion-current'));
- const css=fs.readFileSync(path.join(root,'gallery-world.css'),'utf8');
- assert.ok(gzipSync(css).length<1700);
- assert.doesNotMatch(css,/scroll-snap|position:fixed|will-change|background-attachment/);
- window.close();
-});
 
-
-test('the closing signature is decorative and the next steps stay native',()=>{
+test('one sculpture switches from poster to SVG and the work handoff stays decorative',()=>{
  const {window}=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8'));
- const doc=window.document, mark=doc.querySelector('.exit-signature');
+ const doc=window.document, mark=doc.querySelector('.studio-threshold');
+ const hero=doc.querySelector('[data-copper-origin]');
+ assert.equal(doc.querySelectorAll('[data-copper-assembly]').length,1);
+ assert.ok(hero.querySelector(':scope > img'));
+ assert.equal(doc.querySelector('.exit-signature, .exit-orbit, #foundry-ring-ink'),null);
+ const finish=fs.readFileSync(path.join(root,'sculpture-finish.css'),'utf8');
+ assert.match(finish,/assembly-mode="drawn"\] > img \{visibility:hidden\}/);
+ assert.match(finish,/prefers-reduced-motion:reduce/);
  assert.equal(mark.getAttribute('aria-hidden'),'true');
  assert.equal(mark.getAttribute('focusable'),'false');
  assert.ok(mark.matches('[data-motion-cue]') && mark.querySelector('.motion-current'));
  assert.ok(doc.querySelector('.portfolio-footing footer nav a[href="/contact"]'));
  const css=fs.readFileSync(path.join(root,'portfolio-exit.css'),'utf8');
- assert.match(css,/grid-template-areas:"copy" "actions" "mark"/);
+ assert.match(css,/grid-template-areas:"copy" "actions"/);
  assert.match(css,/prefers-reduced-motion:no-preference/);
  assert.match(css,/forced-colors:active/);
  assert.doesNotMatch(css,/scroll-snap|position:fixed|animation:.*infinite/);
  window.close();
 });
 
-test('the homepage microinteractions keep native controls and opt out of motion',()=>{
- const {window}=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8'));
- const doc=window.document;
- assert.deepEqual([...doc.querySelectorAll('[data-exhibit-run]')].map(x=>x.getAttribute('aria-pressed')),['false','false']);
- assert.equal(doc.querySelector('[data-sample-toggle] .audit-switch-track').getAttribute('aria-hidden'),'true');
- assert.equal(doc.querySelector('.sample-yes').getAttribute('pathLength'),'1');
- for(const [file,animation] of [['event-exhibit.css','exhibit-pull-right'],['audit-compare.css','audit-knob-on']]){
-   const css=fs.readFileSync(path.join(root,file),'utf8');
-   assert.ok(css.includes(animation));
-   assert.match(css,/prefers-reduced-motion:no-preference/);
-   assert.match(css,/forced-colors:active/);
-   assert.ok(gzipSync(css).length<2400);
- }
- window.close();
-});
 
 test('assistant focus and source disclosure polish does not replace native controls',()=>{
  const {window}=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8'));
@@ -283,5 +237,42 @@ test('assistant focus and source disclosure polish does not replace native contr
  assert.match(css,/prefers-reduced-motion:no-preference/);
  assert.match(css,/forced-colors:active/);
  assert.ok(gzipSync(css).length<4500);
+ window.close();
+});
+
+test('gallery choreography moves decorative layers only and preserves native focus',()=>{
+ const css=fs.readFileSync(path.join(root,'home-flow.css'),'utf8');
+ assert.match(css,/@supports \(animation-timeline:view\(\)\)/);
+ assert.match(css,/prefers-reduced-motion:no-preference.*forced-colors:none/);
+ for (const timeline of ['gallery-travel','work-reveal','ask-arrival','exit-arrival'])
+  assert.ok(css.includes('animation-timeline:--'+timeline));
+ assert.match(css,/:is\(:hover,:focus-visible\) \.index-plate \{animation:none\}/);
+ assert.doesNotMatch(css,/position:\s*(fixed|sticky)|scroll-snap|scroll-behavior/);
+ assert.ok(gzipSync(css).length<2400);
+});
+
+test('tactile feedback keeps native targets in place and applies plate depth only on suitable pointers',()=>{
+ const css=fs.readFileSync(path.join(root,'home-flow.css'),'utf8');
+ assert.match(css,/a:active :is\(\.index-arrow,\.exit-arrow\)/);
+ assert.match(css,/\.ask-submit:active:not\(:disabled\)/);
+ assert.match(css,/\(hover:hover\) and \(pointer:fine\)/);
+ assert.match(css,/perspective\(68rem\) rotateY\(var\(--plate-angle\)\)/);
+ const {window}=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8'));
+ assert.equal(window.document.querySelectorAll('.study-index a[href]').length,3);
+ assert.equal(window.document.querySelector('.ask-submit').type,'submit');
+ window.close();
+});
+
+test('the Selected Work deep-link focus ring stays inside the section on phones',()=>{
+ const {window}=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8'));
+ const target=window.document.querySelector('.linked-edition #capabilities');
+ const ask=window.document.querySelector('#ask');
+ assert.equal(target.getAttribute('tabindex'),'-1');
+ assert.ok(target.querySelector('.study-index'));
+ assert.equal(target.nextElementSibling,ask);
+ const css=fs.readFileSync(path.join(root,'exhibit-index.css'),'utf8');
+ assert.match(css,/#capabilities:focus-visible \{outline:none\}/);
+ assert.match(css,/#capabilities:focus-visible \.study-index\s*\{[^}]+outline:2px solid/);
+ assert.match(css,/@media \(max-width: 690px\) \{\s+\.linked-edition \.gallery-world \.ask-portfolio \{\s+padding-block-start:/);
  window.close();
 });

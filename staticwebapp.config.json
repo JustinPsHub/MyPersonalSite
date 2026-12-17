@@ -92,6 +92,13 @@
       }
     },
     {
+      "route": "/signal-study",
+      "rewrite": "/signal-study.html",
+      "headers": {
+        "Cache-Control": "no-cache"
+      }
+    },
+    {
       "route": "/visuals",
       "rewrite": "/visuals.html",
       "headers": {

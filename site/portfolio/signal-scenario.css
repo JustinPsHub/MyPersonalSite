@@ -68,7 +68,7 @@
 .audit-evidence-etch {stroke:#bf9479;stroke-opacity:.9}
 .audit-evidence-check {stroke:#ffe1bb;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .audit-evidence-arrow {color:#ffcdb2;font-size:1.25rem}
-.audit-teaser strong {font-family:var(--serif);font-weight:400;font-size:clamp(1.48rem,4vw,2.2rem);line-height:1.02;margin-top:.25rem}
+.audit-teaser strong {font-family:var(--display, Georgia, serif);font-weight:400;font-size:clamp(1.48rem,4vw,2.2rem);line-height:1.02;margin-top:.25rem}
 @media(forced-colors:active){
  .audit-teaser a {background:Canvas;color:LinkText;border-color:CanvasText}
  .audit-teaser a::after,.audit-evidence-mark {display:none}
@@ -86,3 +86,8 @@
 .signal-adjust span {text-align:right;font-variant-numeric:tabular-nums}
 [data-amplitude=low] .signal-conduction {stroke:#e1b79e;stroke-width:1.65}
 [data-amplitude=high] .signal-conduction {stroke:#ffeccc;stroke-width:3.25}
+.signal-edition .studio-exhibits .signal-approach .approach-grid {padding-block:clamp(1.8rem,5vw,5rem)}
+.signal-next {display:flex;flex-wrap:wrap;gap:.25rem 1rem;padding-block:1.5rem}
+.signal-next a {display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:.2em}
+.signal-edition #approach-title {margin:0;font:500 clamp(2.6rem,5vw,5rem)/.97 var(--display, Georgia, serif);letter-spacing:-.045em;color:#fff3e5;text-wrap:balance}
+.signal-edition #approach-title em {color:#f3b194}

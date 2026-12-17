@@ -79,8 +79,8 @@ test('covers background, site operation, and technical follow-ups without invent
    ['What kind of files can I download for his résumé?', /PDF/, '/resume'],
    ['How does the Answer Audit compare the runs?', /older handbook/, '/answer-audit'],
    ['Why does it hold?', /no number of days/, '/answer-audit'],
-   ['Can I reset the Signal Study?', /zero/, '/#approach'],
-   ['How much does the gateway rise?', /104 ms/, '/#approach'],
+   ['Can I reset the Signal Study?', /zero/, '/signal-study'],
+   ['How much does the gateway rise?', /104 ms/, '/signal-study'],
    ['What does it do with invalid amounts?', /dead-letter/, '/platform#dead-letter-title'],
    ['Is the assistant private?', /stay in the browser/, '/#ask'],
    ['Can I turn off the copper animation?', /Reduce Motion/, '/#main'],
@@ -106,8 +106,8 @@ test('typed follow-ups resolve to real answers and evidence excerpts match their
   ask('Can contractors download the raw monthly exports?');
   assert.match($('[data-ask-text]').textContent,/managed archive/);
   assert.equal($('#ask').dataset.askState,'found');
-  assert.equal($('[data-ask-sources] a').getAttribute('href'),'/#audit-study');
-  assert.match(html, new RegExp($('[data-ask-sources] blockquote').textContent.replace(/[.*+?^$\{\}()|[\]\\]/g,'\\$&')));
+  assert.equal($('[data-ask-sources] a').getAttribute('href'),'/answer-audit');
+  assert.match(readFileSync(resolve(__dirname,'../site/portfolio/answer-audit.js'),'utf8'), new RegExp($('[data-ask-sources] blockquote').textContent.replace(/[.*+?^$\{\}()|[\]\\]/g,'\\$&')));
   ask('What happens in the burst?');
   assert.match($('[data-ask-text]').textContent,/100 simulated orders: 80 delivered, 10 rejected, and 10 duplicates/);
   ask('What is the weather tomorrow?');

@@ -12,8 +12,8 @@
 }
 .index-edition .studio-exhibits :is(.signal-approach,.studio-event) {background:none;border:0}
 .studio-threshold {
-  position:absolute;inset:0 0 auto;height:1px;pointer-events:none;
-  background:linear-gradient(90deg,transparent 8%,#b58264 58%,#ffd7ae 76%,transparent 96%);
+  position:absolute;inset:-4px 0 auto;width:100%;height:8px;pointer-events:none;z-index:1;
+  background:linear-gradient(90deg,transparent 8%,#b58264 58%,#ffd7ae 76%,transparent 96%) center / 100% 1px no-repeat;
 }
 .studio-exhibits .signal-approach .approach-grid {padding-bottom:clamp(1.65rem,3.4vw,3.3rem)}
 .studio-exhibits .studio-event-grid {padding-top:clamp(1.65rem,3.4vw,3.3rem)}
@@ -119,3 +119,5 @@
   .index-edition .studio-opening .opening-grid {gap:0;padding-block:clamp(1.75rem,7vw,3.5rem) .8rem}
   .index-edition .studio-opening .opening-gallery {margin-block:-1.35rem 0}
 }
+
+.studio-threshold .motion-current {stroke-width:1.5}

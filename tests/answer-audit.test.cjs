@@ -47,6 +47,6 @@ test('Answer Audit compares two recorded paths and separates matched evidence fr
 test('homepage does not load answer payload and links to the audit as a secondary study',()=>{
  const d=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8')).window.document;
  assert.equal(d.querySelector('.opening-study-link').getAttribute('href'),'#capabilities');
- assert.equal(d.querySelector('#capabilities .audit-teaser a').getAttribute('href'),'/answer-audit');
+ assert.equal(d.querySelector('#capabilities a[href="/answer-audit"]').getAttribute('href'),'/answer-audit');
  assert.equal(d.querySelector('script[src*="answer-audit"]'),null);
 });

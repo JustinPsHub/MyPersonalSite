@@ -19,34 +19,22 @@ function setup(page='index',options={}){
  for(const file of [...w.document.querySelectorAll('script[src]')].map(el=>new URL(el.src).pathname.split('/').pop()))vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),dom.getInternalVMContext(),{filename:file});
  return {w,doc:w.document,raf,observers,errors,drawCalls:()=>drawCalls,frame(now){const current=[...raf.values()];raf.clear();for(const fn of current)fn(now)},close(){dom.window.close()}};
 }
-test('every page initializes with semantic navigation and unique IDs',()=>{for(const page of ['index','visuals','platform','resume']){const ui=setup(page);assert.deepEqual(ui.errors,[]);const ids=[...ui.doc.querySelectorAll('[id]')].map(el=>el.id);assert.equal(new Set(ids).size,ids.length);assert.equal(ui.doc.querySelectorAll('h1').length,1);assert.equal(ui.doc.querySelectorAll('nav[aria-label="Main navigation"] a').length,3);assert.equal(ui.doc.querySelector('canvas,.search-trigger'),null);ui.close()}});
+test('every page initializes with semantic navigation and unique IDs',()=>{for(const page of ['index','signal-study','visuals','platform','resume']){const ui=setup(page);assert.deepEqual(ui.errors,[]);const ids=[...ui.doc.querySelectorAll('[id]')].map(el=>el.id);assert.equal(new Set(ids).size,ids.length);assert.equal(ui.doc.querySelectorAll('h1').length,1);assert.equal(ui.doc.querySelectorAll('nav[aria-label="Main navigation"] a').length,3);assert.equal(ui.doc.querySelector('canvas,.search-trigger'),null);ui.close()}});
 test('dashboard links restore filters, metric and service totals consistently',()=>{const ui=setup('visuals',{query:'?service=Identity&days=7&metric=latency&sort=name'}),{doc,w}=ui;assert.equal(doc.querySelector('#service').value,'Identity');assert.equal(doc.querySelector('#chart-metric').value,'latency');assert.equal(doc.querySelector('#requests').title,'470,013 service requests');assert.equal(doc.querySelectorAll('#service-table tr').length,5);assert.equal(doc.querySelectorAll('#service-table tr[data-selected=true]').length,1);assert.equal(doc.querySelector('#metric-title').textContent,'Response time');assert.match(doc.querySelector('#volume-chart title').textContent,/Average latency/);const select=doc.querySelector('#chart-metric');select.value='errors';select.dispatchEvent(new w.Event('change'));assert.match(w.location.search,/metric=errors/);assert.equal(doc.querySelector('#metric-title').textContent,'Failed requests');doc.querySelector('#reset-filters').click();assert.equal(doc.querySelectorAll('#service-table tr').length,5);assert.equal(doc.querySelector('#chart-metric').value,'requests');assert.equal(doc.querySelector('[data-days="30"]').getAttribute('aria-pressed'),'true');ui.close()});
 test('navigation disclosure closes with Escape and restores its control focus',()=>{const ui=setup(),{doc,w}=ui,button=doc.querySelector('#nav-toggle');assert.equal(button.getAttribute('aria-controls'),'main-navigation');assert.equal(button.getAttribute('aria-expanded'),'false');button.click();assert.equal(button.getAttribute('aria-expanded'),'true');assert.equal(doc.querySelector('.header').dataset.menuOpen,'true');doc.querySelector('#main-navigation a').focus();doc.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));assert.equal(button.getAttribute('aria-expanded'),'false');assert.equal(doc.activeElement,button);button.click();doc.querySelector('#profile-title').dispatchEvent(new w.Event('pointerdown',{bubbles:true}));assert.equal(button.getAttribute('aria-expanded'),'false');assert.deepEqual(ui.errors,[]);ui.close()});
 test('narrow charts use the available width and service cards retain labeled metrics',()=>{const ui=setup('visuals',{chartWidth:227,query:'?service=Identity&days=7'}),{doc}=ui;const svg=doc.querySelector('#volume-chart svg');assert.equal(svg.getAttribute('viewBox'),'0 0 240 240');assert.equal(doc.querySelector('#requests').title,'470,013 service requests');assert.deepEqual([...doc.querySelectorAll('#service-table td')].map(td=>td.dataset.label),Array(5).fill(['Requests','Success','Avg. latency','Releases',undefined]).flat());assert.ok([...svg.querySelectorAll('text')].every(el=>el.classList.contains('chart-text')));assert.deepEqual(ui.errors,[]);ui.close()});
 test('valid events complete the pipeline and produce a normalized payload',()=>{const ui=setup('platform',{paused:true});ui.doc.querySelector('#run-pipeline').click();assert.match(ui.doc.querySelector('#pipeline-status').textContent,/All four stages completed/);const result=JSON.parse(ui.doc.querySelector('#event-code').textContent);assert.equal(result.total,129);assert.equal(result.destination,'analytics.orders');assert.equal(ui.doc.querySelectorAll('[data-status="complete"]').length,4);assert.equal(ui.doc.querySelector('#run-pipeline').disabled,false);ui.close()});
 test('invalid events are isolated with their reasons and never produce downstream output',()=>{const ui=setup('platform',{paused:true}),{doc}=ui;doc.querySelector('[data-event-preset=invalid]').click();assert.match(doc.querySelector('#pipeline-status').textContent,/Isolated/);assert.equal(doc.querySelectorAll('[data-status="skipped"]').length,1);assert.match(doc.querySelector('#event-code').textContent,/nonnegative safe integer/);assert.equal(JSON.parse(doc.querySelector('#event-code').textContent).status,'dead-letter');assert.equal(doc.querySelector('#event-delivered').textContent,'0');assert.equal(doc.querySelector('#event-rejected').textContent,'1');assert.equal(doc.querySelectorAll('[data-dead-letter]').length,1);doc.querySelector('[data-stage="2"]').click();assert.equal(JSON.parse(doc.querySelector('#event-code').textContent).status,'skipped');assert.equal(doc.querySelector('#run-pipeline').disabled,false);ui.close()});
 
-test('the profile, contact, resume, and focused reliability example are linked without scripts', () => {
- const dom = new JSDOM(fs.readFileSync(path.join(root, 'index.html'), 'utf8'));
- const doc = dom.window.document;
- assert.equal(doc.querySelectorAll('#capabilities section').length, 2);
- assert.ok(doc.querySelector('#approach h2'));
- assert.ok(doc.querySelector('nav[aria-label="Main navigation"] a[href="/resume"]'));
- assert.ok(doc.querySelector('nav[aria-label="Main navigation"] a[href="/contact"]'));
+test('the homepage offers native links to interactive work without mounting the studies',()=>{
+ const ui=setup('index'),doc=ui.doc;
+ assert.deepEqual([...doc.querySelectorAll('.study-index li a')].map(a=>a.getAttribute('href')),['/signal-study','/platform#playground','/answer-audit']);
+ assert.equal(doc.querySelector('#capabilities').querySelectorAll('button,input').length,0);
+ assert.equal(doc.querySelector('[data-copper-signal],[data-event-exhibit],[data-home-audit]'),null);
+ assert.ok(doc.querySelector('nav a[href="/resume"]'));
+ assert.ok(doc.querySelector('nav a[href="/contact"]'));
  assert.ok(doc.querySelector('footer a[href="/privacy"]'));
- const examples = doc.querySelectorAll('main a[href^="/visuals"], main a[href^="/platform"]');
- assert.equal(examples.length, 2);
- assert.equal(examples[1].getAttribute('href'),'/platform#playground');
- assert.match(doc.querySelector('.studio-event-plate figcaption').textContent,/Valid order\s+Delivered\s+Invalid amount\s+Set aside/);
- assert.equal(doc.querySelector('.opening-copy a').getAttribute('href'),'#capabilities');
- const example = new URL(examples[0].getAttribute('href'), 'https://example.test');
- assert.equal(example.pathname, '/visuals');
- assert.equal(example.hash, '#dependencies');
- const simulation = setup('visuals', {query: example.search});
- assert.equal(simulation.doc.querySelector('[data-atlas-scenario="latency"]').getAttribute('aria-pressed'), 'true');
- assert.equal(simulation.doc.querySelector('#latency-delta').value, '150');
- simulation.close();
- dom.window.close();
+ ui.close();
 });
 
 test('the public profile generalizes assignments and keeps verifiable career context', () => {
@@ -207,7 +195,7 @@ test('public Resume labels use plain lettering',()=>{
 
 
 test('the shared masthead exposes the professional profile and identifies the current destination', () => {
- for (const page of ['index','visuals','platform','resume','contact','privacy']) {
+ for (const page of ['index','signal-study','visuals','platform','resume','contact','privacy']) {
   const dom = new JSDOM(fs.readFileSync(path.join(root, page + '.html'), 'utf8'));
   const doc = dom.window.document, nav = doc.querySelector('#main-navigation');
   assert.deepEqual([...nav.querySelectorAll('a')].map(a => a.textContent), ['Work','Resume','Contact']);
@@ -218,8 +206,8 @@ test('the shared masthead exposes the professional profile and identifies the cu
    assert.equal(index.length,4);
    for (const link of index) assert.ok(doc.getElementById(link.hash.slice(1)),link.hash);
   }
-  if (page==='index') {
-   assert.ok(doc.getElementById('approach'),'Previously shared approach bookmarks still work');
+  if (page==='index') assert.equal(doc.getElementById('approach').getAttribute('href'),'/signal-study');
+  if (page==='signal-study') {
    const demo = doc.querySelector('#approach');
    assert.equal(demo.querySelector('.section-label').textContent, '01 / SIGNAL STUDY');
    assert.match(demo.querySelector('.approach-copy p').textContent, /simulated 150 ms storage slowdown/);
@@ -273,7 +261,7 @@ test('minimal homepage stays usable with reduced motion without loading the lab 
  const ui=setup('index',{reduced:true}),{doc}=ui;
  assert.equal(ui.raf.size,0);
  assert.equal(doc.querySelector('script[src*="atlas-engine"],script[src*="lab-previews"],script[src*="studio.js"]'),null);
- assert.equal(doc.querySelectorAll('#capabilities section').length,2);
+ assert.equal(doc.querySelectorAll('#capabilities section').length,0);
  assert.ok(doc.querySelector('.opening-art img[width][height][srcset]'));
  assert.equal(doc.querySelector('.opening-copy').children.length,2);
  assert.equal(doc.querySelector('.opening-study-link').getAttribute('href'),'#capabilities');
@@ -285,7 +273,7 @@ test('minimal homepage stays usable with reduced motion without loading the lab 
 
 test('the copper reveal unfolds on normal scroll without stealing an action',()=>{
  for(const phone of [false,true]){
-  const ui=setup('index',{phone}),{w,doc}=ui,figure=doc.querySelector('[data-copper-signal]'),plate=figure.querySelector('.signal-plate');
+  const ui=setup('signal-study',{phone}),{w,doc}=ui,figure=doc.querySelector('[data-copper-signal]'),plate=figure.querySelector('.signal-plate');
   let y=900;
   w.innerHeight=800;
   // The simulated viewport reaches the same element at the same scroll distance.
@@ -297,12 +285,12 @@ test('the copper reveal unfolds on normal scroll without stealing an action',()=
   assert.match(figure.querySelector('figcaption').textContent,/Storage/);
   assert.equal(doc.querySelectorAll('#approach a').length,1);
   assert.equal(doc.querySelectorAll('#approach button').length,2);
-  assert.ok(figure.closest('section').compareDocumentPosition(doc.querySelector('#work')) & w.Node.DOCUMENT_POSITION_FOLLOWING);
+  assert.ok(figure.closest('section').compareDocumentPosition(doc.querySelector('.signal-next')) & w.Node.DOCUMENT_POSITION_FOLLOWING);
   ui.close();
  }
 });
 test('the reduced-motion version keeps the complete diagram without scheduling animation',()=>{
- const ui=setup('index',{reduced:true}),figure=ui.doc.querySelector('[data-copper-signal]');
+ const ui=setup('signal-study',{reduced:true}),figure=ui.doc.querySelector('[data-copper-signal]');
  assert.equal(figure.dataset.signalStage,'still');
  assert.equal(ui.raf.size,0);
  assert.match(figure.querySelector('figcaption').textContent,/API gateway/);
@@ -424,48 +412,9 @@ test('the Event Lab traces only the stages reached, cancels earlier runs, and re
   ui.close();
  }
 });
-test('the homepage Event Lab builds visible routes as you scroll and reverses cleanly',()=>{
- for (const reduced of [false,true]) {
-  const ui=setup('index',{reduced}),{doc,w}=ui;
-  const board=doc.querySelector('[data-event-flow]');
-  const deliver=board.querySelector('[data-event-track="deliver"]');
-  const reject=board.querySelector('[data-event-track="reject"]');
-  const rejectionTravel=board.querySelector('[data-event-travel="reject"]');
-  const packet=board.querySelector('[data-event-packet="reject"]');
-  for (const path of [deliver,rejectionTravel]) {
-    path.getTotalLength=()=>path===deliver?326:375;
-    path.getPointAtLength=x=>({x:67+x,y:path===deliver?104:104+Math.max(0,Math.min(50,x-106))});
-  }
-  w.innerHeight=800;
-  Object.defineProperty(doc.documentElement,'scrollHeight',{value:2110});
-  Object.defineProperty(doc.documentElement,'clientHeight',{value:800});
-  board.getBoundingClientRect=()=>({top:1700-w.scrollY});
-  w.eval(fs.readFileSync(path.join(root,'event-preview.js'),'utf8'));
-  const pass=y=>{Object.defineProperty(w,'scrollY',{configurable:true,value:y});w.dispatchEvent(new w.Event('scroll'));ui.frame(y+10)};
-  pass(950);
-  assert.equal(board.dataset.eventReveal,reduced?undefined:'ready');
-  pass(1175);
-  assert.equal(board.dataset.eventReveal,reduced?undefined:'routing');
-  if (!reduced) {
-    assert.ok(Number(deliver.style.strokeDashoffset)<100);
-    assert.ok(Number(reject.style.strokeDashoffset)<100);
-    assert.ok(Number(packet.style.opacity)>0);
-  }
-  pass(1310);
-  assert.equal(board.dataset.eventReveal,reduced?undefined:'complete','The page floor can complete the sequence.');
-  if (!reduced) {
-    assert.equal(deliver.style.strokeDashoffset,'0.00');
-    assert.equal(reject.style.strokeDashoffset,'0.00');
-  }
-  pass(950);
-  assert.equal(board.dataset.eventReveal,reduced?undefined:'ready');
-  assert.equal(deliver.style.strokeDashoffset,reduced?'':'100.00');
-  ui.close();
- }
-});
 
 test('playable Signal Study runs and resets the documented fixed Atlas case accessibly',()=>{
- const ui=setup(),{doc}=ui;
+ const ui=setup('signal-study'),{doc}=ui;
  const atlas=require('../site/portfolio/atlas-engine.js');
  const card=doc.querySelector('[data-signal-scenario]'), run=card.querySelector('[data-signal-run]'), reset=card.querySelector('[data-signal-reset]'), status=card.querySelector('[role="status"]');
  const metrics=[...card.querySelectorAll('[data-signal-number]')];
@@ -491,37 +440,9 @@ test('playable Signal Study runs and resets the documented fixed Atlas case acce
  assert.deepEqual(ui.errors,[]);ui.close();
 });
 
-test('inline order comparison stops at validation and can switch back to delivery',()=>{
- for(const reduced of [false,true]){
-  const ui=setup('index',{reduced}),{doc,w}=ui;
-  const board=doc.querySelector('[data-event-flow]');
-  const deliver=board.querySelector('[data-event-track=deliver]');
-  const reject=board.querySelector('[data-event-track=reject]');
-  for(const path of [deliver,board.querySelector('[data-event-travel=reject]')]){
-   path.getTotalLength=()=>374;
-   path.getPointAtLength=x=>({x,y:104});
-  }
-  w.eval(fs.readFileSync(path.join(root,'event-preview.js'),'utf8'));
-  assert.equal(doc.querySelector('[data-exhibit-controls]').hidden,false);
-  const bad=doc.querySelector('[data-exhibit-run=reject]'), good=doc.querySelector('[data-exhibit-run=deliver]');
-  bad.focus();bad.click();ui.frame(1000);ui.frame(1820);
-  assert.equal(doc.activeElement,bad);
-  assert.equal(bad.getAttribute('aria-pressed'),'true');
-  assert.equal(deliver.style.strokeDashoffset,'100.00');
-  assert.equal(reject.style.strokeDashoffset,'0.00');
-  assert.match(doc.querySelector('[data-exhibit-status]').textContent,/never delivered/);
-  good.click();ui.frame(2000);ui.frame(2820);
-  assert.equal(bad.getAttribute('aria-pressed'),'false');
-  assert.equal(good.getAttribute('aria-pressed'),'true');
-  assert.equal(deliver.style.strokeDashoffset,'0.00');
-  assert.equal(reject.style.strokeDashoffset,'100.00');
-  assert.match(doc.querySelector('[data-exhibit-status]').textContent,/delivered to analytics/);
-  ui.close();
- }
-});
 
 test('Signal Study updates the circuit and deep link at every supported slider value',()=>{
- const ui=setup(),{doc,w}=ui;
+ const ui=setup('signal-study'),{doc,w}=ui;
  const atlas=require('../site/portfolio/atlas-engine.js');
  const card=doc.querySelector('[data-signal-scenario]'), slider=card.querySelector('input');
  const update=()=>slider.dispatchEvent(new w.Event('input'));
@@ -552,13 +473,15 @@ test('copper pulses begin once a cue becomes visible, replay after leaving, and 
  w.matchMedia=()=>motion;
  w.IntersectionObserver=class {constructor(cb){entries=cb}observe(el){tracked.push(el)}disconnect(){tracked=[]}};
  w.eval(fs.readFileSync(path.join(root,'motion-cues.js'),'utf8'));
- assert.equal(tracked.length,6);
- const target=doc.querySelector('.gallery-crossing [data-motion-cue]');const at=n=>entries([{target,intersectionRatio:n}]);
+ assert.equal(tracked.length,4);
+ const target=doc.querySelector('.studio-threshold');const at=n=>entries([{target,intersectionRatio:n}]);
  at(.07);assert.equal(target.hasAttribute('data-current'),false);
  at(.7);assert.equal(target.hasAttribute('data-current'),true);
  at(0);assert.equal(target.hasAttribute('data-current'),false);
  at(.7);assert.equal(target.hasAttribute('data-current'),true);
- const signature=doc.querySelector('.exit-signature');
+ const signature=doc.querySelector('[data-flow-cue=close]');
+ assert.ok(tracked.includes(doc.querySelector('[data-flow-cue=work]')));
+ assert.ok(tracked.includes(doc.querySelector('[data-flow-cue=ask]')));
  assert.ok(tracked.includes(signature));
  entries([{target:signature,intersectionRatio:.7}]);
  assert.equal(signature.hasAttribute('data-current'),true);
@@ -566,30 +489,5 @@ test('copper pulses begin once a cue becomes visible, replay after leaving, and 
  assert.equal(signature.hasAttribute('data-current'),false);
  assert.equal(target.hasAttribute('data-current'),false);
  assert.equal(tracked.length,0);
- ui.close();
-});
-
-test('homepage audit contrasts excerpts from the real sample sources without leaving the page',()=>{
- const ui=setup(),{doc}=ui;
- const exhibit=doc.querySelector('[data-home-audit]');
- const button=exhibit.querySelector('[data-sample-toggle]');
- const quote=exhibit.querySelector('[data-sample-quote]');
- const status=exhibit.querySelector('[data-sample-verdict]');
- const sources=fs.readFileSync(path.join(root,'answer-audit.js'),'utf8');
- assert.equal(exhibit.querySelector('[data-audit-compare]').hidden,false);
- assert.ok(sources.includes(quote.textContent));
- button.focus();button.click();
- assert.equal(doc.activeElement,button);
- assert.equal(button.getAttribute('aria-pressed'),'true');
- assert.equal(quote.textContent,'Monthly exports go to the managed archive.');
- assert.ok(sources.includes(quote.textContent));
- assert.match(status.textContent,/Hold the answer/);
- assert.equal(exhibit.hasAttribute('data-older-source'),true);
- button.click();
- assert.match(quote.textContent,/may not download/);
- assert.match(status.textContent,/Supports an answer/);
- assert.equal(exhibit.hasAttribute('data-older-source'),false);
- assert.equal(button.closest('a'),null);
- assert.equal(exhibit.querySelector('a').getAttribute('href'),'/answer-audit');
  ui.close();
 });
