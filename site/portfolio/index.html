@@ -14,7 +14,7 @@
   <meta property="og:image" content="https://www.justinraypalmer.com/portfolio/profile-share.jpg">
   <meta property="og:image:alt" content="Justin Palmer, software engineer and data architect.">
   <link rel="icon" href="/portfolio/favicon.svg?v=3" type="image/svg+xml">
-  <script src="/portfolio/preferences.js?v=16"></script>
+  <script src="/portfolio/preferences.js?v=18"></script>
   <link rel="preload" href="/portfolio/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/portfolio/identity.css?v=20261128">
   <link rel="stylesheet" href="/portfolio/copper-gallery.css?v=11">
@@ -30,12 +30,18 @@
   <link rel="stylesheet" href="/portfolio/gallery-world.css?v=1">
   <link rel="stylesheet" href="/portfolio/home-flow.css?v=3">
   <link rel="stylesheet" href="/portfolio/exhibit-index.css?v=4">
+  <link rel="stylesheet" href="/portfolio/desktop-flow.css?v=1">
+  <link rel="stylesheet" href="/portfolio/folio-relay.css?v=4">
+  <script defer src="/portfolio/desktop-flow.js?v=1"></script>
   <script defer src="/portfolio/portfolio-assistant.js?v=5"></script>
   <script defer src="/portfolio/motion-cues.js?v=2"></script>
-  <script defer src="/portfolio/app.js?v=16"></script>
+  <script defer src="/portfolio/folio-crossing.js?v=1"></script>
+  <script defer src="/portfolio/app.js?v=18"></script>
+  <script defer src="/portfolio/uk-scroll.js?v=1"></script>
   <script defer src="/portfolio/copper-signal.js?v=11"></script>
   <script defer src="/portfolio/modern.js?v=20261128"></script>
   <script defer src="/portfolio/telemetry.js?v=20261128"></script>
+<link rel="stylesheet" href="/portfolio/kentucky.css?v=10">
 </head>
 <body class="edition index-edition linked-edition">
   <a class="skip" href="#main">Skip to content</a>
@@ -48,7 +54,7 @@
           <a href="/resume">Resume</a>
           <a href="/contact">Contact</a>
       </nav>
-      <button class="icon-btn js-only" type="button" id="theme" aria-label="Switch color theme" title="Switch color theme">◐</button>
+      <button class="icon-btn js-only" type="button" id="theme" aria-label="Switch to UK Blue theme" title="Switch to University of Kentucky Blue theme">UK Blue</button>
     </header>
   </div>
   <main id="main" tabindex="-1">
@@ -56,7 +62,6 @@
       <div class="opening-grid wrap">
         <div class="opening-copy">
           <h1 id="profile-title">Software engineering.<br> <em>Applied AI.</em></h1>
-          <a class="opening-study-link" href="#capabilities">Selected work <span aria-hidden="true">↓</span></a>
         </div>
         <div class="opening-gallery" aria-hidden="true">
           <div class="opening-art" data-copper-origin>
@@ -116,18 +121,84 @@
               <g data-assembly-pieces></g>
             </svg>
             <span class="opening-scale"></span>
-            <span class="opening-scroll-cue">Scroll to assemble <span>↓</span></span>
           </div>
         </div>
       </div>
     </section>
-    <div class="gallery-world">
-    <div class="studio-exhibits" id="capabilities" tabindex="-1" role="region" aria-label="Selected work">
-    <svg class="studio-threshold" viewBox="0 0 1000 8" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-motion-cue>
-      <path class="motion-current" pathLength="100" d="M0 4H1000"/>
+    <svg class="folio-crossing" data-folio-crossing aria-hidden="true" focusable="false">
+      <path class="crossing-etch"></path>
+      <path class="crossing-ink" pathLength="100"></path>
+      <path class="crossing-head" pathLength="100"></path>
+      <circle class="crossing-port" r="4"></circle>
     </svg>
+    <div class="gallery-world">
+    <div class="folio-current" aria-hidden="true"></div>
+    <div class="studio-exhibits" id="capabilities" tabindex="-1" role="region" aria-label="Selected work">
+    <div class="folio-seam folio-seam-open" aria-hidden="true" data-motion-cue>
+      <svg viewBox="0 0 1000 34" preserveAspectRatio="none" focusable="false">
+        <path class="seam-etch" d="M0 17H426L448 9H552L574 17H1000"/>
+        <path class="seam-pulse" pathLength="100" d="M0 17H426L448 9H552L574 17H1000"/>
+      </svg>
+    </div>
     <nav class="study-index wrap" data-flow-cue="work" aria-label="Browse the studies">
-      <p class="index-label" aria-hidden="true">Selected work <span>01–03</span></p>
+      <h2 class="index-label" id="work-title">Selected work</h2>
+      <div class="uk-work-detail">
+        <figure class="uk-rupp-etching" aria-hidden="true">
+          <svg viewBox="0 0 166 69" focusable="false">
+            <defs>
+              <clipPath id="arena-glass-edge"><path d="M21 35 102 15 151 28V56H21Z"/></clipPath>
+              <linearGradient id="arena-window-tone" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+                <stop stop-color="#6694fb" stop-opacity=".60"/>
+                <stop offset=".54" stop-color="#203e7e" stop-opacity=".34"/>
+                <stop offset="1" stop-color="#101e39" stop-opacity=".56"/>
+              </linearGradient>
+              <linearGradient id="arena-glass-light">
+                <stop stop-color="#b7d3ff" stop-opacity="0"/>
+                <stop offset=".46" stop-color="#a1c3ff" stop-opacity=".35"/>
+                <stop offset=".56" stop-color="#e8f3ff" stop-opacity=".83"/>
+                <stop offset="1" stop-color="#a6caff" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path class="uk-rupp-foundation" d="M3 61h160M12 56V34L102 12l52 14v30M15 58h141M23 61h121"/>
+            <path class="uk-rupp-glass" fill="url(#arena-window-tone)" d="M21 35 102 15 151 28V56H21Z"/>
+            <path class="uk-rupp-wing" d="M102 15 151 28V56H102Z"/>
+            <path class="uk-rupp-frame" d="M21 44h130m-119-12v24m13-27v27m14-30v30m14-33v33m15-37v37m14-41v41m12-38v38m12-35v35m12-32v32"/>
+            <path class="uk-rupp-entry" d="M60 56V46h10v10m3 0V46h10v10m3 0V46h10v10"/>
+            <g class="uk-arena-doors">
+              <path d="M61 55v-8h8v8Z"/>
+              <path d="M74 55v-8h8v8Z"/>
+              <path d="M87 55v-8h8v8Z"/>
+            </g>
+            <g clip-path="url(#arena-glass-edge)"><path class="uk-rupp-reflection" d="M20-1h24L75 69H51Z" fill="url(#arena-glass-light)"/></g>
+            <path class="uk-rupp-sheen" pathLength="100" d="M21 35 102 15l49 13"/>
+            <path class="uk-rupp-plaza" d="M42 64h82m-69 2h54"/>
+          </svg>
+        </figure>
+        <svg class="uk-moment uk-swish" data-motion-cue viewBox="-25 0 185 72" aria-hidden="true" focusable="false">
+        <path class="uk-ghost" d="M3 64h151M117 10h33v24h-33zM137 34v30M127 34h10"/>
+
+        <g class="uk-title-banner">
+          <path class="uk-banner-rod" d="M-22 10H8M-17 10V14M3 10V14"/>
+          <path class="uk-banner-cloth" d="M-20 14H6V43L-7 49-20 43Z"/>
+          <path class="uk-banner-hem" d="M-17 17H3V41L-7 46-17 41Z"/>
+          <text x="-7" y="30" text-anchor="middle">2012</text>
+          <text class="uk-banner-caption" x="-7" y="38" text-anchor="middle">TITLE</text>
+        </g>
+        <g class="uk-rafters"><path d="M22 10h53m-50 0v5l2 1.8 2-1.8v-5m3 0v5l2 1.8 2-1.8v-5m3 0v5l2 1.8 2-1.8v-5m3 0v5l2 1.8 2-1.8v-5m3 0v5l2 1.8 2-1.8v-5m3 0v5l2 1.8 2-1.8v-5m3 0v5l2 1.8 2-1.8v-5m3 0v5l2 1.8 2-1.8v-5"/></g>
+        <path class="uk-ghost uk-shot-arc" d="M18 52C43 14 65 -3 94 16Q105 23 110 39"/>
+        <path class="uk-shot-light" pathLength="100" d="M18 52C43 14 65 -3 94 16Q105 23 110 39"/>
+        <g class="uk-net">
+          <path d="m97 40 5 17h16l5-17m-22 3 16 13m-10-14 13 10m1-10-16 14m9-14-13 10"/>
+        </g>
+        <g class="uk-basketball">
+          <circle r="5.9"/>
+          <path d="M-5.9 0H5.9M0-5.9V5.9M-4.1-4.2Q0 0-4.1 4.2M4.1-4.2Q0 0 4.1 4.2"/>
+        </g>
+        <ellipse class="uk-rim" cx="110" cy="40" rx="13.5" ry="3"/>
+        <path class="uk-rim-catch" d="M98 41q12 5 24 0"/>
+        <path class="uk-rim-glow" d="M87 39h-5m8-6-3-3m43 9h5m-8-6 3-3"/>
+        </svg>
+      </div>
       <ul>
         <li><a id="approach" href="/signal-study">
           <span class="index-number" aria-hidden="true">01</span>
@@ -150,6 +221,12 @@
       </ul>
     </nav>
     </div>
+    <div class="folio-seam folio-seam-ask" aria-hidden="true" data-motion-cue>
+      <svg viewBox="0 0 1000 34" preserveAspectRatio="none" focusable="false">
+        <path class="seam-etch" d="M0 17H426L448 9H552L574 17H1000"/>
+        <path class="seam-pulse" pathLength="100" d="M0 17H426L448 9H552L574 17H1000"/>
+      </svg>
+    </div>
     <section class="ask-portfolio wrap" id="ask" aria-labelledby="ask-title">
       <div class="ask-desk" data-flow-cue="ask">
         <div class="ask-intro">
@@ -157,6 +234,7 @@
           <h2 id="ask-title">Ask this portfolio.</h2>
           <p>Ask about Justin, the interactive studies, or how this site works.</p>
           <div class="ask-relay" aria-hidden="true">
+            <span class="ask-relay-wave"></span>
             <svg class="ask-engraving" focusable="false" viewBox="0 0 320 110">
               <defs>
                 <linearGradient id="ask-frame" x2="1" y2="1" gradientUnits="objectBoundingBox">
@@ -199,10 +277,44 @@
         </div>
       </div>
     </section>
-    <div class="gallery-outro" aria-hidden="true"></div>
+    <div class="folio-seam folio-seam-close gallery-outro" aria-hidden="true" data-motion-cue>
+      <svg viewBox="0 0 1000 34" preserveAspectRatio="none" focusable="false">
+        <path class="seam-etch" d="M0 17H426L448 9H552L574 17H1000"/>
+        <path class="seam-pulse" pathLength="100" d="M0 17H426L448 9H552L574 17H1000"/>
+      </svg>
+    </div>
     </div>
     <section class="portfolio-exit" id="recruiter" aria-labelledby="recruiter-title">
       <div class="portfolio-exit-inner wrap" data-flow-cue="close">
+        <svg class="uk-moment uk-stadium" data-motion-cue viewBox="0 0 190 80" aria-hidden="true" focusable="false">
+          <path class="uk-ghost" d="M11 66h166M21 49l18-19h112l19 19M23 52h144l-12 14H34Z M40 37h110m-117 6h124m-135 5h146M33 43V21m111 22V19M25 21h16m95-2h16"/>
+          <g class="uk-field-banner">
+            <path d="M5 13h24M8 13v4m18-4v4"/>
+            <path class="uk-field-banner-cloth" d="M7 17h20v18l-10 5-10-5Z"/>
+            <text x="17" y="29" text-anchor="middle">1950</text>
+          </g>
+          <g class="uk-scoreboard">
+            <rect x="92" y="19" width="26" height="13" rx="1.6"/>
+            <text class="uk-score-year" x="105" y="28" text-anchor="middle">’73</text>
+            <text class="uk-score-six" x="105" y="28" text-anchor="middle">+6</text>
+          </g>
+          <g class="uk-stadium-lamps">
+            <path d="M26 20h14m97-2h14"/>
+            <path d="M28 22l-8 24h36L38 22Z M138 20l-16 26h36l-10-26Z"/>
+          </g>
+          <text class="uk-bowl-etch" x="96" y="75" text-anchor="middle">13–7</text>
+          <path class="uk-field" d="M53 56h82l9 6H46Z M123 56l5 6M126 57v-7h2v7"/>
+          <path class="uk-ghost" d="m139 55 6-5m-10 5 4-5m5 5 6-5"/>
+          <path class="uk-crowd uk-crowd-left" d="M30 46h2m4-4h2m5-5h2m5-4h2m6 12h2m5-4h2m4-4h2"/>
+          <path class="uk-crowd uk-crowd-middle" d="M77 44h2m4-7h2m5-4h2m5 12h2m5-4h2m5-4h2"/>
+          <path class="uk-crowd uk-crowd-right" d="M119 45h2m5-5h2m4-5h2m5-3h2m5 9h2m6 4h2"/>
+          <path class="uk-stadium-wake" pathLength="100" d="M26 50Q64 16 105 33T163 49"/>
+          <path class="uk-cheer" d="m42 24-6-7m29 3-3-9m31 7v-11m29 14 4-9m20 13 6-7"/>
+          <g class="uk-football">
+            <path d="M-6 0Q0-6 6 0Q0 6-6 0Z"/>
+            <path d="M-2 0h4m-3-1.5v3m2-3v3"/>
+          </g>
+        </svg>
         <div class="portfolio-exit-copy">
           <p class="portfolio-exit-kicker">Justin Palmer</p>
           <h2 id="recruiter-title">What are you building?</h2>
@@ -228,6 +340,41 @@
       <a href="https://github.com/JustinPsHub" rel="me">GitHub</a>
       <a href="/privacy" data-privacy-link>Privacy &amp; analytics</a>
     </nav>
+    <details class="uk-footnote">
+      <summary>
+        <!-- Kentucky outline: Census cartographic boundary, simplified for this scale. -->
+        <svg class="uk-state-etch" viewBox="0 0 120 56" aria-hidden="true" focusable="false">
+          <path class="uk-state-line" d="M10.5 43.1L10.0 41.4L12.7 38.5L20.4 41.4L20.9 40.0L19.5 37.5L20.1 35.6L25.9 34.0L26.3 33.2L24.8 30.5L26.7 28.0L27.9 28.5L28.6 27.7L28.6 25.6L29.6 26.5L31.9 26.0L32.5 27.5L33.2 26.8L33.0 24.8L34.5 25.9L36.3 25.4L39.6 27.3L40.0 28.2L41.7 25.7L44.9 24.4L45.5 25.9L47.1 26.0L47.2 27.2L47.9 25.7L49.1 25.6L49.0 23.5L49.9 23.3L49.8 22.4L51.8 21.8L51.5 20.6L52.6 21.7L52.7 23.2L54.1 24.1L55.9 25.0L57.3 24.1L59.1 19.1L61.4 18.7L62.4 16.1L65.2 14.2L64.7 11.1L67.5 10.6L69.1 11.4L71.7 9.8L74.1 9.6L74.5 8.1L73.4 7.6L73.8 6.4L72.9 4.8L74.9 3.0L77.2 4.3L79.5 3.6L79.7 4.7L81.3 5.2L82.9 9.3L86.8 9.7L91.0 12.6L93.1 11.2L96.2 13.1L98.5 12.7L100.5 10.7L102.4 10.2L103.1 13.2L106.6 15.7L107.1 19.4L106.1 21.7L108.7 24.6L108.1 25.5L110.5 28.2L111.2 30.4L113.8 32.4L116.0 32.8L110.3 37.9L104.8 40.6L104.8 42.0L102.7 43.2L102.6 44.8L99.7 45.5L98.8 47.6L93.0 49.0L90.6 50.5L49.1 49.2L29.3 49.6L29.4 49.0L26.1 48.7L26.4 52.1L6.3 52.1L7.0 49.8L7.6 49.6L8.6 50.9L10.1 49.0L9.5 48.0L10.7 47.0L9.8 46.4L10.7 44.9L10.5 43.1ZM5.3 52.1L4.5 52.1L4.2 50.7L5.3 50.7L5.3 52.1Z" pathLength="100"/>
+          <circle class="uk-lexington-ping" cx="78.7" cy="23.4" r="3"/>
+          <circle cx="78.7" cy="23.4" r="3"/>
+        </svg>
+        <span>From the Bluegrass</span>
+      </summary>
+      <div class="uk-trophy-case">
+        <div class="uk-arena-marquee">
+          <svg viewBox="0 0 142 57" aria-hidden="true" focusable="false">
+            <path d="M5 53h132M14 53V27l16-12 79-6 20 14v30M21 31l11-10 76-6 14 11v27M14 36h115M27 53V38h91v15M42 20v16m13-17v17m13-18v18m13-19v19m13-20v20m13-21v21"/>
+            <path class="uk-entry-light" d="M48 53V43h13v10m4 0V43h13v10m4 0V43h13v10"/>
+          </svg>
+          <div><a href="https://ukathletics.com/facilities/rupp-arena/">Rupp Arena</a><small>Lexington · Since 1976</small></div>
+        </div>
+        <section aria-labelledby="uk-hoops-titles">
+          <h3 id="uk-hoops-titles">Men’s basketball</h3>
+          <ul class="uk-trophy-row" aria-label="NCAA national championship years">
+            <li>1948</li><li>1949</li><li>1951</li><li>1958</li>
+            <li>1978</li><li>1996</li><li>1998</li><li>2012</li>
+          </ul>
+          <a class="uk-case-source" href="https://ukathletics.com/news/2015/09/29/131461809631737984/">NCAA national titles</a>
+        </section>
+        <section aria-labelledby="uk-football-title">
+          <h3 id="uk-football-title">Football</h3>
+          <div class="uk-gridiron-title"><ul class="uk-trophy-row" aria-label="Claimed national championship year"><li>1950</li></ul>
+            <p><a href="https://ukathletics.com/news/2002/10/29/55ae9d9ce4b05936b8461351-131468121371119833/">Claimed national title</a>, based on Sagarin’s retrospective ratings. Other teams have claims for 1950, too. The little 13–7 beneath the stadium is Kentucky’s Sugar Bowl win over Oklahoma.</p>
+          </div>
+        </section>
+        <p class="uk-case-history">The stadium scoreboard’s <a href="https://ukathletics.com/facilities/kroger-field/">’73</a> marks the opening of Kentucky’s football stadium.</p>
+      </div>
+    </details>
   </footer></div>
   <div id="toast" role="status"></div>
 </body>
