@@ -23,6 +23,10 @@
       "fallthrough": true
     }
   ],
+  "ai": {
+    "binding": "AI"
+  },
+  "keep_vars": true,
   "vars": {
     "SITE_ORIGINS": "https://justin-portfolio-edge.justinraypalmer.workers.dev,https://justinraypalmer.com,https://www.justinraypalmer.com"
   }
