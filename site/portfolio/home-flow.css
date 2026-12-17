@@ -1,0 +1,145 @@
+/* Carry one copper motif through the index, Ask, and the closing links.
+   Only the accent moves; layout, reading order and contrast never depend on JS. */
+[data-flow-cue="work"] li,
+[data-flow-cue="ask"],
+[data-flow-cue="close"] .portfolio-exit-actions li {position:relative}
+[data-flow-cue="work"] li::after,
+[data-flow-cue="ask"]::after,
+[data-flow-cue="close"] .portfolio-exit-actions li::after {
+ content:"";position:absolute;pointer-events:none;
+ inset:auto 0 0;height:1px;
+ background:linear-gradient(90deg,transparent 5%,#b1775350 20%,#f0b689c9 52%,#ffd4a66b 72%,transparent 97%);
+ transform-origin:left;opacity:0;
+}
+[data-flow-cue="ask"]::after {
+ inset:0 clamp(1rem,4vw,3rem) auto;
+ background:linear-gradient(90deg,transparent,#e2a16aa6 28%,#ffd4a6c7 54%,transparent);
+}
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+ [data-flow-cue][data-current] li::after,[data-flow-cue="ask"][data-current]::after {
+  animation:flow-ink .86s cubic-bezier(.22,.65,.3,1) both;
+ }
+ [data-flow-cue][data-current] li:nth-child(2)::after {animation-delay:.1s}
+ [data-flow-cue][data-current] li:nth-child(3)::after {animation-delay:.2s}
+ [data-flow-cue="ask"][data-current]:not(:focus-within) .ask-terminus {
+  animation:flow-contact .88s .22s ease-out both;
+ }
+ [data-flow-cue="close"][data-current] .exit-arrow {
+  animation:flow-arrow .58s .12s cubic-bezier(.22,.65,.3,1);
+ }
+ [data-flow-cue="close"][data-current] li+li .exit-arrow {animation-delay:.22s}
+ [data-flow-cue="close"] a:is(:hover,:focus-visible) .exit-arrow {animation:none}
+ @keyframes flow-ink {
+  0% {opacity:0;transform:scaleX(.12) translateX(3%)}
+  34% {opacity:.94}
+  72% {opacity:.6;transform:scaleX(.9)}
+  100% {opacity:0;transform:scaleX(1)}
+ }
+ @keyframes flow-contact {45% {stroke:#ffe3b7;stroke-width:2.2}}
+ @keyframes flow-arrow {45% {transform:translate(.13em,-.13em)}}
+}
+
+/* A single raking light travels along the dark gallery wall. No pinned
+   sections, no content fades, and no scrolling events on the main thread. */
+@supports (animation-timeline:view()) {
+ @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .index-edition .gallery-world {isolation:isolate;overflow:clip;view-timeline:--gallery-travel block}
+  .index-edition .gallery-world::before {
+   content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
+   background:
+     radial-gradient(ellipse 70% 26% at 60% 18%,#bc7c4b42 0%,#bc7c4b15 59%,transparent 100%),
+     radial-gradient(ellipse 53% 22% at 45% 54%,#ba835a24 0%,transparent 100%);
+   animation:gallery-rake 1s linear both;animation-timeline:--gallery-travel;
+   animation-range:cover 2% cover 92%;
+  }
+  @keyframes gallery-rake {
+   0% {transform:translateY(-12%);opacity:.18}
+   22% {transform:translateY(0);opacity:1}
+   69% {transform:translateY(24%);opacity:.88}
+   100% {transform:translateY(39%);opacity:0}
+  }
+  .index-edition [data-flow-cue="work"] {view-timeline:--work-reveal block}
+  .index-edition [data-flow-cue="work"] .index-plate {
+   animation:work-plate-reveal 1s linear both;animation-timeline:--work-reveal;
+   animation-range:entry 5% entry 72%;
+  }
+  .index-edition [data-flow-cue="work"] li:nth-child(2) .index-plate {animation-range:entry 13% entry 82%}
+  .index-edition [data-flow-cue="work"] li:nth-child(3) .index-plate {animation-range:entry 21% entry 92%}
+  /* Focus and pointer inspection must not wait for the scroll position. */
+  .index-edition [data-flow-cue="work"] a:is(:hover,:focus-visible) .index-plate {animation:none}
+  @keyframes work-plate-reveal {
+   from {clip-path:inset(0 64% 0 0);filter:brightness(.87)}
+   to {clip-path:inset(0);filter:brightness(1)}
+  }
+  .index-edition #ask {view-timeline:--ask-arrival block}
+  .index-edition [data-flow-cue="ask"]::after {
+   height:2px;animation:ask-edge-reveal 1s linear both;animation-timeline:--ask-arrival;
+   animation-range:entry 0% entry 90%;
+  }
+  @keyframes ask-edge-reveal {
+   0% {transform:scaleX(.12);opacity:.16}
+   65% {transform:scaleX(.86);opacity:.9}
+   100% {transform:scaleX(1);opacity:.3}
+  }
+  .index-edition .portfolio-exit {isolation:isolate;overflow:clip;position:relative;view-timeline:--exit-arrival block}
+  .index-edition .portfolio-exit::before {
+   content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
+   background:radial-gradient(ellipse at 52% 45%,#ae764c43 0%,#ae764c19 34%,transparent 73%);
+   animation:closing-light 1s linear both;animation-timeline:--exit-arrival;
+   animation-range:entry 0% entry 100%;
+  }
+  @keyframes closing-light {
+   0% {transform:translateX(-7%);opacity:.08}
+   65% {transform:translateX(0);opacity:1}
+   100% {transform:translateX(0);opacity:.62}
+  }
+ }
+}
+
+/* One tactile response, shared by native links and the native Ask button.
+   Inset shadow stays inside each control; nothing shifts under the pointer. */
+.linked-edition :is(.study-index,.portfolio-exit-actions) a:active {
+ background-color:#e8b78724;box-shadow:inset 0 2px 7px #0b140faa;
+}
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+ .linked-edition :is(.study-index,.portfolio-exit-actions) a {
+  transition:background-color .2s,box-shadow .22s cubic-bezier(.2,.7,.27,1);
+ }
+ .linked-edition :is(.study-index,.portfolio-exit-actions) a:active {
+  transition-duration:.075s;
+ }
+ .linked-edition :is(.study-index,.portfolio-exit-actions) a:active :is(.index-arrow,.exit-arrow) {
+  animation:none;transform:translate(.06em,.025em) scale(.77,.69);transition-duration:.075s;
+ }
+ .linked-edition .ask-console .ask-submit:not(:disabled) {
+  position:relative;transition:box-shadow .2s,background-color .2s;
+ }
+ .linked-edition .ask-console .ask-submit:active:not(:disabled) {
+  box-shadow:inset 0 2px 4px #512e246f;transition-duration:.075s;
+ }
+ .linked-edition .ask-console .ask-submit::before {
+  content:"";position:absolute;inset:1px;pointer-events:none;border-radius:inherit;
+  border:1px solid #6a3a2b;opacity:0;
+  transition:transform .22s cubic-bezier(.2,.7,.27,1),opacity .2s;
+ }
+ .linked-edition .ask-console .ask-submit:active:not(:disabled)::before {
+  opacity:.55;transform:scale(.97,.86);transition-duration:.075s;
+ }
+}
+@media (min-width:900px) and (hover:hover) and (pointer:fine) and
+       (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+ /* Three etched plates settle into the same recess instead of sliding the
+    linked rows. Their viewpoint varies slightly as each specimen appears. */
+ .linked-edition .study-index li {--plate-angle:-10deg}
+ .linked-edition .study-index li:nth-child(2) {--plate-angle:8deg}
+ .linked-edition .study-index li:nth-child(3) {--plate-angle:-7deg}
+ .linked-edition .studio-exhibits .study-index .index-plate {
+  transform:perspective(68rem) rotateY(var(--plate-angle)) scale(.98);
+  transform-origin:51% 50%;backface-visibility:hidden;
+  transition:opacity .26s ease,transform .5s cubic-bezier(.2,.72,.25,1);
+ }
+ .linked-edition .study-index ul:not(:has(a:is(:hover,:focus-visible))) li:first-child .index-plate,
+ .linked-edition .study-index a:is(:hover,:focus-visible) .index-plate {
+  transform:perspective(68rem) rotateY(0) scale(1);
+ }
+}

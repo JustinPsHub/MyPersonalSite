@@ -9,3 +9,15 @@
 .index-edition .opening-art .copper-brush {opacity:.19}
 .index-edition .opening-art .copper-piece:nth-child(3n) .copper-brush {opacity:.115}
 @media (forced-colors:active) {.copper-ground {display:none}}
+
+/* The rendered sculpture replaces its poster in the same footprint. */
+.copper-assembly {
+  position:absolute;inset:0 auto auto -4%;width:110%;height:100%;
+  overflow:hidden;visibility:hidden;pointer-events:none;
+}
+.opening-art[data-assembly-mode="drawn"] .copper-assembly {visibility:visible}
+.opening-art[data-assembly-mode="drawn"] > img {visibility:hidden}
+@media(prefers-reduced-motion:reduce) {
+  .opening-art .copper-assembly {display:none}
+  .opening-art[data-assembly-mode="drawn"] > img {visibility:visible}
+}

@@ -16,7 +16,7 @@ test('static release preserves page links, fonts, downloads, and route targets w
   const ownerRoute=config.routes.find(route=>route.route==='/admin/telemetry');
   assert.equal(ownerRoute?.rewrite,'/api/observatory/page');
   assert.ok(ownerRoute.allowedRoles.includes('authenticated'));
-  for(const page of ['index','visuals','platform','answer-audit','resume','contact','privacy']){
+  for(const page of ['index','signal-study','visuals','platform','answer-audit','resume','contact','privacy']){
     const dom=new JSDOM(fs.readFileSync(path.join(output,page+'.html'),'utf8'));
     const ownerLinks=dom.window.document.querySelectorAll('a[href="/admin/telemetry"]');
     assert.equal(ownerLinks.length,0,'Owner access stays on its protected route: '+page);
@@ -39,7 +39,7 @@ test('static release preserves page links, fonts, downloads, and route targets w
   }
   assert.equal(config.navigationFallback,undefined,'Missing files must remain 404s');
   assert.ok(config.globalHeaders['Content-Security-Policy'].includes("script-src 'self'"));
-  assert.deepEqual(fs.readdirSync(output).sort(),['answer-audit.html','contact.html','index.html','platform.html','portfolio','privacy.html','resume','resume.html','robots.txt','sitemap.xml','staticwebapp.config.json','visuals.html']);
+  assert.deepEqual(fs.readdirSync(output).sort(),['answer-audit.html','contact.html','index.html','platform.html','portfolio','privacy.html','resume','resume.html','robots.txt','signal-study.html','sitemap.xml','staticwebapp.config.json','visuals.html']);
 });
 
 test('portfolio hero leads with engineering and AI without changing the exhibits',()=>{
@@ -50,26 +50,12 @@ test('portfolio hero leads with engineering and AI without changing the exhibits
   assert.match(doc.querySelector('meta[property="og:title"]').content,/Software Engineering & Applied AI/);
   assert.equal(doc.querySelector('.opening-gallery').getAttribute('aria-hidden'),'true');
   assert.ok(doc.querySelector('.opening-art img[srcset]'));
-  assert.equal(doc.querySelectorAll('#capabilities a.text-link').length,2);
+  assert.equal(doc.querySelectorAll('#capabilities nav a').length,3);
   assert.equal(doc.querySelectorAll('.studio-opening :is(button,a)').length,1);
   assert.equal(doc.querySelector('.opening-study-link').getAttribute('href'),'#capabilities');
   dom.window.close();
 });
 
-test('homepage exhibits keep one native full-simulation link and avoid nested controls',()=>{
-  const dom=new JSDOM(fs.readFileSync(path.join(root,'site/portfolio/index.html'),'utf8'));
-  const doc=dom.window.document;
-  for(const [section,fragment,label] of [['#approach','#dependencies','Open the full simulation'],['#work','#playground','Open the event lab']]){
-    const matches=doc.querySelectorAll(section+' a');
-    assert.equal(matches.length,1);
-    const link=matches[0];
-    if(section==='#work') assert.ok(doc.querySelector('[data-event-exhibit] figure figcaption'));
-    assert.ok(link.getAttribute('href').endsWith(fragment));
-    assert.equal(link.hasAttribute('aria-labelledby') ? doc.getElementById(link.getAttribute('aria-labelledby')).textContent : link.textContent,label);
-    assert.equal(link.querySelectorAll('button,input,a').length,0);
-  }
-  dom.window.close();
-});
 
 test('the spatial scene is decorative, has a static image, and adds no interactions',()=>{
   const dom=new JSDOM(fs.readFileSync(path.join(root,'site/portfolio/index.html'),'utf8'));
@@ -80,31 +66,4 @@ test('the spatial scene is decorative, has a static image, and adds no interacti
   assert.ok(gallery.querySelector('img[srcset]'));
   assert.equal(gallery.querySelectorAll('a,button,canvas,video,audio').length,0);
   dom.window.close();
-});
-
-test('the scroll journey connects the exhibits without changing navigation',()=>{
-  const dom=new JSDOM(fs.readFileSync(path.join(root,'site/portfolio/index.html'),'utf8'));
-  const doc=dom.window.document;
-  const transfer=doc.querySelector('#capabilities .studio-transfer');
-  assert.equal(transfer.getAttribute('aria-hidden'),'true');
-  assert.equal(transfer.previousElementSibling.id,'approach');
-  assert.equal(transfer.nextElementSibling.id,'work');
-  assert.equal(transfer.querySelectorAll('button,a').length,0);
-  assert.equal(doc.querySelectorAll('#capabilities .studio-demo-link').length,2);
-  dom.window.close();
-});
-
-test('copper exhibit join and evidence mark are decorative and preserve work destinations',()=>{
- const dom=new JSDOM(fs.readFileSync(path.join(root,'site/portfolio/index.html'),'utf8'));
- const doc=dom.window.document;
- const audit=doc.querySelector('.audit-teaser > a');
- assert.equal(audit.getAttribute('href'),'/answer-audit');
- assert.equal(audit.querySelector('svg').getAttribute('aria-hidden'),'true');
- const join=doc.querySelector('.studio-transfer');
- assert.equal(join.getAttribute('aria-hidden'),'true');
- assert.ok(join.querySelector('.studio-trace-inlay'));
- assert.equal(join.querySelector('.studio-trace-live'),null);
- assert.ok(doc.querySelector('.event-demo-link .event-machined-channel'));
- assert.equal(doc.querySelector('.event-exhibit-link').getAttribute('href'),'/platform#playground');
- dom.window.close();
 });

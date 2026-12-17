@@ -2,12 +2,12 @@
   const figure = document.querySelector('[data-copper-signal]');
   const origin = document.querySelector('[data-copper-origin]');
   const assembly = origin?.querySelector('[data-copper-assembly]');
-  if (!figure) return;
-  const plate = figure.querySelector('.signal-plate');
-  const group = figure.querySelector('[data-ribs]');
-  const paths = [...group.querySelectorAll('path')];
-  const nodes = figure.querySelector('.signal-nodes');
-  const pulse = figure.querySelector('[data-signal-pulse]');
+  if (!figure && !origin) return;
+  const plate = figure?.querySelector('.signal-plate');
+  const group = figure?.querySelector('[data-ribs]');
+  const paths = [...(group?.querySelectorAll('path') ?? [])];
+  const nodes = figure?.querySelector('.signal-nodes');
+  const pulse = figure?.querySelector('[data-signal-pulse]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const stacked = matchMedia('(max-width: 559px), (orientation: portrait) and (max-width: 900px)');
   const touch = matchMedia('(pointer: coarse)');
@@ -97,8 +97,8 @@
   function still() {
     last = -1;
     paths.forEach((path, i) => path.setAttribute('d', originals[i]));
-    nodes.removeAttribute('opacity');
-    pulse.style.removeProperty('opacity');
+    nodes?.removeAttribute('opacity');
+    pulse?.style.removeProperty('opacity');
     lastAssembly = -1;
     heroValue=signalValue=previousFrame=undefined;
     if (origin) {
@@ -106,31 +106,29 @@
       delete origin.dataset.assemblyMode;
       origin.style.removeProperty('--assembly');
     }
-    figure.dataset.signalStage = 'still';
+    if (figure) figure.dataset.signalStage = 'still';
   }
   function measure() {
     const width=window.innerWidth;
     const small=stacked.matches, landscape=touchLandscape.matches;
     const mode=landscape?'landscape':small?'narrow':'wide';
     const artwork=origin?.getBoundingClientRect(), y=window.scrollY;
-    // Mobile browser chrome can change the reported height during a scroll.
     if(width!==viewWidth||mode!==viewMode||(!touch.matches&&mode==='wide'&&viewHeight!==window.innerHeight)){
       if(width!==viewWidth||mode!==viewMode){
-        // Recompose at the current scroll position, never interpolate from the old orientation.
         heroValue=signalValue=previousFrame=undefined;
       }
       viewWidth=width;viewHeight=window.innerHeight;viewMode=mode;
       heroRoom=artwork?.height ? artwork.top+y+artwork.height*.15 : Infinity;
     }
     const h=viewHeight;
-    const frame=plate.getBoundingClientRect();
+    const frame=plate?.getBoundingClientRect();
     const heroTravel=landscape?lower(h*.42,140,200):small?lower(h*.30,150,228):lower(h*.30,188,275);
     const signalTravel=small?lower(h*.23,128,178):lower(h*.29,185,263);
     const heroStart=small&&artwork?Math.max(0,artwork.top+y-h*.72):0;
     const visible=rect=>!!rect&&rect.top<h&&(rect.bottom??(rect.top+400))>0;
     return {
       hero:lower((y-heroStart)/lower(heroRoom-heroStart,92,heroTravel),0,1),
-      signal:lower((h*(small?.86:.80)-frame.top)/signalTravel,0,1),
+      signal:frame?lower((h*(small?.86:.80)-frame.top)/signalTravel,0,1):0,
       heroVisible:visible(artwork),signalVisible:visible(frame)
     };
   }
@@ -141,7 +139,7 @@
   function render(now) {
     request = 0;
     if (motion.matches) {
-      if (figure.dataset.signalStage !== 'still') still();
+      if ((figure ?? origin).dataset[figure?'signalStage':'assemblyStage'] !== 'still') still();
       return;
     }
     if(needsMeasure||!scene){scene=measure();needsMeasure=false;}
@@ -157,7 +155,7 @@
     else previousFrame=undefined;
   }
   function renderSignal(position) {
-    if (position === last) return;
+    if (!figure || position === last) return;
     last = position;
     paths.forEach((path, i) => {
       const t = smooth(lower((position - i * .023) / .77, 0, 1));
@@ -178,7 +176,7 @@
     if (motion.matches) {
       if (request) cancelAnimationFrame(request);
       request = 0;
-      if (figure.dataset.signalStage !== 'still') still();
+      if ((figure ?? origin).dataset[figure?'signalStage':'assemblyStage'] !== 'still') still();
       return;
     }
     if (!request) request = requestAnimationFrame(render);

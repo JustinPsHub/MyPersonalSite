@@ -35,3 +35,36 @@
  .study-index .index-label,.study-index .index-number,.study-index .index-arrow {color:CanvasText}
  .gallery-world .study-index li,.study-index .index-label {border-color:CanvasText}
 }
+
+/* One small index and one restrained handoff, without a second scene between them. */
+.linked-edition .gallery-world .studio-exhibits {
+ padding-block:clamp(1.6rem,4.5vw,4rem);
+}
+.linked-edition .study-index a {scroll-margin-block-start:5rem}
+.linked-edition .study-index a:focus-visible {outline:2px solid var(--index-light);outline-offset:-2px}
+@media (prefers-reduced-motion:no-preference) {
+ .linked-edition .study-index a:is(:hover,:focus-visible) .index-arrow {transform:translate(.13em,-.13em)}
+ .linked-edition .study-index a:active .index-arrow {transform:scale(.88)}
+}
+@media (max-width: 899px) {
+ .linked-edition .study-index li > a > span:nth-child(2) {display:block;min-inline-size:0}
+ .linked-edition .study-index li > a > span:nth-child(2) > :is(strong,small) {display:block}
+}
+
+/* Selected work is a full-bleed hash target. Keep its keyboard ring inside
+   the inset index, not on the outer section where it can paint over Ask. */
+.linked-edition #capabilities:focus-visible {outline:none}
+.linked-edition #capabilities:focus-visible .study-index {
+ outline:2px solid var(--index-light);outline-offset:5px;
+}
+@media (max-width: 690px) {
+ .linked-edition .gallery-world .ask-portfolio {
+  padding-block-start:clamp(.625rem,2.6vw,1rem);
+ }
+ .linked-edition .gallery-world .ask-desk {
+  box-shadow:inset 0 1px #ffd0ab28,0 10px 20px -9px #080c095c;
+ }
+}
+@media (forced-colors:active) {
+ .linked-edition #capabilities:focus-visible .study-index {outline-color:Highlight}
+}

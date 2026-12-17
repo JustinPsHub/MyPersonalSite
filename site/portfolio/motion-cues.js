@@ -1,6 +1,6 @@
 (() => {
   if (!('IntersectionObserver' in window)) return;
-  const cues = document.querySelectorAll('[data-motion-cue]');
+  const cues = document.querySelectorAll('[data-motion-cue], [data-flow-cue]');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const observer = new IntersectionObserver(entries => {
     for (const {target, intersectionRatio} of entries)
