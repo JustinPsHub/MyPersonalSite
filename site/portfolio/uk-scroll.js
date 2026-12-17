@@ -52,8 +52,9 @@
   }
   addEventListener('scroll', queue, {passive:true});
   addEventListener('resize', refresh, {passive:true});
-  addEventListener('pageshow', refresh);
-  addEventListener('themechange', configure);
+  addEventListener('pageshow', configure);
+  // The theme control dispatches a non-bubbling event on document.
+  document.addEventListener('themechange', configure);
   motion.addEventListener?.('change', configure);
   footer.addEventListener('toggle', refresh);
   document.addEventListener('visibilitychange', refresh);
