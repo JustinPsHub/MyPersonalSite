@@ -40,3 +40,26 @@
  .linked-edition[data-desktop-flow] .gallery-world .study-index ul:not(:has(a:is(:hover,:focus-visible))) li:first-child:not([data-scroll-plate]) a{box-shadow:none}
  .linked-edition[data-desktop-flow] .gallery-world .study-index ul:not(:has(a:is(:hover,:focus-visible))) li[data-scroll-plate] a{box-shadow:inset 1px 0 #f2b4848a}
 }
+
+/* Copper edition only. Carry the same highlight across the three existing joins
+   without adding decoration to the text, shifting cards or touching UK Blue. */
+@media(min-width:960px) and (prefers-reduced-motion:no-preference) and (forced-colors:none){
+ :root:not([data-palette="uk"]) .linked-edition[data-desktop-flow] .folio-seam .seam-etch{
+  animation:none;stroke:#bf8a63;opacity:calc(.26 + var(--copper-join,0) * .29);
+ }
+ :root:not([data-palette="uk"]) .linked-edition[data-desktop-flow] .folio-seam .seam-pulse{
+  animation:none;stroke:#ffd4a4;stroke-width:1.75;stroke-linecap:round;
+  stroke-dasharray:13 87;stroke-dashoffset:calc(13 - 100 * var(--copper-join,0));
+  opacity:var(--copper-glint,0);
+ }
+ :root:not([data-palette="uk"]) .linked-edition[data-desktop-flow] .folio-seam-ask .seam-pulse{
+  stroke-dashoffset:calc(-87 + 100 * var(--copper-join,0));
+ }
+ :root:not([data-palette="uk"]) .linked-edition[data-desktop-flow] #ask:not(.ask-replaying) .ask-relay .ask-engraving{
+  animation:none;transform-origin:center;
+  transform:perspective(46rem) rotateX(calc(9deg - var(--ask-signal,0) * 15deg));
+ }
+ :root:not([data-palette="uk"]) .linked-edition[data-desktop-flow] .portfolio-exit::after{
+  background:linear-gradient(90deg,transparent 4%,#a77552 24%,#ffcb95 67%,#b47e5c 86%,transparent);
+ }
+}
