@@ -1,39 +1,39 @@
-# Justin Palmer
+# Justin Palmer · Software Engineering & Applied AI
 
-[justinraypalmer.com](https://www.justinraypalmer.com/) · [Work](https://www.justinraypalmer.com/#capabilities) · [Resume](https://www.justinraypalmer.com/resume) · [Contact](https://www.justinraypalmer.com/contact)
+[Live portfolio](https://justinraypalmer.com/) · [Selected work](https://justinraypalmer.com/#capabilities) · [Résumé](https://justinraypalmer.com/resume) · [Contact](https://justinraypalmer.com/contact)
 
-A personal site for software engineering and applied AI. On the homepage, a copper sculpture assembles as you scroll. Follow it into two interactive studies:
+An interactive engineering portfolio. The homepage's copper sculpture assembles as you scroll and reverses as you scroll back. The artwork is decorative; the links and content remain available with reduced motion.
 
-- **[Signal Study](https://www.justinraypalmer.com/visuals?service=all&days=30&metric=latency&sort=latency&focus=storage&delta=150#dependencies):** Trace how a simulated storage slowdown reaches the services that depend on it.
-- **[Event Lab](https://www.justinraypalmer.com/platform#playground):** Run an order through an event pipeline, change a field, and see why it gets delivered or set aside.
+| Try it | What to do |
+| --- | --- |
+| [Signal Study](https://justinraypalmer.com/signal-study) | Add a storage delay and trace it through dependent services to the API gateway. |
+| [Event Lab](https://justinraypalmer.com/platform#playground) | Run an order event and watch validation route it to delivery or rejection. |
+| [Answer Audit](https://justinraypalmer.com/answer-audit) | Follow an answer back to its evidence and see where the source doesn't support a conclusion. |
+| [Ask this portfolio](https://justinraypalmer.com/#ask) | Ask a free-form question about the site or its author and follow the linked public sources. |
 
-Both studies use synthetic data. The homepage uses native scrolling, and visitors who prefer reduced motion get a complete still view.
+The studies use synthetic data. The assistant is grounded in public portfolio content.
 
-## Local development
+## Run locally
 
-Use **Node.js 22** to match the deployed API runtime.
+Use Node.js 24, matching the Cloudflare build environment.
 
 ```sh
-npm --prefix tests ci --ignore-scripts
-npm --prefix api ci --ignore-scripts
-npm --prefix tests test
-node scripts/build-static.mjs
-npx --yes @azure/static-web-apps-cli start artifacts/static-site
+npm ci --no-audit --no-fund
+node --test --test-force-exit --test-isolation=none tests/worker/*.mjs
+node scripts/build-edge.mjs
+npx --yes wrangler@4.175.0 dev --local
 ```
 
-Open **http://localhost:4280** for the frontend and Azure route emulation. The site uses static HTML, CSS, SVG, self-hosted fonts, and plain JavaScript. The demo engines load on their own pages, not on the homepage.
+Open the local URL printed by Wrangler. The core portfolio and interactive studies don't need an AI key. Live model responses require the Cloudflare Workers AI binding; the assistant can fall back to matching public portfolio sources locally.
 
-| Where | What |
-| --- | --- |
-| [`site/portfolio/`](site/portfolio/) | Public pages, artwork, motion, and browser demos |
-| [`api/`](api/) | Node.js contact API |
-| [`scripts/build-static.mjs`](scripts/build-static.mjs) · [`staticwebapp.config.json`](staticwebapp.config.json) | Build, routes, and headers |
-| [`tests/`](tests/) | Behavior, accessibility, API, and packaging checks |
+## Code map
 
-The previous .NET/Blazor application is preserved on the [archive branch](https://github.com/JustinPsHub/MyPersonalSite/tree/archive/legacy-blazor); it is not part of `main` or the Azure release.
+- [Public pages, artwork, and demos](site/portfolio/): HTML, CSS, SVG, self-hosted fonts, and browser JavaScript.
+- [Worker entry point](worker.mjs) and [configuration](wrangler.jsonc): public routing, static assets, and API dispatch.
+- [Worker tests](tests/worker/) and [build verification](scripts/build-edge.mjs): automated checks before deployment.
 
-## Production
+## Deployment
 
-The production site runs on Azure Static Web Apps. Deploy the built static files **and** the contact API together using the [release checklist](docs/contact-security.md#deploy-and-verify). Keep deployment credentials and contact settings out of Git.
+The public portfolio is served by Cloudflare Workers. [Cloudflare Workers Builds](CLOUDFLARE-DEPLOY.md) tests, builds, and deploys changes on `main`. The legacy private dashboard routes are separate from the public Worker release.
 
-[Frontend notes](docs/portfolio-modernization.md) · [Atlas design and data](docs/atlas-dashboard.md) · [Test guide](tests/README.md)
+The previous .NET/Blazor implementation is available on the [archive branch](https://github.com/JustinPsHub/MyPersonalSite/tree/archive/legacy-blazor).
